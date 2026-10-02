@@ -34,8 +34,8 @@ final class PlanRequestController extends Controller
         $page = $this->queries->ask(new ListMyPlanChangeRequests($request->user()->id, $request->cursorValue(), $request->limitValue()));
 
         return response()->json([
-            'data' => $page['items']->map(fn (PlanChangeRequest $r) => Resources::planRequest($r))->all(),
-            'meta' => ['next_cursor' => $page['next_cursor']],
+            'data' => array_map(fn (PlanChangeRequest $r) => Resources::planRequest($r), $page['data']),
+            'meta' => $page['meta'],
         ]);
     }
 

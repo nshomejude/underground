@@ -6,18 +6,24 @@ namespace Infrastructure\Listeners\Network;
 
 use App\Models\Connection;
 use App\Notifications\ConnectionAcceptedNotification;
-use Domain\Network\Events\ConnectionAccepted;
-use Infrastructure\Listeners\HandlesEventOnce;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Shared\Events\OutboxEventPublished;
+use Shared\Outbox\IdempotentListener;
+use Shared\Outbox\StoredEvent;
 
 /** network.connection.accepted.v1: tell the requester they are now connected. */
-final class NotifyRequesterOfAcceptedConnection
+final class NotifyRequesterOfAcceptedConnection implements ShouldQueue
 {
-    use HandlesEventOnce;
+    use IdempotentListener;
 
-    public function handle(ConnectionAccepted $event): void
+    public function handle(OutboxEventPublished $published): void
     {
-        $this->once($event, function () use ($event): void {
-            $connection = Connection::query()->with(['requester', 'addressee'])->find($event->connectionId);
+        if ($published->event->type() !== 'network.connection.accepted.v1') {
+            return;
+        }
+
+        $this->once($published, function (StoredEvent $event): void {
+            $connection = Connection::query()->with(['requester', 'addressee'])->find($event->payload()['connection_id'] ?? 0);
 
             if ($connection === null || ! $connection->isAccepted() || $connection->requester === null) {
                 return;

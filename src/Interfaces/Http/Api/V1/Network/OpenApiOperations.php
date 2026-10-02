@@ -4,40 +4,47 @@ declare(strict_types=1);
 
 namespace Interfaces\Http\Api\V1\Network;
 
+use Shared\Api\OpenApi\Operation;
+
 /** The OpenAPI operations contributed by the Plans and Network endpoints. */
 final class OpenApiOperations
 {
-    /** @return list<array{0: string, 1: string, 2: array<string, mixed>}> [method, path, operation spec] */
+    /** @return list<Operation> */
     public static function all(): array
     {
-        $list = static fn (string $id, string $summary, string $scope, string $tag, array $extra = []): array => [
-            'operationId' => $id, 'summary' => $summary, 'tags' => [$tag], 'x-scope' => $scope,
-            'parameters' => [
-                ['name' => 'cursor', 'in' => 'query', 'schema' => ['type' => 'string']],
-                ['name' => 'limit', 'in' => 'query', 'schema' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 100]],
-            ],
-            'responses' => ['200' => ['description' => 'A page of results with meta.next_cursor']],
-        ] + $extra;
-
-        $op = static fn (string $id, string $summary, string $scope, string $tag, string $ok = '200'): array => [
-            'operationId' => $id, 'summary' => $summary, 'tags' => [$tag], 'x-scope' => $scope,
-            'responses' => [$ok => ['description' => 'Success'], '403' => ['description' => 'Forbidden (problem+json)'], '422' => ['description' => 'Validation error (problem+json)']],
-        ];
+        $str = ['type' => 'string'];
+        $strings = ['type' => 'array', 'items' => $str];
+        $created = [201 => ['description' => 'Created']];
 
         return [
-            ['get', '/api/v1/directory', $list('listDirectory', 'Browse listed members', 'directory:read', 'Directory')],
-            ['get', '/api/v1/directory/matches', $op('listMatches', 'Suggested matches for the key owner', 'directory:read', 'Directory')],
-            ['get', '/api/v1/directory/{slug}', $op('getMember', 'Open a member', 'directory:read', 'Directory')],
-            ['get', '/api/v1/profile', $op('getProfile', 'The key owner\'s profile', 'profile:read', 'Profile')],
-            ['patch', '/api/v1/profile', $op('updateProfile', 'Change profile fields', 'profile:write', 'Profile')],
-            ['get', '/api/v1/connections', $list('listConnections', 'Connections and requests (view=accepted|received|sent|blocked)', 'connections:read', 'Connections')],
-            ['post', '/api/v1/connections', $op('requestConnection', 'Ask a member to connect or collaborate', 'connections:write', 'Connections', '201')],
-            ['post', '/api/v1/connections/{id}/respond', $op('respondToConnection', 'Accept or decline a request', 'connections:write', 'Connections')],
-            ['delete', '/api/v1/connections/{id}', $op('removeConnection', 'Withdraw a pending request or remove a connection', 'connections:write', 'Connections', '204')],
-            ['get', '/api/v1/plans', $op('listPlans', 'Membership plans and your standing', 'plans:read', 'Plans')],
-            ['get', '/api/v1/plan-requests', $list('listPlanRequests', 'Your plan change requests', 'plans:read', 'Plans')],
-            ['post', '/api/v1/plan-requests', $op('requestPlanChange', 'Ask to move to another plan', 'plans:write', 'Plans', '201')],
-            ['delete', '/api/v1/plan-requests/{id}', $op('withdrawPlanRequest', 'Withdraw a pending plan request', 'plans:write', 'Plans', '204')],
+            new Operation('GET', '/directory', 'listDirectory', 'Browse listed members', ['Directory'], 'directory:read', paginated: true, parameters: [
+                ['name' => 'q', 'in' => 'query', 'schema' => $str],
+                ['name' => 'sector[]', 'in' => 'query', 'schema' => $strings],
+                ['name' => 'role', 'in' => 'query', 'schema' => $str],
+                ['name' => 'tier', 'in' => 'query', 'schema' => $str],
+                ['name' => 'country', 'in' => 'query', 'schema' => $str],
+            ]),
+            new Operation('GET', '/directory/matches', 'listMatches', 'Suggested matches for the key owner', ['Directory'], 'directory:read'),
+            new Operation('GET', '/directory/{slug}', 'getMember', 'Open a member by profile slug', ['Directory'], 'directory:read'),
+            new Operation('GET', '/profile', 'getProfile', "The key owner's profile", ['Profile'], 'profile:read'),
+            new Operation('PATCH', '/profile', 'updateProfile', 'Change any subset of profile fields', ['Profile'], 'profile:write', requestSchema: ['type' => 'object']),
+            new Operation('GET', '/connections', 'listConnections', 'Connections and requests', ['Connections'], 'connections:read', paginated: true, parameters: [
+                ['name' => 'view', 'in' => 'query', 'schema' => ['type' => 'string', 'enum' => ['accepted', 'received', 'sent', 'blocked']]],
+            ]),
+            new Operation('POST', '/connections', 'requestConnection', 'Ask a member to connect or collaborate', ['Connections'], 'connections:write', requestSchema: [
+                'type' => 'object', 'required' => ['member', 'kind', 'message'],
+                'properties' => ['member' => $str, 'kind' => ['type' => 'string', 'enum' => ['connect', 'collaborate']], 'message' => $str, 'topic' => $str, 'sectors' => $strings],
+            ], responses: $created),
+            new Operation('POST', '/connections/{id}/respond', 'respondToConnection', 'Accept or decline a request', ['Connections'], 'connections:write', requestSchema: [
+                'type' => 'object', 'required' => ['action'], 'properties' => ['action' => ['type' => 'string', 'enum' => ['accept', 'decline']]],
+            ]),
+            new Operation('DELETE', '/connections/{id}', 'removeConnection', 'Withdraw a pending request or remove a connection', ['Connections'], 'connections:write', responses: [204 => ['description' => 'Removed']]),
+            new Operation('GET', '/plans', 'listPlans', 'Membership plans and where the key owner stands', ['Plans'], 'plans:read'),
+            new Operation('GET', '/plan-requests', 'listPlanRequests', 'Your plan change requests', ['Plans'], 'plans:read', paginated: true),
+            new Operation('POST', '/plan-requests', 'requestPlanChange', 'Ask to move to another plan', ['Plans'], 'plans:write', requestSchema: [
+                'type' => 'object', 'required' => ['plan_id'], 'properties' => ['plan_id' => ['type' => 'integer'], 'note' => $str, 'amount' => ['type' => 'number']],
+            ], responses: $created),
+            new Operation('DELETE', '/plan-requests/{id}', 'withdrawPlanRequest', 'Withdraw a pending plan request', ['Plans'], 'plans:write', responses: [204 => ['description' => 'Withdrawn']]),
         ];
     }
 }

@@ -11,6 +11,7 @@ use Domain\Shared\Exceptions\DomainException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
 use Interfaces\Http\Api\V1\Requests\SubmitInquiryRequest;
+use Shared\Api\ProblemDetails;
 
 /**
  * The Engagement context's public contract: submit a confidential inquiry
@@ -30,7 +31,7 @@ final class InquiryController extends Controller
         try {
             $inquiry = ($this->submit)($payload);
         } catch (DomainException $exception) {
-            return response()->json(['message' => $exception->getMessage()], 422);
+            return ProblemDetails::make(422, 'domain-rule-violation', $exception->getMessage(), ['message' => $exception->getMessage()]);
         }
 
         return response()->json(['data' => $inquiry->toArray()], 201);
@@ -45,7 +46,7 @@ final class InquiryController extends Controller
         }
 
         if ($inquiry === null) {
-            return response()->json(['message' => 'Confidential inquiry not found.'], 404);
+            return ProblemDetails::make(404, 'not-found', 'Confidential inquiry not found.', ['message' => 'Confidential inquiry not found.']);
         }
 
         return response()->json(['data' => $inquiry->toArray()]);

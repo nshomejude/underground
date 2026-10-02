@@ -4,36 +4,64 @@ declare(strict_types=1);
 
 namespace Shared\Api;
 
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Collection;
+use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
+use Illuminate\Database\Query\Builder;
 
 /**
- * STAND-IN for the shared core's cursor paginator. Keyset pagination over a
- * monotonic column; the cursor is the opaque base64 of the last value seen.
- * Replaced by the core's version at merge (callers go through a single adapter).
+ * Keyset (cursor) pagination over ONE unique, sortable column (default `id`).
+ * Returns the shared envelope: ['data' => [...], 'meta' => ['limit', 'has_more', 'next_cursor']].
+ * Cursors are opaque; clients just echo `next_cursor` back as `?cursor=`.
  */
 final class CursorPaginator
 {
     /**
-     * @param  Builder<*>  $query
-     * @return array{items: Collection<int, mixed>, next_cursor: ?string}
+     * @param  callable|null  $map  per-row transformer
+     * @return array{data: list<mixed>, meta: array{limit: int, has_more: bool, next_cursor: ?string}}
      */
-    public static function paginate(Builder $query, ?string $cursor, int $limit, string $column = 'id'): array
-    {
-        $limit = max(1, min(100, $limit));
-        $after = $cursor !== null ? base64_decode($cursor, true) : false;
+    public static function paginate(
+        Builder|EloquentBuilder $query,
+        ?string $cursor = null,
+        ?int $limit = null,
+        string $column = 'id',
+        bool $descending = false,
+        ?callable $map = null,
+    ): array {
+        $max = (int) config('api.cursor.max_limit', 100);
+        $limit = max(1, min($limit ?? (int) config('api.cursor.default_limit', 25), $max));
 
-        if ($after !== false && $after !== '' && ctype_digit($after)) {
-            $query->where($column, '<', (int) $after);
+        $query = clone $query;
+
+        if ($cursor !== null && $cursor !== '') {
+            $query->where($column, $descending ? '<' : '>', self::decode($cursor));
         }
 
-        $rows = $query->orderByDesc($column)->limit($limit + 1)->get();
-        $hasMore = $rows->count() > $limit;
-        $items = $rows->take($limit)->values();
-        $last = $items->last();
-        $attribute = last(explode('.', $column));
-        $next = $hasMore && $last !== null ? base64_encode((string) data_get($last, $attribute)) : null;
+        $rows = $query->orderBy($column, $descending ? 'desc' : 'asc')->limit($limit + 1)->get()->values();
 
-        return ['items' => $items, 'next_cursor' => $next];
+        $hasMore = $rows->count() > $limit;
+        $page = $rows->take($limit);
+        $last = $page->last();
+        $next = $hasMore && $last !== null ? self::encode(data_get($last, $column)) : null;
+
+        return [
+            'data' => $page->map($map ?? static fn (mixed $row): mixed => $row)->all(),
+            'meta' => ['limit' => $limit, 'has_more' => $hasMore, 'next_cursor' => $next],
+        ];
+    }
+
+    public static function encode(mixed $value): string
+    {
+        return rtrim(strtr(base64_encode(json_encode(['v' => $value], JSON_THROW_ON_ERROR)), '+/', '-_'), '=');
+    }
+
+    public static function decode(string $cursor): mixed
+    {
+        $json = base64_decode(strtr($cursor, '-_', '+/'), true);
+        $data = $json === false ? null : json_decode($json, true);
+
+        if (! is_array($data) || ! array_key_exists('v', $data) || ! (is_scalar($data['v']))) {
+            throw new InvalidCursor;
+        }
+
+        return $data['v'];
     }
 }

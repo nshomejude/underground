@@ -13,7 +13,6 @@ use Application\Network\Commands\RespondToConnection;
 use Application\Network\Commands\UnblockMember;
 use Application\Network\Commands\WithdrawConnection;
 use Application\Network\Queries\ListMyConnections;
-use Domain\Shared\Exceptions\DomainException;
 use Domain\Shared\Exceptions\RuleViolation;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -59,7 +58,7 @@ final class NetworkConnectionController extends Controller
                 sectors: $data['sectors'] ?? [],
             ));
         } catch (RuleViolation $e) {
-            if ($e->getStatusCode() === 404 && $e->getMessage() === 'Member not found.') {
+            if ($e->status() === 404 && $e->getMessage() === 'Member not found.') {
                 throw $e;
             }
 
@@ -77,7 +76,7 @@ final class NetworkConnectionController extends Controller
 
         try {
             $this->commands->dispatch(new RespondToConnection($connection->id, $request->user()->id, $data['action'] === 'accept'));
-        } catch (DomainException $e) {
+        } catch (RuleViolation $e) {
             return back()->with('network_error', $e->getMessage());
         }
 
@@ -89,7 +88,7 @@ final class NetworkConnectionController extends Controller
     {
         try {
             $this->commands->dispatch(new WithdrawConnection($connection->id, $request->user()->id));
-        } catch (DomainException $e) {
+        } catch (RuleViolation $e) {
             return back()->with('network_error', $e->getMessage());
         }
 
@@ -100,7 +99,7 @@ final class NetworkConnectionController extends Controller
     {
         try {
             $this->commands->dispatch(new RemoveConnection($connection->id, $request->user()->id));
-        } catch (DomainException $e) {
+        } catch (RuleViolation $e) {
             return back()->with('network_error', $e->getMessage());
         }
 

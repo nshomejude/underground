@@ -34,8 +34,8 @@ final class DirectoryController extends Controller
         ));
 
         return response()->json([
-            'data' => $page['items']->map(fn (MemberProfile $p) => Resources::member($this->presenter->publicPayload($p)))->all(),
-            'meta' => ['next_cursor' => $page['next_cursor']],
+            'data' => array_map(fn (MemberProfile $p) => Resources::member($this->presenter->publicPayload($p)), $page['data']),
+            'meta' => $page['meta'],
         ]);
     }
 

@@ -4,18 +4,11 @@ declare(strict_types=1);
 
 namespace Shared\Bus;
 
-use Illuminate\Contracts\Container\Container;
-
 /**
- * STAND-IN for the shared core's query bus (same path and signature as the
- * contract). The handler for X is the class X.'Handler' in the same namespace.
+ * Read side. Handler convention: query class X is handled by X.'Handler'
+ * (same namespace) exposing a public __invoke(X): mixed.
  */
-class QueryBus
+interface QueryBus
 {
-    public function __construct(private readonly Container $container) {}
-
-    public function ask(object $query): mixed
-    {
-        return ($this->container->make($query::class.'Handler'))($query);
-    }
+    public function ask(object $query): mixed;
 }

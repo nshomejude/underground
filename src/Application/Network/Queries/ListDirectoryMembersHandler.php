@@ -17,7 +17,7 @@ final class ListDirectoryMembersHandler
         private readonly ViewerStatus $viewers,
     ) {}
 
-    /** @return array{items: Collection<int, MemberProfile>, next_cursor: ?string} */
+    /** @return array{data: list<MemberProfile>, meta: array{limit: int, has_more: bool, next_cursor: ?string}} */
     public function __invoke(ListDirectoryMembers $query): array
     {
         $this->viewers->requireNetworkAccess($query->viewerId);
@@ -27,6 +27,6 @@ final class ListDirectoryMembersHandler
             $query->filters,
         );
 
-        return CursorPaginator::paginate($builder, $query->cursor, $query->limit, 'member_profiles.id');
+        return CursorPaginator::paginate($builder, $query->cursor, $query->limit, descending: true);
     }
 }

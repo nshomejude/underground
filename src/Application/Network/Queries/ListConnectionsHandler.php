@@ -15,7 +15,7 @@ final class ListConnectionsHandler
 {
     public function __construct(private readonly ViewerStatus $viewers) {}
 
-    /** @return array{items: Collection<int, Connection>, next_cursor: ?string, viewer: User} */
+    /** @return array{data: list<Connection>, meta: array{limit: int, has_more: bool, next_cursor: ?string}, viewer: User} */
     public function __invoke(ListConnections $query): array
     {
         $this->viewers->requireNetworkAccess($query->viewerId);
@@ -31,6 +31,6 @@ final class ListConnectionsHandler
             default => $builder->involving($viewer->id)->where('status', 'accepted'),
         };
 
-        return CursorPaginator::paginate($builder, $query->cursor, $query->limit) + ['viewer' => $viewer];
+        return CursorPaginator::paginate($builder, $query->cursor, $query->limit, descending: true) + ['viewer' => $viewer];
     }
 }

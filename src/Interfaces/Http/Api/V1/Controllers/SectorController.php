@@ -8,6 +8,7 @@ use Application\Content\Queries\ListSectors;
 use Domain\Shared\Exceptions\DomainException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
+use Shared\Api\ProblemDetails;
 
 /**
  * The public contract for browsing the verticals Underground operates in.
@@ -34,7 +35,7 @@ final class SectorController extends Controller
         }
 
         if ($sector === null) {
-            return response()->json(['message' => 'Not found'], 404);
+            return ProblemDetails::make(404, 'not-found', 'Not found', ['message' => 'Not found']);
         }
 
         return response()->json(['data' => $sector->toArray()]);

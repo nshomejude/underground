@@ -42,8 +42,8 @@ final class ConnectionController extends Controller
         ));
 
         return response()->json([
-            'data' => $page['items']->map(fn (Connection $c) => Resources::connection($c, $page['viewer']))->all(),
-            'meta' => ['next_cursor' => $page['next_cursor']],
+            'data' => array_map(fn (Connection $c) => Resources::connection($c, $page['viewer']), $page['data']),
+            'meta' => $page['meta'],
         ]);
     }
 

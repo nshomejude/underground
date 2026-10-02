@@ -47,7 +47,7 @@ final class PlanRequestController extends Controller
     {
         $page = $this->queries->ask(new ListMyPlanChangeRequests($request->user()->id, limit: 100));
 
-        return view('plans.requests', ['requests' => $page['items']]);
+        return view('plans.requests', ['requests' => collect($page['data'])]);
     }
 
     public function withdraw(Request $request, PlanChangeRequest $planChangeRequest): RedirectResponse

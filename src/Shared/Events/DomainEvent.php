@@ -6,12 +6,11 @@ namespace Shared\Events;
 
 use DateTimeImmutable;
 
-/** STAND-IN for the shared core's contract. Replaced by the core's version at merge. */
 interface DomainEvent
 {
     public function uuid(): string;
 
-    /** Versioned type name, e.g. "network.connection.accepted.v1". */
+    /** Versioned type name, e.g. 'network.connection.accepted.v1'. */
     public function type(): string;
 
     public function occurredAt(): DateTimeImmutable;
