@@ -7,18 +7,26 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\PlanAdminRequest;
 use App\Models\MembershipPlan;
-use App\Models\PlanChangeRequest;
+use Application\Plans\Commands\DeletePlan;
+use Application\Plans\Commands\SavePlan;
+use Application\Plans\Queries\ListPlans;
+use Domain\Shared\Exceptions\RuleViolation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
+use Shared\Bus\CommandBus;
+use Shared\Bus\QueryBus;
 
 /** Admin CRUD for membership plans. */
 final class MembershipPlanAdminController extends Controller
 {
+    public function __construct(
+        private readonly CommandBus $commands,
+        private readonly QueryBus $queries,
+    ) {}
+
     public function index(): View
     {
-        return view('admin.plans.index', [
-            'plans' => MembershipPlan::query()->orderBy('position')->orderBy('id')->get(),
-        ]);
+        return view('admin.plans.index', ['plans' => $this->queries->ask(new ListPlans)]);
     }
 
     public function create(): View
@@ -31,7 +39,7 @@ final class MembershipPlanAdminController extends Controller
 
     public function store(PlanAdminRequest $request): RedirectResponse
     {
-        MembershipPlan::create($request->planAttributes());
+        $this->commands->dispatch(new SavePlan(null, $request->planAttributes()));
 
         return redirect()->route('admin.plans.index')->with('status', 'Plan created.');
     }
@@ -43,18 +51,18 @@ final class MembershipPlanAdminController extends Controller
 
     public function update(PlanAdminRequest $request, MembershipPlan $plan): RedirectResponse
     {
-        $plan->update($request->planAttributes());
+        $this->commands->dispatch(new SavePlan($plan->id, $request->planAttributes()));
 
         return redirect()->route('admin.plans.index')->with('status', 'Plan updated.');
     }
 
     public function destroy(MembershipPlan $plan): RedirectResponse
     {
-        if (PlanChangeRequest::query()->where('to_plan_id', $plan->id)->where('status', 'pending')->exists()) {
-            return redirect()->route('admin.plans.index')->withErrors(['plan' => 'This plan has pending requests. Deactivate it instead, or resolve the requests first.']);
+        try {
+            $this->commands->dispatch(new DeletePlan($plan->id));
+        } catch (RuleViolation $violation) {
+            return redirect()->route('admin.plans.index')->withErrors([$violation->field() ?? 'plan' => $violation->getMessage()]);
         }
-
-        $plan->delete();
 
         return redirect()->route('admin.plans.index')->with('status', 'Plan deleted.');
     }

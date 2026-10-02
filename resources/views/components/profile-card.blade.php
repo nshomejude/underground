@@ -1,7 +1,7 @@
 @props(['profile', 'compact' => false])
 
 @php
-    $p = app(\App\Services\ProfileService::class)->publicPayload($profile);
+    $p = app(\Application\Network\Support\ProfilePresenter::class)->publicPayload($profile);
     $place = collect([$p['city'], $p['country']])->filter()->implode(', ');
     $shownSectors = array_slice($p['sector_labels'], 0, $compact ? 2 : 4);
     $moreSectors = count($p['sector_labels']) - count($shownSectors);

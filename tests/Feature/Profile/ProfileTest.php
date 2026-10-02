@@ -6,8 +6,12 @@ namespace Tests\Feature\Profile;
 
 use App\Models\MemberProfile;
 use App\Models\User;
-use App\Services\ProfileService;
 use Application\Membership\Actions\ApplyForMembership;
+use Application\Network\Commands\EnsureProfile;
+use Application\Network\Commands\UpdateProfile;
+use Application\Network\Support\ProfilePresenter;
+use Domain\Network\Profile\ProfileCompleteness;
+use Shared\Bus\CommandBus;
 use Application\Membership\DataTransferObjects\MembershipApplicationPayload;
 use Database\Seeders\MembershipTierSeeder;
 use Domain\Shared\ValueObjects\EmailAddress;
@@ -21,9 +25,36 @@ final class ProfileTest extends TestCase
 {
     use RefreshDatabase;
 
-    private function service(): ProfileService
+    /** The profile operations the tests exercise, now served by the Network handlers. */
+    private function service(): object
     {
-        return $this->app->make(ProfileService::class);
+        $app = $this->app;
+
+        return new class($app)
+        {
+            public function __construct(private $app) {}
+
+            public function ensureFor(User $user): MemberProfile
+            {
+                return MemberProfile::query()->findOrFail($this->app->make(CommandBus::class)->dispatch(new EnsureProfile($user->id)));
+            }
+
+            public function completeness(MemberProfile $profile): int
+            {
+                return ProfileCompleteness::score($profile->toArray());
+            }
+
+            public function refreshCompleteness(MemberProfile $profile): void
+            {
+                $this->app->make(CommandBus::class)->dispatch(new UpdateProfile((int) $profile->user_id, []));
+            }
+
+            /** @return array<string, mixed> */
+            public function publicPayload(MemberProfile $profile): array
+            {
+                return $this->app->make(ProfilePresenter::class)->publicPayload($profile);
+            }
+        };
     }
 
     private function save(User $user, string $section, array $data)

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use App\Models\MembershipPlan;
-use App\Services\PlanService;
+use Application\Plans\PlanCatalog;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -38,8 +38,8 @@ final class PlanAdminRequest extends FormRequest
             'connection_requests_per_month' => ['nullable', 'integer', 'min:0', 'max:100000'],
             'vote_rank' => ['required', Rule::in([1, 2, 3])],
             'can_create_motions' => ['sometimes', 'boolean'],
-            'forum_access' => ['required', Rule::in(array_keys(PlanService::FORUM_LABELS))],
-            'inquiry_response' => ['required', Rule::in(array_keys(PlanService::RESPONSE_LABELS))],
+            'forum_access' => ['required', Rule::in(array_keys(PlanCatalog::FORUM_LABELS))],
+            'inquiry_response' => ['required', Rule::in(array_keys(PlanCatalog::RESPONSE_LABELS))],
             'cta_label' => ['nullable', 'string', 'max:60'],
             'is_featured' => ['sometimes', 'boolean'],
             'is_active' => ['sometimes', 'boolean'],

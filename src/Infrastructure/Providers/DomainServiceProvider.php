@@ -69,5 +69,8 @@ final class DomainServiceProvider extends ServiceProvider
         foreach (self::REPOSITORIES as $contract => $implementation) {
             $this->app->bind($contract, $implementation);
         }
+
+        // Plans and Network: bounded contexts built on the shared command/query buses.
+        $this->app->register(NetworkServiceProvider::class);
     }
 }

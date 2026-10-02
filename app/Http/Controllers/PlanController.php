@@ -4,45 +4,44 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Services\MemberAccess;
-use App\Services\PlanService;
+use Application\Plans\PlanCatalog;
+use Application\Plans\Queries\GetPlanComparison;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Shared\Bus\QueryBus;
 
 /** The plan comparison: members (with upgrade requests) and the public marketing page. */
 final class PlanController extends Controller
 {
     public function __construct(
-        private readonly PlanService $plans,
-        private readonly MemberAccess $access,
+        private readonly QueryBus $queries,
+        private readonly PlanCatalog $catalog,
     ) {}
 
     public function index(Request $request): View
     {
-        $user = $request->user();
-        $plans = $this->plans->activePlans();
-        $rank = $this->access->tierRank($user);
+        $comparison = $this->queries->ask(new GetPlanComparison($request->user()->id));
 
         return view('plans.index', [
-            'plans' => $plans,
-            'rank' => $rank,
-            'isMember' => $rank > 0,
-            'canRequest' => $this->access->canUseNetwork($user),
-            'current' => $this->plans->currentPlan($user),
-            'pending' => $this->plans->pendingRequest($user),
-            'service' => $this->plans,
-            'matrix' => $this->plans->matrix($plans),
+            'plans' => $comparison->plans,
+            'rank' => $comparison->rank,
+            'isMember' => $comparison->isMember,
+            'canRequest' => $comparison->canRequest,
+            'current' => $comparison->current,
+            'pending' => $comparison->pending,
+            'service' => $this->catalog,
+            'matrix' => $comparison->matrix,
         ]);
     }
 
     public function publicIndex(): View
     {
-        $plans = $this->plans->activePlans();
+        $comparison = $this->queries->ask(new GetPlanComparison);
 
         return view('plans.public', [
-            'plans' => $plans,
-            'service' => $this->plans,
-            'matrix' => $this->plans->matrix($plans),
+            'plans' => $comparison->plans,
+            'service' => $this->catalog,
+            'matrix' => $comparison->matrix,
         ]);
     }
 }

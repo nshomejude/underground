@@ -2,21 +2,20 @@
 
 declare(strict_types=1);
 
-namespace App\Services;
+namespace Application\Network\Support;
 
-use App\Models\Connection;
 use App\Models\MemberProfile;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Query building for the member directory. "Listed" mirrors
- * MemberAccess::canBeListed() but runs in SQL so it scales: verified email,
- * an approved membership, an approved unexpired identity verification and a
- * profile that is not hidden.
+ * Read-side query building for the member directory. "Listed" mirrors
+ * NetworkAccessPolicy::canBeListed() but runs in SQL so it scales: verified
+ * email, an approved membership, an approved unexpired identity verification
+ * and a profile that is not hidden.
  */
-final class NetworkDirectory
+final class DirectoryReadModel
 {
     /** @return Builder<MemberProfile> */
     public function listed(): Builder
@@ -41,23 +40,18 @@ final class NetworkDirectory
      *
      * @return Builder<MemberProfile>
      */
-    public function listedFor(User $viewer): Builder
+    public function listedFor(int $viewerId): Builder
     {
         return $this->listed()
-            ->where('member_profiles.user_id', '!=', $viewer->id)
-            ->whereNotExists(function ($q) use ($viewer): void {
+            ->where('member_profiles.user_id', '!=', $viewerId)
+            ->whereNotExists(function ($q) use ($viewerId): void {
                 $q->select(DB::raw(1))->from('connections as bc')
                     ->where('bc.status', 'blocked')
-                    ->where(function ($w) use ($viewer): void {
-                        $w->where(fn ($x) => $x->where('bc.requester_id', $viewer->id)->whereColumn('bc.addressee_id', 'member_profiles.user_id'))
-                            ->orWhere(fn ($x) => $x->where('bc.addressee_id', $viewer->id)->whereColumn('bc.requester_id', 'member_profiles.user_id'));
+                    ->where(function ($w) use ($viewerId): void {
+                        $w->where(fn ($x) => $x->where('bc.requester_id', $viewerId)->whereColumn('bc.addressee_id', 'member_profiles.user_id'))
+                            ->orWhere(fn ($x) => $x->where('bc.addressee_id', $viewerId)->whereColumn('bc.requester_id', 'member_profiles.user_id'));
                     });
             });
-    }
-
-    public function isBlockedPair(int $a, int $b): bool
-    {
-        return Connection::query()->between($a, $b)->where('status', 'blocked')->exists();
     }
 
     /**
