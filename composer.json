@@ -32,6 +32,7 @@
             "Application\\": "src/Application/",
             "Infrastructure\\": "src/Infrastructure/",
             "Interfaces\\": "src/Interfaces/",
+            "Shared\\": "src/Shared/",
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/"
         }

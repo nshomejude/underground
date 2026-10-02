@@ -6,6 +6,8 @@ namespace App\Services;
 
 use App\Models\User;
 use Application\Membership\Queries\FindMembershipApplicationByEmail;
+use Domain\Governance\Policies\VotingPolicy;
+use Domain\Governance\ValueObjects\MemberStanding;
 use Domain\Membership\ValueObjects\MembershipApplicationStatus;
 
 /**
@@ -77,21 +79,24 @@ final class MemberAccess
     /** May open a motion for a vote: staff admins and members of the minimum rank. */
     public function canCreateMotion(User $user): bool
     {
-        if ($user->is_admin) {
-            return true;
-        }
-
-        return $this->isIdentityVerified($user)
-            && $this->tierRank($user) >= (int) config('network.motion_creator_min_rank', 3);
+        return app(VotingPolicy::class)->canCreateMotion($this->standing($user));
     }
 
     /** May vote on a motion that requires `$minRank` (staff admins always may). */
     public function canVote(User $user, int $minRank = 1): bool
     {
-        if ($user->is_admin) {
-            return true;
-        }
+        return app(VotingPolicy::class)->canVote($this->standing($user), $minRank);
+    }
 
-        return $this->isIdentityVerified($user) && $this->tierRank($user) >= $minRank;
+    /** The voting rules live in Domain\Governance\Policies\VotingPolicy; this is only a facade over them. */
+    private function standing(User $user): MemberStanding
+    {
+        return new MemberStanding(
+            userId: (int) $user->id,
+            isAdmin: (bool) $user->is_admin,
+            tierRank: $this->tierRank($user),
+            identityVerified: $this->isIdentityVerified($user),
+            networkAccess: $this->canUseNetwork($user),
+        );
     }
 }

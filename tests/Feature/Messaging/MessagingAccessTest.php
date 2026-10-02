@@ -7,7 +7,6 @@ namespace Tests\Feature\Messaging;
 use App\Models\Connection;
 use App\Models\Message;
 use App\Models\User;
-use App\Services\ConversationService;
 
 final class MessagingAccessTest extends MessagingTestCase
 {
@@ -72,7 +71,7 @@ final class MessagingAccessTest extends MessagingTestCase
     {
         [$a, $b, $first] = $this->connectedPair();
         $carol = $this->member('Carol Chidi');
-        $second = app(ConversationService::class)->ensureFor(Connection::query()->create([
+        $second = $this->ensureConversation(Connection::query()->create([
             'requester_id' => $carol->id, 'addressee_id' => $a->id, 'status' => 'accepted',
         ]));
 

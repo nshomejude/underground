@@ -73,4 +73,6 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             ->name('applications.store');
         Route::get('/applications/{reference}', [MembershipController::class, 'show'])->name('applications.show');
     });
+
+    require __DIR__.'/api_governance.php';
 });

@@ -7,10 +7,11 @@ namespace App\Http\Controllers;
 use App\Http\Requests\MessageReportRequest;
 use App\Models\Conversation;
 use App\Models\Message;
-use App\Services\ConversationService;
-use App\Services\MessageService;
+use Application\Messaging\Commands\ReportMessage;
+use Domain\Messaging\Exceptions\MessagingRuleViolation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Shared\Bus\CommandBus;
 
 final class MessageReportController extends Controller
 {
@@ -18,16 +19,13 @@ final class MessageReportController extends Controller
         MessageReportRequest $request,
         Conversation $conversation,
         Message $message,
-        ConversationService $conversations,
-        MessageService $messages,
+        CommandBus $commands,
     ): JsonResponse|RedirectResponse {
-        $user = $request->user();
-        $conversations->authorize($conversation, $user);
-
-        abort_unless($message->conversation_id === $conversation->id, 404);
-        abort_if($message->sender_id === $user->id, 403, 'You cannot report your own message.');
-
-        $messages->report($message, $user, $request->validated('reason'));
+        try {
+            $commands->dispatch(new ReportMessage($conversation->id, $message->id, $request->user()->id, $request->validated('reason')));
+        } catch (MessagingRuleViolation $e) {
+            abort($e->status(), $e->getMessage());
+        }
 
         $notice = 'Thank you. Your report has been sent to our team for review.';
 

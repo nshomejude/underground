@@ -11,7 +11,6 @@ use App\Models\MemberProfile;
 use App\Models\Motion;
 use App\Models\PlanChangeRequest;
 use App\Models\User;
-use App\Services\ConversationService;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\MembershipPlanSeeder;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -41,7 +40,7 @@ final class EveryPageTest extends MessagingTestCase
         }
         CompanyVerification::factory()->inReview()->create(['user_id' => $a->id]);
         $conn = Connection::factory()->between($a, $b)->accepted()->create();
-        $conv = app(ConversationService::class)->ensureFor($conn);
+        $conv = $this->ensureConversation($conn);
         $motion = Motion::factory()->create();
         $req = PlanChangeRequest::factory()->create(['user_id' => $a->id]);
         $idv = IdentityVerification::query()->first();

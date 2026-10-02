@@ -8,9 +8,11 @@ use App\Models\Connection;
 use App\Models\User;
 use App\Notifications\ConnectionAcceptedNotification;
 use App\Notifications\ConnectionRequestedNotification;
+use Application\Messaging\Commands\EnsureConversationForConnection;
 use DomainException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
+use Shared\Bus\CommandBus;
 
 /**
  * The connection lifecycle: request, accept/decline, withdraw, remove, block.
@@ -28,7 +30,7 @@ final class ConnectionService
         private readonly MemberAccess $access,
         private readonly NetworkDirectory $directory,
         private readonly MatchService $matches,
-        private readonly ConversationService $conversations,
+        private readonly CommandBus $commands,
     ) {}
 
     /**
@@ -112,7 +114,7 @@ final class ConnectionService
         $connection->update(['status' => $accept ? 'accepted' : 'declined', 'responded_at' => now()]);
 
         if ($accept) {
-            $this->conversations->ensureFor($connection);
+            $this->commands->dispatch(new EnsureConversationForConnection($connection->id));
             $connection->requester->notify(new ConnectionAcceptedNotification($connection));
         }
 

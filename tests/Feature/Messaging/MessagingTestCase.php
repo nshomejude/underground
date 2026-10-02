@@ -7,15 +7,16 @@ namespace Tests\Feature\Messaging;
 use App\Models\Connection;
 use App\Models\Conversation;
 use App\Models\User;
-use App\Services\ConversationService;
 use Application\Membership\Actions\ApplyForMembership;
 use Application\Membership\Actions\ApproveMembershipApplication;
 use Application\Membership\DataTransferObjects\MembershipApplicationPayload;
+use Application\Messaging\Commands\EnsureConversationForConnection;
 use Database\Seeders\MembershipTierSeeder;
 use Domain\Membership\ValueObjects\MembershipApplicationStatus;
 use Domain\Shared\ValueObjects\EmailAddress;
 use Domain\Shared\ValueObjects\Slug;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Shared\Bus\CommandBus;
 use Tests\TestCase;
 
 abstract class MessagingTestCase extends TestCase
@@ -61,6 +62,13 @@ abstract class MessagingTestCase extends TestCase
             'responded_at' => now(),
         ]);
 
-        return [$a, $b, app(ConversationService::class)->ensureFor($connection)];
+        return [$a, $b, $this->ensureConversation($connection)];
+    }
+
+    protected function ensureConversation(Connection $connection): Conversation
+    {
+        return Conversation::query()->findOrFail(
+            $this->app->make(CommandBus::class)->dispatch(new EnsureConversationForConnection($connection->id)),
+        );
     }
 }
