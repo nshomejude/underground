@@ -19,7 +19,7 @@ use Interfaces\Http\Api\V1\Controllers\PlanRequestController;
 | only builds a command or query: the rules live in src/Domain.
 */
 
-Route::middleware(['api.key', 'throttle:api-tier'])->group(function (): void {
+Route::middleware(['api.key', 'throttle:api-tier', 'api.meter'])->group(function (): void {
     Route::middleware(['api.scope:directory:read', 'api.etag'])->group(function (): void {
         Route::get('/directory', [DirectoryController::class, 'index'])->name('directory.index');
         Route::get('/directory/matches', [DirectoryController::class, 'matches'])->name('directory.matches');

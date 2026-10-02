@@ -26,7 +26,7 @@ use Interfaces\Http\Api\V1\Messaging\MessageController;
 |   POST /motions/{id}/votes                                motions:vote
 */
 
-Route::middleware(['api.key', 'throttle:api-tier'])->group(function (): void {
+Route::middleware(['api.key', 'throttle:api-tier', 'api.meter'])->group(function (): void {
     Route::middleware('api.scope:messages:read')->group(function (): void {
         Route::get('/conversations', [ConversationController::class, 'index'])->middleware('api.etag')->name('conversations.index');
         Route::get('/conversations/{conversation}/messages', [MessageController::class, 'index'])
