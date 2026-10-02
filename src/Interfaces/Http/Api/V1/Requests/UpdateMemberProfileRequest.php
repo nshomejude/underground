@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Interfaces\Http\Api\V1\Requests;
 
 use App\Http\Requests\ProfileUpdateRequest;
-use Illuminate\Foundation\Http\FormRequest;
 use Domain\Network\Profile\MemberProfile;
+use Illuminate\Foundation\Http\FormRequest;
 
 /** PATCH /profile: any subset of the editable profile fields. */
 final class UpdateMemberProfileRequest extends FormRequest

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Application\Network\Support;
 
 use App\Models\Connection;
-use DateTimeImmutable;
 use Domain\Network\Connections\ConnectionPolicy;
 
 /** The relationship between two members, from the viewer's side (read model). */

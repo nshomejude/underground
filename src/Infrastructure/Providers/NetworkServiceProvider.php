@@ -14,6 +14,9 @@ use Domain\Network\Services\ConversationOpener;
 use Domain\Plans\Repositories\PlanChangeRequestRepository;
 use Domain\Plans\Repositories\PlanRepository;
 use Domain\Plans\Services\MemberTierUpgrader;
+use Domain\Shared\Exceptions\RuleViolation;
+use Illuminate\Contracts\Debug\ExceptionHandler;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Infrastructure\Listeners\Network\NotifyAddresseeOfConnectionRequest;
@@ -32,6 +35,7 @@ use Infrastructure\Persistence\Eloquent\Plans\EloquentPlanRepository;
 use Interfaces\Http\Api\V1\Network\OpenApiOperations;
 use Shared\Api\OpenApi\Registry;
 use Shared\Events\OutboxEventPublished;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
  * Wires the Plans and Network contexts: repository and port bindings, the
@@ -82,5 +86,14 @@ final class NetworkServiceProvider extends ServiceProvider
         }
 
         $this->app->make(Registry::class)->add(...OpenApiOperations::all());
+
+        // On the web, a rule violation nobody caught is an HTTP error page with the violation's status
+        // (API requests are left to the shared problem+json renderer).
+        $handler = $this->app->make(ExceptionHandler::class);
+        $handler->renderable(
+            fn (RuleViolation $violation, Request $request) => $request->is('api/*') || $request->expectsJson()
+                ? null
+                : $handler->render($request, new HttpException($violation->status(), $violation->getMessage())),
+        );
     }
 }

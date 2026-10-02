@@ -7,18 +7,18 @@ namespace Tests\Feature\Profile;
 use App\Models\MemberProfile;
 use App\Models\User;
 use Application\Membership\Actions\ApplyForMembership;
+use Application\Membership\DataTransferObjects\MembershipApplicationPayload;
 use Application\Network\Commands\EnsureProfile;
 use Application\Network\Commands\UpdateProfile;
 use Application\Network\Support\ProfilePresenter;
-use Domain\Network\Profile\ProfileCompleteness;
-use Shared\Bus\CommandBus;
-use Application\Membership\DataTransferObjects\MembershipApplicationPayload;
 use Database\Seeders\MembershipTierSeeder;
+use Domain\Network\Profile\ProfileCompleteness;
 use Domain\Shared\ValueObjects\EmailAddress;
 use Domain\Shared\ValueObjects\Slug;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Shared\Bus\CommandBus;
 use Tests\TestCase;
 
 final class ProfileTest extends TestCase

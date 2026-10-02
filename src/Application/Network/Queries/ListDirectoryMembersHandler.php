@@ -7,7 +7,6 @@ namespace Application\Network\Queries;
 use App\Models\MemberProfile;
 use Application\Network\Support\DirectoryReadModel;
 use Application\Network\Support\ViewerStatus;
-use Illuminate\Support\Collection;
 use Shared\Api\CursorPaginator;
 
 final class ListDirectoryMembersHandler

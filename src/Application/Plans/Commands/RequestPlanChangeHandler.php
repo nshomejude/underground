@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Application\Plans\Commands;
 
 use Domain\Network\Access\MemberStandingReader;
-use Domain\Plans\Policies\PlanChangePolicy;
 use Domain\Plans\PlanChangeRequest;
+use Domain\Plans\Policies\PlanChangePolicy;
 use Domain\Plans\Repositories\PlanChangeRequestRepository;
 use Domain\Plans\Repositories\PlanRepository;
 use Domain\Shared\Exceptions\RuleViolation;

@@ -8,7 +8,6 @@ use App\Models\Connection;
 use App\Models\User;
 use Application\Network\Support\ViewerStatus;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Collection;
 use Shared\Api\CursorPaginator;
 
 final class ListConnectionsHandler
