@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
-use App\Services\VerificationService;
+use Application\Verification\Commands\PurgeExpiredVerifications;
 use Illuminate\Console\Command;
+use Shared\Bus\CommandBus;
 
 final class PurgeVerificationFiles extends Command
 {
@@ -13,9 +14,9 @@ final class PurgeVerificationFiles extends Command
 
     protected $description = 'Delete verification files past retention and mark lapsed approvals as expired';
 
-    public function handle(VerificationService $service): int
+    public function handle(CommandBus $bus): int
     {
-        $r = $service->purge();
+        $r = $bus->dispatch(new PurgeExpiredVerifications);
         $this->info("Expired {$r['expired']}, purged {$r['purged']}, stripped {$r['stripped']}.");
 
         return self::SUCCESS;

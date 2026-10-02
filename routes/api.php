@@ -11,6 +11,7 @@ use Interfaces\Http\Api\V1\Controllers\MembershipController;
 use Interfaces\Http\Api\V1\Controllers\MetricController;
 use Interfaces\Http\Api\V1\Controllers\PillarController;
 use Interfaces\Http\Api\V1\Controllers\SectorController;
+use Shared\Api\OpenApi\Registry;
 
 /*
 |--------------------------------------------------------------------------
@@ -45,6 +46,11 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
             'status' => 'in-development',
         ],
     ]))->name('index');
+
+    // STAND-IN: the shared core serves the real spec here.
+    Route::get('/openapi.json', fn (Registry $registry) => response()->json($registry->document()))->name('openapi');
+
+    require __DIR__.'/api_verification.php';
 
     Route::get('/capabilities', [CapabilityController::class, 'index'])->name('capabilities.index');
     Route::get('/capabilities/{slug}', [CapabilityController::class, 'show'])->name('capabilities.show');

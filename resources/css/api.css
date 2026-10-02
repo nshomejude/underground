@@ -1,0 +1,245 @@
+/* API product: member key management, usage, webhooks (prefix .ap-) and the public docs (.dv-). Imported by app.css. */
+
+.ap-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 880px;
+}
+
+.ap-wrap .ac-panel {
+    opacity: 1;
+    transform: none;
+    animation: none;
+}
+
+.ap-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ap-tab {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--ac-border);
+    color: var(--ac-cream);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.ap-tab[aria-current='page'] {
+    border-color: var(--ac-gold);
+    color: var(--ac-gold-b);
+    background: var(--ac-surface);
+}
+
+.ap-secret {
+    border: 1px solid var(--ac-gold);
+    background: var(--ac-surface);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    color: var(--ac-cream);
+}
+
+.ap-secret code,
+.ap-code {
+    display: block;
+    padding: 12px 14px;
+    border: 1px solid var(--ac-border);
+    background: var(--ac-ink);
+    color: var(--ac-gold-b);
+    font: 500 14px ui-monospace, Consolas, monospace;
+    overflow-wrap: anywhere;
+    user-select: all;
+}
+
+.ap-checks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 16px;
+}
+
+.ap-check {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    min-height: 44px;
+    color: var(--ac-cream);
+    font-size: 14px;
+}
+
+.ap-check input {
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    accent-color: var(--ac-gold);
+    flex: none;
+}
+
+.ap-check small {
+    display: block;
+    color: var(--ac-body);
+    font-size: 13px;
+}
+
+.ap-item {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px 0;
+    border-top: 1px solid var(--ac-border);
+}
+
+.ap-item:first-child {
+    border-top: 0;
+    padding-top: 0;
+}
+
+.ap-item-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.ap-item-head b {
+    color: var(--ac-cream);
+    font-size: 16px;
+    overflow-wrap: anywhere;
+}
+
+.ap-meta {
+    font-size: 13px;
+    color: var(--ac-body);
+}
+
+.ap-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.ap-chip {
+    padding: 3px 10px;
+    border: 1px solid var(--ac-border);
+    background: var(--ac-ink);
+    color: var(--ac-cream);
+    font: 500 13px ui-monospace, Consolas, monospace;
+}
+
+.ap-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ap-status {
+    font-size: 13px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border: 1px solid;
+}
+
+.ap-status--delivered { color: var(--ac-ok); border-color: var(--ac-ok); }
+.ap-status--retrying,
+.ap-status--pending { color: var(--ac-warn); border-color: var(--ac-warn); }
+.ap-status--failed { color: var(--ac-danger); border-color: var(--ac-danger); }
+
+.ap-meter {
+    height: 12px;
+    border: 1px solid var(--ac-border);
+    background: var(--ac-ink);
+}
+
+.ap-meter > span {
+    display: block;
+    height: 100%;
+    background: var(--ac-gold);
+}
+
+.ap-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 120px;
+    padding: 8px;
+    border: 1px solid var(--ac-border);
+    background: var(--ac-ink);
+}
+
+.ap-bars span {
+    flex: 1 1 0;
+    min-width: 3px;
+    background: var(--ac-gold);
+}
+
+.ap-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    color: var(--ac-cream);
+}
+
+.ap-table th,
+.ap-table td {
+    padding: 10px 8px;
+    border-top: 1px solid var(--ac-border);
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.ap-table th {
+    border-top: 0;
+    color: var(--ac-body);
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.ap-scroll {
+    overflow-x: auto;
+}
+
+@media (max-width: 640px) {
+    .ap-checks {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* ---------- public developer docs ---------- */
+.dv-op {
+    border: 1px solid #2a2825;
+    background: #17161a;
+    padding: 20px;
+}
+
+.dv-method {
+    display: inline-block;
+    min-width: 56px;
+    padding: 2px 10px;
+    margin-right: 8px;
+    background: #c9a25a;
+    color: #0b0b0c;
+    font: 700 13px ui-monospace, Consolas, monospace;
+    text-align: center;
+}
+
+.dv-path {
+    font: 500 15px ui-monospace, Consolas, monospace;
+    color: #f3efe6;
+    overflow-wrap: anywhere;
+}
+
+.dv-pre {
+    padding: 14px 16px;
+    border: 1px solid #2a2825;
+    background: #0b0b0c;
+    color: #e0be7e;
+    font: 500 13px/1.6 ui-monospace, Consolas, monospace;
+    overflow-x: auto;
+}

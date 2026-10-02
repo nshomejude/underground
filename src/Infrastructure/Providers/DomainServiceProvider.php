@@ -69,5 +69,10 @@ final class DomainServiceProvider extends ServiceProvider
         foreach (self::REPOSITORIES as $contract => $implementation) {
             $this->app->bind($contract, $implementation);
         }
+
+        // STAND-IN: remove when the shared core's own provider is merged.
+        $this->app->register(\Shared\SharedStandInServiceProvider::class);
+        $this->app->register(\Infrastructure\Verification\VerificationServiceProvider::class);
+        $this->app->register(\Infrastructure\ApiProduct\ApiProductServiceProvider::class);
     }
 }

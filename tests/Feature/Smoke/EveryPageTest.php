@@ -19,6 +19,7 @@ use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
+use Infrastructure\ApiProduct\Models\WebhookEndpoint;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Tests\Feature\Messaging\MessagingTestCase;
 
@@ -44,13 +45,16 @@ final class EveryPageTest extends MessagingTestCase
         $conv = app(ConversationService::class)->ensureFor($conn);
         $motion = Motion::factory()->create();
         $req = PlanChangeRequest::factory()->create(['user_id' => $a->id]);
+        $webhook = WebhookEndpoint::query()->create([
+            'user_id' => $a->id, 'url' => 'https://hooks.example.com/in', 'secret' => 'whsec_smoke', 'events' => ['verification.identity.verified.v1'], 'active' => true,
+        ]);
         $idv = IdentityVerification::query()->first();
         $cv = CompanyVerification::query()->first();
 
         $values = [
             'slug' => $b->profile->slug, 'connection' => $conn->id, 'conversation' => $conv->id, 'motion' => $motion->id,
             'planChangeRequest' => $req->id, 'identityVerification' => $idv->id, 'companyVerification' => $cv->id,
-            'verification' => $idv->id, 'user' => $a->id, 'plan' => $req->to_plan_id, 'membershipPlan' => $req->to_plan_id,
+            'verification' => $idv->id, 'endpoint' => $webhook->id, 'user' => $a->id, 'plan' => $req->to_plan_id, 'membershipPlan' => $req->to_plan_id,
         ];
 
         $bad = [];
