@@ -9,6 +9,7 @@ use Domain\Shared\Exceptions\DomainException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Shared\Api\ProblemDetails;
 
 /**
  * The public contract for browsing the think tank's published insights.
@@ -37,7 +38,7 @@ final class InsightController extends Controller
         }
 
         if ($insight === null || ! $insight->isPublished()) {
-            return response()->json(['message' => 'Not found'], 404);
+            return ProblemDetails::make(404, 'not-found', 'Not found', ['message' => 'Not found']);
         }
 
         return response()->json(['data' => $insight->toArray()]);

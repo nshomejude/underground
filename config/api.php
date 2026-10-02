@@ -1,0 +1,76 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+|--------------------------------------------------------------------------
+| Member API configuration
+|--------------------------------------------------------------------------
+*/
+
+return [
+
+    // Scope catalogue: every scope an API key may carry, with a human description.
+    'scopes' => [
+        'directory:read' => 'Search and read the member directory',
+        'profile:read' => 'Read your member profile',
+        'profile:write' => 'Update your member profile',
+        'connections:read' => 'Read your connections and requests',
+        'connections:write' => 'Send, respond to and remove connection requests',
+        'messages:read' => 'Read your conversations and messages',
+        'messages:write' => 'Send messages and report conversations',
+        'motions:read' => 'Read motions and results',
+        'motions:vote' => 'Cast votes on motions',
+        'motions:create' => 'Open motions for a vote',
+        'verification:read' => 'Read your verification status',
+        'plans:read' => 'Read your membership plan and plan requests',
+        'plans:write' => 'Request plan changes',
+        'webhooks:manage' => 'Manage webhook endpoints and subscriptions',
+    ],
+
+    // Scopes granted at each tier rank (network.tier_ranks); a rank gets its own list
+    // plus every lower rank's. Rank 0 (not an approved member) gets nothing.
+    'tier_scopes' => [
+        1 => [
+            'directory:read', 'profile:read', 'profile:write', 'connections:read', 'messages:read',
+            'motions:read', 'motions:vote', 'verification:read', 'plans:read', 'plans:write',
+        ],
+        2 => ['connections:write', 'messages:write', 'webhooks:manage'],
+        3 => ['motions:create'],
+    ],
+
+    // Scopes that need an identity-verified member regardless of tier
+    // (mirrors the MemberAccess rules for connecting, messaging and voting).
+    'identity_verified_scopes' => [
+        'connections:write', 'messages:write', 'motions:vote', 'motions:create',
+    ],
+
+    // Requests per minute per API key, by tier rank. 'guest' applies per IP to unauthenticated calls.
+    'rate_limits' => [
+        'guest' => 30,
+        1 => 60,
+        2 => 300,
+        3 => 1200,
+    ],
+
+    // Monthly request quota per tier rank (enforced by the metering step, not by core).
+    'monthly_quota' => [
+        1 => 50_000,
+        2 => 500_000,
+        3 => 5_000_000,
+    ],
+
+    // Base URI for RFC 7807 problem "type" identifiers.
+    'problem_base_uri' => env('API_PROBLEM_BASE_URI', rtrim((string) env('APP_URL', 'http://localhost'), '/').'/problems'),
+
+    'openapi' => [
+        'title' => 'Underground Network API',
+        'version' => '1.0.0',
+        'description' => 'Member and public API of the Underground Network platform.',
+    ],
+
+    'cursor' => [
+        'default_limit' => 25,
+        'max_limit' => 100,
+    ],
+];
