@@ -44,7 +44,7 @@
                 <ul class="av-files">
                     @foreach ($files as $slot => $file)
                         <li>
-                            <span class="text-cream">{{ app(\App\Services\VerificationService::class)->slotLabel($slot) }}</span>
+                            <span class="text-cream">{{ $service->slotLabel($slot) }}</span>
                             <span class="text-xs text-body">{{ $file['name'] ?? $slot }}</span>
                             <a href="{{ route('verification.file', [$kind, $row->id, $slot]) }}" target="_blank" rel="noopener" class="text-xs font-semibold uppercase tracking-wider text-gold hover:text-gold-bright">View securely</a>
                         </li>

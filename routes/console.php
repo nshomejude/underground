@@ -14,5 +14,8 @@ Schedule::command('messages:notify-unread')->everyFiveMinutes()->withoutOverlapp
 // Verification retention: purge old rejected/expired/withdrawn files, expire lapsed approvals.
 Schedule::command('verification:purge')->daily()->at('03:15')->withoutOverlapping();
 
+// API product: roll yesterday's usage up into daily totals and prune old raw rows.
+Schedule::command('api:usage-rollup')->dailyAt('00:20')->withoutOverlapping();
+
 // Voting: close due motions and send pending voting notifications.
 Schedule::command('votes:close-due')->everyFiveMinutes()->withoutOverlapping();

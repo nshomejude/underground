@@ -73,4 +73,24 @@ return [
         'default_limit' => 25,
         'max_limit' => 100,
     ],
+
+    // API product layer (key management, webhooks).
+    'max_keys_per_member' => 10,
+
+    // Webhooks: event type => the scope that entitles a member to receive it.
+    'webhooks' => [
+        'events' => [
+            'verification.submitted.v1' => 'verification:read',
+            'verification.identity.verified.v1' => 'verification:read',
+            'verification.company.verified.v1' => 'verification:read',
+            'verification.rejected.v1' => 'verification:read',
+        ],
+        'timeout_seconds' => 10,
+        'max_attempts' => 6,
+        // Seconds to wait after the 1st, 2nd, ... failed attempt (exponential).
+        'backoff' => [60, 300, 1800, 7200, 21600],
+        'max_endpoints_per_member' => 5,
+        // null = https required only in production. Private/loopback targets are always refused.
+        'require_https' => env('API_WEBHOOKS_REQUIRE_HTTPS', null),
+    ],
 ];

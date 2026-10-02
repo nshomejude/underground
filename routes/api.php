@@ -46,6 +46,8 @@ Route::prefix('v1')->name('api.v1.')->group(function (): void {
         ],
     ]))->name('index');
 
+    require __DIR__.'/api_verification.php';
+
     Route::get('/capabilities', [CapabilityController::class, 'index'])->name('capabilities.index');
     Route::get('/capabilities/{slug}', [CapabilityController::class, 'show'])->name('capabilities.show');
 
