@@ -4,17 +4,19 @@ declare(strict_types=1);
 
 namespace Application\Governance\Queries;
 
+use App\Models\Motion;
 use App\Models\User;
 use App\Models\Vote;
 use Application\Governance\Support\MemberMotionBuckets;
 use Domain\Governance\Exceptions\MotionRuleViolation;
 use Domain\Governance\Services\MemberStandingProvider;
+use Illuminate\Support\Collection;
 
 final readonly class ListMotionsHandler
 {
     public function __construct(private MemberStandingProvider $standings) {}
 
-    /** @return array{motions: \Illuminate\Support\Collection<int, \App\Models\Motion>, myVotes: \Illuminate\Support\Collection<int, string>, hasMore: bool} */
+    /** @return array{motions: Collection<int, Motion>, myVotes: Collection<int, string>, hasMore: bool} */
     public function __invoke(ListMotions $query): array
     {
         $user = User::query()->findOrFail($query->viewerId);

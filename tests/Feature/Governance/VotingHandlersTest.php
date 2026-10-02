@@ -18,6 +18,7 @@ use Application\Governance\Commands\UpdateMotion;
 use Application\Governance\Queries\GetMotion;
 use Application\Governance\Queries\ListMotions;
 use Domain\Governance\Exceptions\MotionRuleViolation;
+use Illuminate\Database\QueryException;
 use Shared\Bus\CommandBus;
 use Shared\Bus\QueryBus;
 
@@ -82,7 +83,7 @@ final class VotingHandlersTest extends GovernanceTestCase
         $motion = $this->openMotion();
         Vote::factory()->create(['motion_id' => $motion->id, 'user_id' => $voter->id]);
 
-        $this->expectException(\Illuminate\Database\QueryException::class);
+        $this->expectException(QueryException::class);
         Vote::factory()->create(['motion_id' => $motion->id, 'user_id' => $voter->id]);
     }
 
