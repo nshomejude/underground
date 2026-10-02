@@ -7,26 +7,35 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\MotionRequest;
 use App\Models\Motion;
-use App\Services\MotionException;
-use App\Services\MotionService;
+use Application\Governance\Commands\CancelMotion;
+use Application\Governance\Commands\CloseDueMotions;
+use Application\Governance\Commands\CloseMotionEarly;
+use Application\Governance\Commands\CloseMotionIfDue;
+use Application\Governance\Commands\CreateMotion;
+use Application\Governance\Queries\ExportMotions;
+use Application\Governance\Queries\GetMotionAdmin;
+use Application\Governance\Queries\ListMotionsAdmin;
+use Domain\Governance\Exceptions\MotionRuleViolation;
 use Illuminate\Contracts\View\View;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Shared\Bus\CommandBus;
+use Shared\Bus\QueryBus;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class MotionAdminController extends Controller
 {
-    public function __construct(private readonly MotionService $motions) {}
+    public function __construct(
+        private readonly CommandBus $commands,
+        private readonly QueryBus $queries,
+    ) {}
 
     public function index(Request $request): View
     {
-        $this->motions->closeDue();
-
-        $query = $this->filtered($request)->withCount('votes')->with('creator:id,name')->latest('id');
+        $this->commands->dispatch(new CloseDueMotions);
 
         return view('admin.motions.index', [
-            'motions' => $query->paginate(25)->withQueryString(),
+            'motions' => $this->queries->ask(new ListMotionsAdmin($request->only(['status', 'kind', 'q'])))->withQueryString(),
             'filters' => $request->only(['status', 'kind', 'q']),
             'statuses' => [Motion::DRAFT, Motion::OPEN, Motion::PASSED, Motion::REJECTED, Motion::CLOSED, Motion::CANCELLED],
         ]);
@@ -43,29 +52,19 @@ final class MotionAdminController extends Controller
     public function store(MotionRequest $request): RedirectResponse
     {
         try {
-            $motion = $this->motions->create($request->user(), $request->motionData(), $request->wantsToPublish());
-        } catch (MotionException $e) {
+            $id = $this->commands->dispatch(new CreateMotion($request->user()->id, $request->motionData(), $request->wantsToPublish()));
+        } catch (MotionRuleViolation $e) {
             return back()->withInput()->withErrors(['closes_at' => $e->getMessage()]);
         }
 
-        return redirect()->route('admin.motions.show', $motion)->with('status', 'Motion saved.');
+        return redirect()->route('admin.motions.show', $id)->with('status', 'Motion saved.');
     }
 
     public function show(Request $request, Motion $motion): View
     {
-        $this->motions->closeIfDue($motion);
-        $motion->refresh()->loadCount('votes')->load('creator:id,name');
+        $this->commands->dispatch(new CloseMotionIfDue($motion->id));
 
-        return view('admin.motions.show', [
-            'motion' => $motion,
-            'tally' => $motion->isDecided() && is_array($motion->result) ? $motion->result : null,
-            'events' => $motion->events()->with('user:id,name')->orderBy('id')->get(),
-            'voters' => $this->motions->canSeeVoters($request->user(), $motion)
-                ? $motion->votes()->with('user:id,name')->orderBy('id')->get() : collect(),
-            'rules' => MotionService::rulesSentence($motion),
-            'canCancel' => $this->motions->canCancel($request->user(), $motion),
-            'canClose' => $motion->isOpenNow(),
-        ]);
+        return view('admin.motions.show', $this->queries->ask(new GetMotionAdmin($motion->id, $request->user()->id))->toViewData());
     }
 
     public function cancel(Request $request, Motion $motion): RedirectResponse
@@ -73,8 +72,8 @@ final class MotionAdminController extends Controller
         $data = $request->validate(['reason' => ['required', 'string', 'min:3', 'max:300']]);
 
         try {
-            $this->motions->cancel($motion, $request->user(), $data['reason']);
-        } catch (MotionException $e) {
+            $this->commands->dispatch(new CancelMotion($motion->id, $request->user()->id, $data['reason']));
+        } catch (MotionRuleViolation $e) {
             return back()->withErrors(['reason' => $e->getMessage()]);
         }
 
@@ -86,8 +85,8 @@ final class MotionAdminController extends Controller
         $data = $request->validate(['reason' => ['required', 'string', 'min:3', 'max:300']]);
 
         try {
-            $this->motions->closeEarly($motion, $request->user(), $data['reason']);
-        } catch (MotionException $e) {
+            $this->commands->dispatch(new CloseMotionEarly($motion->id, $request->user()->id, $data['reason']));
+        } catch (MotionRuleViolation $e) {
             return back()->withErrors(['reason' => $e->getMessage()]);
         }
 
@@ -97,8 +96,8 @@ final class MotionAdminController extends Controller
     /** Result summary only: never individual votes. */
     public function export(Request $request): StreamedResponse
     {
-        $this->motions->closeDue();
-        $motions = $this->filtered($request)->withCount('votes')->orderBy('id')->get();
+        $this->commands->dispatch(new CloseDueMotions);
+        $motions = $this->queries->ask(new ExportMotions($request->only(['status', 'kind', 'q'])));
 
         return response()->streamDownload(function () use ($motions): void {
             $out = fopen('php://output', 'w');
@@ -120,13 +119,5 @@ final class MotionAdminController extends Controller
     private function safe(string $value): string
     {
         return preg_match('/^[=+\-@\t\r]/', $value) ? "'".$value : $value;
-    }
-
-    private function filtered(Request $request): Builder
-    {
-        return Motion::query()
-            ->when($request->filled('status'), fn ($q) => $q->where('status', $request->string('status')->toString()))
-            ->when($request->filled('kind'), fn ($q) => $q->where('kind', $request->string('kind')->toString()))
-            ->when($request->filled('q'), fn ($q) => $q->where('title', 'like', '%'.str_replace(['%', '_'], ['\%', '\_'], $request->string('q')->toString()).'%'));
     }
 }

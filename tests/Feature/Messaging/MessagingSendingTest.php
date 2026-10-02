@@ -5,9 +5,13 @@ declare(strict_types=1);
 namespace Tests\Feature\Messaging;
 
 use App\Models\Connection;
+use App\Models\Conversation;
 use App\Models\Message;
-use App\Services\ConversationService;
-use App\Services\MessageService;
+use App\Models\User;
+use Application\Messaging\Commands\EnsureConversationForConnection;
+use Application\Messaging\Queries\UnreadMessageCount;
+use Shared\Bus\CommandBus;
+use Shared\Bus\QueryBus;
 
 final class MessagingSendingTest extends MessagingTestCase
 {
@@ -98,7 +102,7 @@ final class MessagingSendingTest extends MessagingTestCase
     {
         [$a, $b, $c] = $this->connectedPair();
         $carol = $this->member('Carol');
-        $other = app(ConversationService::class)->ensureFor(Connection::query()->create([
+        $other = $this->ensureConversation(Connection::query()->create([
             'requester_id' => $carol->id, 'addressee_id' => $a->id, 'status' => 'accepted',
         ]));
 
@@ -107,15 +111,21 @@ final class MessagingSendingTest extends MessagingTestCase
         Message::factory()->create(['conversation_id' => $c->id, 'sender_id' => $a->id]);
         Message::factory()->create(['conversation_id' => $c->id, 'sender_id' => $b->id, 'read_at' => now()]);
 
-        $this->assertSame(3, MessageService::unreadCount($a));
-        $this->assertSame(1, MessageService::unreadCount($b));
+        $this->assertSame(3, $this->unread($a));
+        $this->assertSame(1, $this->unread($b));
 
         $other->link->update(['status' => 'blocked']);
-        $this->assertSame(2, MessageService::unreadCount($a));
+        $this->assertSame(2, $this->unread($a));
 
         $this->actingAs($a);
-        $this->assertSame(2, MessageService::unreadCount());
+        $this->assertSame(2, app(QueryBus::class)->ask(new UnreadMessageCount(auth()->id())));
+        $this->assertSame(0, app(QueryBus::class)->ask(new UnreadMessageCount(null)));
         $this->assertStringContainsString('2', (string) $this->blade('<x-message-unread-badge />'));
+    }
+
+    private function unread(User $user): int
+    {
+        return app(QueryBus::class)->ask(new UnreadMessageCount($user->id));
     }
 
     public function test_the_unread_badge_renders_nothing_when_zero(): void
@@ -129,9 +139,7 @@ final class MessagingSendingTest extends MessagingTestCase
     public function test_ensure_for_is_idempotent(): void
     {
         [, , $c] = $this->connectedPair();
-        $service = app(ConversationService::class);
-
-        $again = $service->ensureFor($c->link);
+        $again = Conversation::query()->findOrFail(app(CommandBus::class)->dispatch(new EnsureConversationForConnection($c->link->id)));
 
         $this->assertTrue($c->is($again));
         $this->assertSame(1, $c->link->conversation()->count());

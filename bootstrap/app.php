@@ -9,6 +9,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
 use Infrastructure\Providers\DomainServiceProvider;
+use Infrastructure\Providers\GovernanceMessagingServiceProvider;
 use Shared\Api\Http\AuthenticateApiKey;
 use Shared\Api\Http\ETag;
 use Shared\Api\Http\RequireScope;
@@ -24,6 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withProviders([
         DomainServiceProvider::class,
+        GovernanceMessagingServiceProvider::class,
     ])
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');

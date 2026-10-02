@@ -5,48 +5,40 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Models\Conversation;
-use App\Models\User;
-use App\Services\ConversationService;
-use App\Services\MemberAccess;
-use App\Services\MessageService;
-use Application\Membership\Queries\ListMembershipTiers;
+use Application\Messaging\Commands\MarkConversationRead;
+use Application\Messaging\Queries\GetConversation;
+use Application\Messaging\Queries\ListConversations;
+use Domain\Messaging\Exceptions\MessagingRuleViolation;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Shared\Bus\CommandBus;
+use Shared\Bus\QueryBus;
 
 final class MessageController extends Controller
 {
     public function __construct(
-        private readonly ConversationService $conversations,
-        private readonly MessageService $messages,
-        private readonly MemberAccess $access,
-        private readonly ListMembershipTiers $tiers,
+        private readonly CommandBus $commands,
+        private readonly QueryBus $queries,
     ) {}
 
     public function index(Request $request): View
     {
-        return view('messages.index', ['conversations' => $this->conversations->listFor($request->user())]);
+        return view('messages.index', [
+            'conversations' => collect($this->queries->ask(new ListConversations($request->user()->id))),
+        ]);
     }
 
     public function show(Request $request, Conversation $conversation): View
     {
         $viewer = $request->user();
-        $this->conversations->authorize($conversation, $viewer);
 
-        $this->messages->markRead($conversation, $viewer);
+        try {
+            $this->commands->dispatch(new MarkConversationRead($conversation->id, $viewer->id));
+            $thread = $this->queries->ask(new GetConversation($conversation->id, $viewer->id));
+        } catch (MessagingRuleViolation $e) {
+            abort($e->status(), $e->getMessage());
+        }
 
-        /** @var User $other */
-        $other = $conversation->link->otherParty($viewer)->loadMissing('profile');
-        $slug = $this->access->tierSlug($other);
-
-        return view('messages.show', [
-            'conversations' => $this->conversations->listFor($viewer),
-            'conversation' => $conversation,
-            'other' => $other,
-            'otherName' => ConversationService::nameOf($other),
-            'tierName' => $slug !== null ? $this->tiers->bySlug($slug)?->name : null,
-            'profileSlug' => $other->profile?->slug,
-            'thread' => $this->messages->recent($conversation)->map(fn ($m) => MessageService::payload($m, $viewer))->all(),
-            'seenId' => $this->messages->lastSeenId($conversation, $viewer),
-        ]);
+        return view('messages.show', $thread->toViewData());
     }
 }

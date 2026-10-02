@@ -20,7 +20,7 @@
         <section class="msg-pane msg-thread" aria-label="Conversation with {{ $otherName }}">
             <header class="msg-thread-head">
                 <a href="{{ route('messages.index') }}" class="msg-back" aria-label="Back to all conversations"><x-icon name="arrow-left" /></a>
-                <span class="msg-avatar msg-avatar-lg" aria-hidden="true">{{ \App\Services\ConversationService::initials($otherName) }}</span>
+                <span class="msg-avatar msg-avatar-lg" aria-hidden="true">{{ \Application\Messaging\ViewModels\DisplayName::initials($otherName) }}</span>
                 <div class="msg-who">
                     <h2>
                         @if ($profileUrl)<a href="{{ $profileUrl }}">{{ $otherName }}</a>@else{{ $otherName }}@endif
@@ -77,10 +77,10 @@
                 <p class="msg-err" id="msg-err" role="alert" @if (! $errors->has('body')) hidden @endif>{{ $errors->first('body') }}</p>
                 <div class="msg-composer-row">
                     <label for="msg-body" class="sr-only">Message to {{ $otherName }}</label>
-                    <textarea id="msg-body" name="body" rows="1" maxlength="{{ \App\Services\MessageService::MAX_LENGTH }}" placeholder="Write a message" autocomplete="off" required>{{ old('body') }}</textarea>
+                    <textarea id="msg-body" name="body" rows="1" maxlength="{{ \Domain\Messaging\Policies\MessagingPolicy::MAX_LENGTH }}" placeholder="Write a message" autocomplete="off" required>{{ old('body') }}</textarea>
                     <button type="submit" class="msg-send" id="msg-send" aria-label="Send message"><x-icon name="send" /><span>Send</span></button>
                 </div>
-                <p class="msg-hint"><span class="msg-hint-keys">Enter to send, Shift+Enter for a new line. </span>Text only, no attachments. <span class="msg-count" id="msg-count">0 / {{ \App\Services\MessageService::MAX_LENGTH }}</span></p>
+                <p class="msg-hint"><span class="msg-hint-keys">Enter to send, Shift+Enter for a new line. </span>Text only, no attachments. <span class="msg-count" id="msg-count">0 / {{ \Domain\Messaging\Policies\MessagingPolicy::MAX_LENGTH }}</span></p>
             </form>
         </section>
     </div>
@@ -114,7 +114,7 @@
                 var notice = document.getElementById('msg-notice');
                 var dialog = document.getElementById('msg-report-dialog');
                 var reportForm = document.getElementById('msg-report-form');
-                var MAX = {{ \App\Services\MessageService::MAX_LENGTH }};
+                var MAX = {{ \Domain\Messaging\Policies\MessagingPolicy::MAX_LENGTH }};
                 var pollUrl = root.dataset.pollUrl;
                 var reportTpl = root.dataset.reportTpl;
                 var lastId = parseInt(root.dataset.lastId, 10) || 0;

@@ -2,7 +2,7 @@
     $labels = ['passed' => 'PASSED', 'rejected' => 'REJECTED', 'no_quorum' => 'NO QUORUM', 'decided' => 'DECIDED', 'tied' => 'TIED'];
     $outcome = $tally['outcome'] ?? 'no_quorum';
     $winners = $tally['winners'] ?? [];
-    $statement = $tally['statement'] ?? \App\Services\MotionService::statement($motion, $tally);
+    $statement = $tally['statement'] ?? \Domain\Governance\Services\MotionNarrative::statement($tally);
     $t = rtrim(rtrim(number_format((float) $tally['threshold'], 2, '.', ''), '0'), '.');
 @endphp
 

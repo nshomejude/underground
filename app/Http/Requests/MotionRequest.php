@@ -4,20 +4,21 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
-use App\Services\MemberAccess;
+use Application\Governance\Queries\CanCreateMotion;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Shared\Bus\QueryBus;
 
 /** Create / edit a motion (member and admin forms share it). */
-final class MotionRequest extends FormRequest
+class MotionRequest extends FormRequest
 {
     public function authorize(): bool
     {
         $user = $this->user();
 
-        return $user !== null && app(MemberAccess::class)->canCreateMotion($user);
+        return $user !== null && app(QueryBus::class)->ask(new CanCreateMotion($user->id));
     }
 
     /** @return array<string, mixed> */

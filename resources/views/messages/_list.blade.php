@@ -15,12 +15,12 @@
         <ul class="msg-items">
             @foreach ($conversations as $c)
                 @php
-                    $name = \App\Services\ConversationService::nameOf($c->other);
+                    $name = \Application\Messaging\ViewModels\DisplayName::of($c->other);
                     $last = $c->lastMessage;
                 @endphp
                 <li>
-                    <a href="{{ route('messages.show', $c) }}" class="msg-item @if ($activeId === $c->id) is-active @endif" @if ($activeId === $c->id) aria-current="page" @endif>
-                        <span class="msg-avatar" aria-hidden="true">{{ \App\Services\ConversationService::initials($name) }}</span>
+                    <a href="{{ route('messages.show', $c->id) }}" class="msg-item @if ($activeId === $c->id) is-active @endif" @if ($activeId === $c->id) aria-current="page" @endif>
+                        <span class="msg-avatar" aria-hidden="true">{{ \Application\Messaging\ViewModels\DisplayName::initials($name) }}</span>
                         <span class="msg-item-body">
                             <span class="msg-item-top">
                                 <b class="msg-item-name">{{ $name }}</b>

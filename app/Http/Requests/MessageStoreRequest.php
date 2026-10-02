@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
-use App\Services\MessageService;
+use Domain\Messaging\Policies\MessagingPolicy;
 use Illuminate\Foundation\Http\FormRequest;
 
 final class MessageStoreRequest extends FormRequest
@@ -24,7 +24,7 @@ final class MessageStoreRequest extends FormRequest
     /** @return array<string, mixed> */
     public function rules(): array
     {
-        return ['body' => ['required', 'string', 'min:1', 'max:'.MessageService::MAX_LENGTH]];
+        return ['body' => ['required', 'string', 'min:1', 'max:'.MessagingPolicy::MAX_LENGTH]];
     }
 
     /** @return array<string, string> */
@@ -32,7 +32,7 @@ final class MessageStoreRequest extends FormRequest
     {
         return [
             'body.required' => 'Write a message before sending.',
-            'body.max' => 'Messages can be up to '.MessageService::MAX_LENGTH.' characters.',
+            'body.max' => 'Messages can be up to '.MessagingPolicy::MAX_LENGTH.' characters.',
         ];
     }
 }
