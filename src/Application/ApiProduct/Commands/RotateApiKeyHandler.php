@@ -8,11 +8,12 @@ use App\Models\User;
 use Application\ApiProduct\IssuedSecret;
 use Domain\ApiProduct\Exceptions\ApiProductException;
 use Illuminate\Support\Facades\DB;
+use Shared\Api\ApiKeys;
 use Shared\Api\ScopePolicy;
 
 final class RotateApiKeyHandler
 {
-    public function __construct(private readonly ScopePolicy $scopes) {}
+    public function __construct(private readonly ScopePolicy $scopes, private readonly ApiKeys $keys) {}
 
     public function __invoke(RotateApiKey $command): IssuedSecret
     {
@@ -26,7 +27,7 @@ final class RotateApiKeyHandler
         }
 
         return DB::transaction(function () use ($user, $old, $abilities): IssuedSecret {
-            $new = $user->createToken($old->name, $abilities, $old->expires_at);
+            $new = $this->keys->issue($user, $old->name, $abilities, $old->expires_at);
             $old->delete();
 
             return new IssuedSecret((int) $new->accessToken->getKey(), $new->plainTextToken);

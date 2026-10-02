@@ -41,8 +41,8 @@
                         @foreach (config('network.tier_ranks') as $slug => $rank)
                             <tr class="border-t border-hairline">
                                 <td class="py-2 pr-4">{{ ucwords(str_replace('-', ' ', $slug)) }}</td>
-                                <td class="py-2 pr-4">{{ number_format((int) config('api.rate_per_minute.'.$slug, 0)) }}</td>
-                                <td class="py-2">{{ number_format((int) config('api.quotas.'.$slug, 0)) }}</td>
+                                <td class="py-2 pr-4">{{ number_format((int) config('api.rate_limits.'.$rank, 0)) }}</td>
+                                <td class="py-2">{{ number_format((int) config('api.monthly_quota.'.$rank, 0)) }}</td>
                             </tr>
                         @endforeach
                     </tbody>

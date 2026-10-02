@@ -39,7 +39,7 @@ final class MeteringTest extends ApiProductTestCase
 
     public function test_responses_carry_quota_headers(): void
     {
-        config(['api.quotas.sovereign-partner' => 100]);
+        config(['api.monthly_quota.3' => 100]);
 
         $this->api($this->token($this->approved()))->getJson('/api/v1/verification/status')
             ->assertOk()->assertHeader('X-Quota-Limit', '100')->assertHeader('X-Quota-Remaining', '99');
@@ -47,7 +47,7 @@ final class MeteringTest extends ApiProductTestCase
 
     public function test_the_monthly_quota_is_enforced_per_tier_with_problem_json_and_retry_after(): void
     {
-        config(['api.quotas.sovereign-partner' => 2, 'api.quotas.corporate-affiliate' => 1000]);
+        config(['api.monthly_quota.3' => 2, 'api.monthly_quota.1' => 1000]);
         $user = $this->approved();
         $token = $this->token($user);
 
@@ -74,7 +74,7 @@ final class MeteringTest extends ApiProductTestCase
 
     public function test_quota_is_shared_across_a_members_keys_and_survives_a_cold_cache(): void
     {
-        config(['api.quotas.sovereign-partner' => 2]);
+        config(['api.monthly_quota.3' => 2]);
         $user = $this->approved();
         $one = $this->token($user, ['verification:read'], 'one');
         $two = $this->token($user, ['verification:read'], 'two');

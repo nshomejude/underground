@@ -4,26 +4,36 @@ declare(strict_types=1);
 
 namespace Shared\Outbox;
 
-use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Support\Facades\DB;
 use Shared\Events\DomainEvent;
-use Shared\Events\OutboxEventPublished;
 
 /**
- * STAND-IN for the shared core's transactional outbox. The real one writes `outbox_events` rows
- * in the caller's transaction and a relay publishes them later; this one dispatches immediately.
+ * Transactional outbox writer. record() inserts in the CURRENT connection/transaction,
+ * so rows exist if and only if the surrounding state change commits.
  */
 class Outbox
 {
-    /** @var list<DomainEvent> */
-    public array $recorded = [];
-
-    public function __construct(private readonly Dispatcher $events) {}
-
     public function record(DomainEvent ...$events): void
     {
         foreach ($events as $event) {
-            $this->recorded[] = $event;
-            $this->events->dispatch(new OutboxEventPublished($event));
+            DB::table('outbox_events')->insert([
+                'id' => $event->uuid(),
+                'type' => $event->type(),
+                'version' => self::versionOf($event->type()),
+                'aggregate_type' => $event->aggregateType(),
+                'aggregate_id' => $event->aggregateId(),
+                'actor_id' => $event->actorId(),
+                'payload' => json_encode($event->payload(), JSON_THROW_ON_ERROR),
+                'occurred_at' => $event->occurredAt()->format('Y-m-d H:i:s.u'),
+                'attempts' => 0,
+                'available_at' => null,
+            ]);
         }
+    }
+
+    /** 'network.connection.accepted.v2' => 2 (1 when unversioned). */
+    public static function versionOf(string $type): int
+    {
+        return preg_match('/\.v(\d+)$/', $type, $m) === 1 ? (int) $m[1] : 1;
     }
 }

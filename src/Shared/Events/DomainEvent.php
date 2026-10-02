@@ -4,14 +4,16 @@ declare(strict_types=1);
 
 namespace Shared\Events;
 
-/** STAND-IN for the shared core's DomainEvent contract. Replaced at merge. */
+use DateTimeImmutable;
+
 interface DomainEvent
 {
     public function uuid(): string;
 
+    /** Versioned type name, e.g. 'network.connection.accepted.v1'. */
     public function type(): string;
 
-    public function occurredAt(): \DateTimeImmutable;
+    public function occurredAt(): DateTimeImmutable;
 
     public function aggregateType(): string;
 

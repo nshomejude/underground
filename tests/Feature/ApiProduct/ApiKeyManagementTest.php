@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Feature\ApiProduct;
 
+use App\Models\IdentityVerification;
 use App\Models\User;
 use Domain\Verification\Events\IdentityVerified;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Infrastructure\ApiProduct\Models\WebhookDelivery;
 use Infrastructure\ApiProduct\Models\WebhookEndpoint;
-use Shared\Events\OutboxEventPublished;
 
 final class ApiKeyManagementTest extends ApiProductTestCase
 {
@@ -29,7 +29,7 @@ final class ApiKeyManagementTest extends ApiProductTestCase
         $this->actingAs($affiliate)->get(route('account.api'))
             ->assertOk()
             ->assertSee('verification:read')
-            ->assertDontSee('motions:vote')
+            ->assertDontSee('connections:write')
             ->assertSee(route('account.api'), false);
     }
 
@@ -43,7 +43,7 @@ final class ApiKeyManagementTest extends ApiProductTestCase
         $page = $this->actingAs($user)->get(route('account.api'));
         $page->assertOk()->assertSee('ERP')->assertSee('shown only once');
         $plain = $this->secretFrom($page->getContent());
-        $this->assertMatchesRegularExpression('/^\d+\|[A-Za-z0-9]{40,}$/', $plain);
+        $this->assertMatchesRegularExpression('/^\d+\|[A-Za-z0-9_]{40,}$/', $plain);
 
         // Gone on the next view; the database holds a hash, not the secret.
         $this->actingAs($user)->get(route('account.api'))->assertOk()->assertDontSee($plain);
@@ -60,7 +60,7 @@ final class ApiKeyManagementTest extends ApiProductTestCase
     {
         $affiliate = $this->approved('Affiliate', 'corporate-affiliate');
 
-        $this->actingAs($affiliate)->post(route('account.api.keys.store'), ['name' => 'Vote bot', 'scopes' => ['motions:vote']])
+        $this->actingAs($affiliate)->post(route('account.api.keys.store'), ['name' => 'Vote bot', 'scopes' => ['connections:write']])
             ->assertSessionHasErrors('scopes');
         $this->actingAs($affiliate)->post(route('account.api.keys.store'), ['name' => 'Made up', 'scopes' => ['admin:everything']])
             ->assertSessionHasErrors('scopes');
@@ -69,6 +69,7 @@ final class ApiKeyManagementTest extends ApiProductTestCase
         $this->assertSame(0, $affiliate->tokens()->count());
 
         $partner = $this->approved('Partner');
+        IdentityVerification::factory()->approved()->create(['user_id' => $partner->id]); // voting needs a verified identity
         $this->actingAs($partner)->post(route('account.api.keys.store'), ['name' => 'Voter', 'scopes' => ['motions:vote']])->assertSessionHasNoErrors();
     }
 
@@ -123,7 +124,7 @@ final class ApiKeyManagementTest extends ApiProductTestCase
 
     public function test_usage_page_shows_quota_and_endpoints(): void
     {
-        config(['api.quotas.sovereign-partner' => 50]);
+        config(['api.monthly_quota.3' => 50]);
         $user = $this->approved();
         $token = $this->token($user);
         $this->api($token)->getJson('/api/v1/verification/status')->assertOk();
@@ -178,7 +179,7 @@ final class ApiKeyManagementTest extends ApiProductTestCase
         $user = $this->approved();
         $this->actingAs($user)->post(route('account.api.webhooks.store'), ['url' => 'https://hooks.example.com/in', 'events' => ['verification.identity.verified.v1']]);
         $endpoint = WebhookEndpoint::query()->sole();
-        event(new OutboxEventPublished(new IdentityVerified(11, $user->id, 1, '2028-10-02T00:00:00+00:00')));
+        event($this->published(new IdentityVerified(11, $user->id, 1, '2028-10-02T00:00:00+00:00')));
         $delivery = WebhookDelivery::query()->sole();
 
         $this->actingAs($user)->get(route('account.api.webhooks.show', $endpoint->id))

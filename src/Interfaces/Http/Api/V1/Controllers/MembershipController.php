@@ -14,6 +14,7 @@ use Domain\Shared\ValueObjects\Slug;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
 use Interfaces\Http\Api\V1\Requests\ApplyForMembershipRequest;
+use Shared\Api\ProblemDetails;
 
 /**
  * The Membership context's public contract: browse the vetted tiers, submit
@@ -54,7 +55,7 @@ final class MembershipController extends Controller
         try {
             $application = ($this->apply)($payload);
         } catch (DomainException $exception) {
-            return response()->json(['message' => $exception->getMessage()], 422);
+            return ProblemDetails::make(422, 'domain-rule-violation', $exception->getMessage(), ['message' => $exception->getMessage()]);
         }
 
         return response()->json(['data' => $application->toArray()], 201);
@@ -69,7 +70,7 @@ final class MembershipController extends Controller
         }
 
         if ($application === null) {
-            return response()->json(['message' => 'Membership application not found.'], 404);
+            return ProblemDetails::make(404, 'not-found', 'Membership application not found.', ['message' => 'Membership application not found.']);
         }
 
         return response()->json(['data' => $application->toArray()]);

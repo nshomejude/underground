@@ -4,49 +4,80 @@ declare(strict_types=1);
 
 /*
 |--------------------------------------------------------------------------
-| Member API (API as a product)
+| Member API configuration
 |--------------------------------------------------------------------------
-| STAND-IN NOTE: the shared core owns this file (scope catalogue, tier caps). The keys
-| `quotas`, `webhooks` and `max_keys_per_member` below belong to the API product layer
-| (metering, webhooks, key management) and must be merged into the core's version.
 */
 
 return [
 
-    // Scope catalogue: scope => description (shown in the key-management UI and the developer docs).
+    // Scope catalogue: every scope an API key may carry, with a human description.
     'scopes' => [
-        'directory:read' => 'Read the member directory',
-        'profile:read' => 'Read your own profile',
-        'profile:write' => 'Update your own profile',
-        'connections:read' => 'Read your connections',
-        'connections:write' => 'Send, answer and withdraw connection requests',
-        'messages:read' => 'Read your conversations',
-        'messages:write' => 'Send messages to your connections',
+        'directory:read' => 'Search and read the member directory',
+        'profile:read' => 'Read your member profile',
+        'profile:write' => 'Update your member profile',
+        'connections:read' => 'Read your connections and requests',
+        'connections:write' => 'Send, respond to and remove connection requests',
+        'messages:read' => 'Read your conversations and messages',
+        'messages:write' => 'Send messages and report conversations',
         'motions:read' => 'Read motions and results',
         'motions:vote' => 'Cast votes on motions',
+        'motions:create' => 'Open motions for a vote',
         'verification:read' => 'Read your verification status',
-        'plans:read' => 'Read membership plans and your change requests',
-        'webhooks:manage' => 'Manage webhook endpoints',
+        'plans:read' => 'Read your membership plan and plan requests',
+        'plans:write' => 'Request plan changes',
+        'webhooks:manage' => 'Manage webhook endpoints and subscriptions',
     ],
 
-    // Requests per minute by tier slug (stand-in for the core's 'api-tier' limiter).
-    'rate_per_minute' => [
-        'sovereign-partner' => 600,
-        'principal-circle' => 300,
-        'corporate-affiliate' => 120,
+    // Scopes granted at each tier rank (network.tier_ranks); a rank gets its own list
+    // plus every lower rank's. Rank 0 (not an approved member) gets nothing.
+    'tier_scopes' => [
+        1 => [
+            'directory:read', 'profile:read', 'profile:write', 'connections:read', 'messages:read',
+            'motions:read', 'motions:vote', 'verification:read', 'plans:read', 'plans:write',
+        ],
+        2 => ['connections:write', 'messages:write', 'webhooks:manage'],
+        3 => ['motions:create'],
     ],
 
-    // Monthly request quota by tier slug. Enforced by the `api.meter` middleware (HTTP 429 problem+json).
-    'quotas' => [
-        'sovereign-partner' => (int) env('API_QUOTA_SOVEREIGN', 1_000_000),
-        'principal-circle' => (int) env('API_QUOTA_PRINCIPAL', 250_000),
-        'corporate-affiliate' => (int) env('API_QUOTA_AFFILIATE', 50_000),
-        'default' => 10_000,
+    // Scopes that need an identity-verified member regardless of tier
+    // (mirrors the MemberAccess rules for connecting, messaging and voting).
+    'identity_verified_scopes' => [
+        'connections:write', 'messages:write', 'motions:vote', 'motions:create',
     ],
 
+    // Requests per minute per API key, by tier rank. 'guest' applies per IP to unauthenticated calls.
+    'rate_limits' => [
+        'guest' => 30,
+        1 => 60,
+        2 => 300,
+        3 => 1200,
+    ],
+
+    // Monthly request quota per tier rank (enforced by the metering step, not by core).
+    'monthly_quota' => [
+        1 => 50_000,
+        2 => 500_000,
+        3 => 5_000_000,
+    ],
+
+    // Base URI for RFC 7807 problem "type" identifiers.
+    'problem_base_uri' => env('API_PROBLEM_BASE_URI', rtrim((string) env('APP_URL', 'http://localhost'), '/').'/problems'),
+
+    'openapi' => [
+        'title' => 'Underground Network API',
+        'version' => '1.0.0',
+        'description' => 'Member and public API of the Underground Network platform.',
+    ],
+
+    'cursor' => [
+        'default_limit' => 25,
+        'max_limit' => 100,
+    ],
+
+    // API product layer (key management, webhooks).
     'max_keys_per_member' => 10,
 
-    // Webhooks: which domain events a member may subscribe to, and the scope that entitles them to it.
+    // Webhooks: event type => the scope that entitles a member to receive it.
     'webhooks' => [
         'events' => [
             'verification.submitted.v1' => 'verification:read',
@@ -56,10 +87,10 @@ return [
         ],
         'timeout_seconds' => 10,
         'max_attempts' => 6,
-        // Backoff in seconds before attempt N+1 (attempt N failed): 1 min, 5 min, 30 min, 2 h, 6 h.
+        // Seconds to wait after the 1st, 2nd, ... failed attempt (exponential).
         'backoff' => [60, 300, 1800, 7200, 21600],
         'max_endpoints_per_member' => 5,
-        // https is mandatory outside local/testing; private and loopback addresses are always refused in production.
+        // null = https required only in production. Private/loopback targets are always refused.
         'require_https' => env('API_WEBHOOKS_REQUIRE_HTTPS', null),
     ],
 ];

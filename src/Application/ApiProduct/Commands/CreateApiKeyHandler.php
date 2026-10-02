@@ -7,11 +7,13 @@ namespace Application\ApiProduct\Commands;
 use App\Models\User;
 use Application\ApiProduct\IssuedSecret;
 use Domain\ApiProduct\Exceptions\ApiProductException;
+use Shared\Api\ApiKeys;
 use Shared\Api\ScopePolicy;
+use Shared\Exceptions\DomainRuleViolation;
 
 final class CreateApiKeyHandler
 {
-    public function __construct(private readonly ScopePolicy $scopes) {}
+    public function __construct(private readonly ScopePolicy $scopes, private readonly ApiKeys $keys) {}
 
     public function __invoke(CreateApiKey $command): IssuedSecret
     {
@@ -33,7 +35,11 @@ final class CreateApiKeyHandler
             throw ApiProductException::invalid('name', "You can hold up to {$limit} keys. Revoke one before creating another.");
         }
 
-        $token = $user->createToken($command->name, $scopes, $command->expiresAt);
+        try {
+            $token = $this->keys->issue($user, $command->name, $scopes, $command->expiresAt);
+        } catch (DomainRuleViolation $e) {
+            throw ApiProductException::invalid('scopes', $e->getMessage());
+        }
 
         return new IssuedSecret((int) $token->accessToken->getKey(), $token->plainTextToken);
     }

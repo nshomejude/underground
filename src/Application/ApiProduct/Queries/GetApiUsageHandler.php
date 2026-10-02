@@ -66,7 +66,7 @@ final class GetApiUsageHandler
             'series' => array_values($series),
             'by_endpoint' => $byEndpoint,
             'by_key' => $byKey,
-            'rate_per_minute' => (int) config('api.rate_per_minute.'.$this->meter->tier($user), 0),
+            'rate_per_minute' => $this->meter->ratePerMinute($user),
         ];
     }
 }

@@ -25,7 +25,6 @@ use Infrastructure\ApiProduct\Webhooks\DeliverWebhook;
 use Infrastructure\ApiProduct\Webhooks\FanOutWebhooks;
 use Infrastructure\ApiProduct\Webhooks\WebhookSender;
 use Shared\Bus\CommandBus;
-use Shared\Events\OutboxEventPublished;
 
 final class WebhookTest extends ApiProductTestCase
 {
@@ -44,7 +43,7 @@ final class WebhookTest extends ApiProductTestCase
 
     private function publish(object $event): void
     {
-        event(new OutboxEventPublished($event));
+        event($this->published($event));
     }
 
     public function test_a_subscribed_member_receives_a_signed_delivery_carrying_the_event_uuid(): void
@@ -93,7 +92,7 @@ final class WebhookTest extends ApiProductTestCase
     {
         Http::fake();
         $a = $this->approved('Member A');
-        $b = $this->approved('Member B', 'corporate-affiliate');
+        $b = $this->approved('Member B', 'principal-circle');
         $this->register($a, 'https://a.example.com/in');
         $this->register($b, 'https://b.example.com/in');
 
@@ -156,7 +155,7 @@ final class WebhookTest extends ApiProductTestCase
         $member = $this->approved();
         $this->register($member);
 
-        app(FanOutWebhooks::class)->handle(new OutboxEventPublished($this->identityVerified($member)));
+        app(FanOutWebhooks::class)->handle($this->published($this->identityVerified($member)));
         Queue::assertPushed(DeliverWebhook::class, 1);
 
         $delivery = WebhookDelivery::query()->sole();
@@ -189,7 +188,7 @@ final class WebhookTest extends ApiProductTestCase
         Http::fake(fn () => throw new ConnectionException('timeout'));
         $member = $this->approved();
         $this->register($member);
-        app(FanOutWebhooks::class)->handle(new OutboxEventPublished($this->identityVerified($member)));
+        app(FanOutWebhooks::class)->handle($this->published($this->identityVerified($member)));
 
         app(WebhookSender::class)->attempt(WebhookDelivery::query()->sole());
 
@@ -205,7 +204,7 @@ final class WebhookTest extends ApiProductTestCase
         Http::fake(['hooks.example.com/*' => Http::sequence()->push('', 503)->push('ok', 200)]);
         $member = $this->approved();
         $this->register($member);
-        app(FanOutWebhooks::class)->handle(new OutboxEventPublished($this->identityVerified($member)));
+        app(FanOutWebhooks::class)->handle($this->published($this->identityVerified($member)));
         $delivery = WebhookDelivery::query()->sole();
 
         $sender = app(WebhookSender::class);
@@ -225,7 +224,7 @@ final class WebhookTest extends ApiProductTestCase
         Http::fake();
         $member = $this->approved();
         $secret = $this->register($member);
-        app(FanOutWebhooks::class)->handle(new OutboxEventPublished($this->identityVerified($member)));
+        app(FanOutWebhooks::class)->handle($this->published($this->identityVerified($member)));
         // DNS now points at an internal address (rebinding after registration).
         WebhookEndpoint::query()->whereKey($secret->id)->update(['url' => 'https://internal.example.com/in']);
 
@@ -243,7 +242,7 @@ final class WebhookTest extends ApiProductTestCase
         Http::fake(['hooks.example.com/*' => Http::sequence()->push('', 500)->push('ok', 200)]);
         $member = $this->approved();
         $this->register($member);
-        app(FanOutWebhooks::class)->handle(new OutboxEventPublished($this->identityVerified($member)));
+        app(FanOutWebhooks::class)->handle($this->published($this->identityVerified($member)));
         $delivery = WebhookDelivery::query()->sole();
         $delivery->forceFill(['attempts' => 5])->save();
         app(WebhookSender::class)->attempt($delivery);
@@ -264,7 +263,7 @@ final class WebhookTest extends ApiProductTestCase
         Queue::fake();
         $owner = $this->approved('Owner');
         $this->register($owner);
-        app(FanOutWebhooks::class)->handle(new OutboxEventPublished($this->identityVerified($owner)));
+        app(FanOutWebhooks::class)->handle($this->published($this->identityVerified($owner)));
         $delivery = WebhookDelivery::query()->sole();
 
         $this->expectException(ApiProductException::class);

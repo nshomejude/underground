@@ -6,6 +6,10 @@ namespace Tests\Feature\ApiProduct;
 
 use App\Models\User;
 use Domain\ApiProduct\Webhooks\HostResolver;
+use Shared\Events\DomainEvent;
+use Shared\Events\OutboxEventPublished;
+use Shared\Outbox\Outbox;
+use Shared\Outbox\StoredEvent;
 use Tests\Feature\Messaging\MessagingTestCase;
 
 abstract class ApiProductTestCase extends MessagingTestCase
@@ -31,6 +35,15 @@ abstract class ApiProductTestCase extends MessagingTestCase
         $user->forceFill(['email_verified_at' => now()])->save();
 
         return $user;
+    }
+
+    /** What the outbox relay dispatches: the event as stored. */
+    protected function published(DomainEvent $event): OutboxEventPublished
+    {
+        return new OutboxEventPublished(new StoredEvent(
+            $event->uuid(), $event->type(), Outbox::versionOf($event->type()), $event->aggregateType(),
+            $event->aggregateId(), $event->actorId(), $event->payload(), $event->occurredAt(),
+        ));
     }
 
     /** @param  list<string>  $scopes */

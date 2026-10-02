@@ -4,20 +4,11 @@ declare(strict_types=1);
 
 namespace Shared\Bus;
 
-use Illuminate\Contracts\Container\Container;
-
 /**
- * STAND-IN for the shared core's command bus (same contract). Replaced at merge.
- * Handler for X is class X.'Handler' with a public __invoke(X).
+ * Write side. Handler convention: command class X is handled by X.'Handler'
+ * (same namespace) exposing a public __invoke(X): mixed.
  */
-class CommandBus
+interface CommandBus
 {
-    public function __construct(private readonly Container $container) {}
-
-    public function dispatch(object $command): mixed
-    {
-        $handler = $this->container->make($command::class.'Handler');
-
-        return $handler($command);
-    }
+    public function dispatch(object $command): mixed;
 }

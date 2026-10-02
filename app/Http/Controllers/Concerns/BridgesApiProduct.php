@@ -30,7 +30,16 @@ trait BridgesApiProduct
         }
     }
 
-    protected function translate(ApiProductException $e): never
+    protected function translate(\Throwable $e): never
+    {
+        if ($e instanceof ApiProductException) {
+            $this->translateProduct($e);
+        }
+
+        throw $e;
+    }
+
+    protected function translateProduct(ApiProductException $e): never
     {
         if ($e->field() !== null) {
             throw ValidationException::withMessages([$e->field() => $e->getMessage()]);

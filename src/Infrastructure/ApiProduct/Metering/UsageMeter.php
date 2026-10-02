@@ -17,14 +17,20 @@ final class UsageMeter
 
     public function tier(User $user): string
     {
-        return $this->access->tierSlug($user) ?? 'default';
+        return $this->access->tierSlug($user) ?? 'none';
     }
 
+    /** Monthly request quota for the member's tier rank (config api.monthly_quota). */
     public function quota(User $user): int
     {
-        $quotas = (array) config('api.quotas', []);
+        $quotas = (array) config('api.monthly_quota', []);
 
-        return (int) ($quotas[$this->tier($user)] ?? $quotas['default'] ?? 10_000);
+        return (int) ($quotas[$this->access->tierRank($user)] ?? $quotas[1] ?? 10_000);
+    }
+
+    public function ratePerMinute(User $user): int
+    {
+        return (int) config('api.rate_limits.'.$this->access->tierRank($user), config('api.rate_limits.1', 60));
     }
 
     public function monthStart(): CarbonImmutable
