@@ -6,10 +6,7 @@ namespace Tests\Support;
 
 use App\Models\User;
 
-/**
- * Authenticates an API call as a member holding a key with the given scopes. With the stand-in core
- * the "key" is `standin.<userId>.<scopes>`; swap this one method for the real key issuing at merge.
- */
+/** Authenticates an API call as a member holding a key (Sanctum token) with the given scopes. */
 trait ActsAsApiKey
 {
     /**
@@ -18,6 +15,6 @@ trait ActsAsApiKey
      */
     protected function apiKey(User $user, array $scopes): array
     {
-        return ['Authorization' => 'Bearer standin.'.$user->id.'.'.implode(',', $scopes), 'Accept' => 'application/json'];
+        return ['Authorization' => 'Bearer '.$user->createToken('test', $scopes)->plainTextToken, 'Accept' => 'application/json'];
     }
 }

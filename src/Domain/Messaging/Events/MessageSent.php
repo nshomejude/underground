@@ -17,7 +17,14 @@ final class MessageSent extends MessagingEvent
         public readonly string $sentAt,
         public readonly int $length,
     ) {
-        parent::__construct();
+        parent::__construct((string) $conversationId, (string) $senderId, [
+            'message_id' => $messageId,
+            'conversation_id' => $conversationId,
+            'sender_id' => $senderId,
+            'recipient_id' => $recipientId,
+            'sent_at' => $sentAt,
+            'length' => $length,
+        ]);
     }
 
     public function type(): string
@@ -28,28 +35,5 @@ final class MessageSent extends MessagingEvent
     public function aggregateType(): string
     {
         return 'conversation';
-    }
-
-    public function aggregateId(): string
-    {
-        return (string) $this->conversationId;
-    }
-
-    public function actorId(): ?string
-    {
-        return (string) $this->senderId;
-    }
-
-    /** @return array<string, mixed> */
-    public function payload(): array
-    {
-        return [
-            'message_id' => $this->messageId,
-            'conversation_id' => $this->conversationId,
-            'sender_id' => $this->senderId,
-            'recipient_id' => $this->recipientId,
-            'sent_at' => $this->sentAt,
-            'length' => $this->length,
-        ];
     }
 }

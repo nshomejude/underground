@@ -4,50 +4,52 @@ declare(strict_types=1);
 
 namespace Interfaces\Http\Api\V1\Support;
 
+use Shared\Api\OpenApi\Operation;
 use Shared\Api\OpenApi\Registry;
 
-/**
- * Describes the Messaging and Governance operations for the generated OpenAPI document. Kept in one place
- * (and the only caller of the registry) so adapting to the core's final registry signature is one edit.
- */
+/** Describes the Messaging and Governance operations for the generated OpenAPI document. */
 final class GovernanceMessagingOperations
 {
-    public static function register(): void
+    public static function register(Registry $registry): void
     {
-        foreach (self::operations() as [$method, $path, $summary, $scope, $tag, $status]) {
-            Registry::register($method, $path, [
-                'operationId' => strtolower($method).str_replace(['/', '{', '}'], ['_', '', ''], $path),
-                'summary' => $summary,
-                'tags' => [$tag],
-                'security' => [['apiKey' => [$scope]]],
-                'responses' => [
-                    (string) $status => ['description' => 'Success'],
-                    '401' => ['description' => 'Missing or invalid API key'],
-                    '403' => ['description' => 'Scope missing or not eligible'],
-                    '404' => ['description' => 'Not found or not visible to the caller'],
-                    '422' => ['description' => 'Rule violation or invalid input'],
-                    '429' => ['description' => 'Tier rate limit exceeded'],
-                ],
-            ]);
-        }
-    }
+        $motion = ['type' => 'object', 'required' => ['title', 'kind', 'min_tier_rank', 'quorum', 'closes_at', 'show_results'], 'properties' => [
+            'title' => ['type' => 'string', 'minLength' => 5, 'maxLength' => 160],
+            'summary' => ['type' => 'string', 'maxLength' => 400],
+            'body' => ['type' => 'string', 'maxLength' => 8000],
+            'kind' => ['enum' => ['decision', 'election', 'poll']],
+            'min_tier_rank' => ['type' => 'integer', 'minimum' => 1, 'maximum' => 3],
+            'options' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'Choices for elections and polls (2 to 8)'],
+            'quorum' => ['type' => 'integer', 'minimum' => 1],
+            'pass_threshold' => ['type' => 'number', 'minimum' => 50, 'maximum' => 100],
+            'show_results' => ['enum' => ['after_close', 'live']],
+            'opens_at' => ['type' => 'string', 'format' => 'date-time'],
+            'closes_at' => ['type' => 'string', 'format' => 'date-time'],
+            'anonymous' => ['type' => 'boolean'],
+            'allow_change' => ['type' => 'boolean'],
+            'weighted' => ['type' => 'boolean'],
+            'publish' => ['type' => 'boolean'],
+        ]];
 
-    /** @return list<array{0: string, 1: string, 2: string, 3: string, 4: string, 5: int}> */
-    private static function operations(): array
-    {
-        return [
-            ['GET', '/conversations', 'List your open conversations', 'messages:read', 'Messaging', 200],
-            ['GET', '/conversations/{conversation}/messages', 'List or poll messages in a conversation', 'messages:read', 'Messaging', 200],
-            ['POST', '/conversations/{conversation}/messages', 'Send a message', 'messages:write', 'Messaging', 201],
-            ['POST', '/conversations/{conversation}/read', 'Mark the conversation read', 'messages:write', 'Messaging', 200],
-            ['POST', '/conversations/{conversation}/messages/{message}/report', 'Report a message for review', 'messages:write', 'Messaging', 202],
-            ['GET', '/motions', 'List motions (open, decided or your own)', 'motions:read', 'Governance', 200],
-            ['GET', '/motions/{motion}', 'Read a motion, your ballot and the results you may see', 'motions:read', 'Governance', 200],
-            ['POST', '/motions', 'Open a motion', 'motions:create', 'Governance', 201],
-            ['PUT', '/motions/{motion}', 'Edit a motion', 'motions:create', 'Governance', 200],
-            ['POST', '/motions/{motion}/publish', 'Publish a draft motion', 'motions:create', 'Governance', 200],
-            ['POST', '/motions/{motion}/cancel', 'Cancel a motion', 'motions:create', 'Governance', 200],
-            ['POST', '/motions/{motion}/votes', 'Cast or change your ballot', 'motions:vote', 'Governance', 201],
-        ];
+        $registry->add(
+            new Operation('GET', '/conversations', 'listConversations', 'List your open conversations', ['Messaging'], 'messages:read'),
+            new Operation('GET', '/conversations/{conversation}/messages', 'listMessages', 'List or poll messages (direction=older|newer)', ['Messaging'], 'messages:read', paginated: true),
+            new Operation('POST', '/conversations/{conversation}/messages', 'sendMessage', 'Send a message', ['Messaging'], 'messages:write',
+                requestSchema: ['type' => 'object', 'required' => ['body'], 'properties' => ['body' => ['type' => 'string', 'maxLength' => 2000]]],
+                responses: [201 => ['description' => 'Message sent']]),
+            new Operation('POST', '/conversations/{conversation}/read', 'markConversationRead', 'Mark the conversation read', ['Messaging'], 'messages:write'),
+            new Operation('POST', '/conversations/{conversation}/messages/{message}/report', 'reportMessage', 'Report a message for review', ['Messaging'], 'messages:write',
+                requestSchema: ['type' => 'object', 'properties' => ['reason' => ['type' => 'string', 'maxLength' => 500]]],
+                responses: [202 => ['description' => 'Report accepted']]),
+            new Operation('GET', '/motions', 'listMotions', 'List motions (bucket=open|decided|mine)', ['Governance'], 'motions:read', paginated: true),
+            new Operation('GET', '/motions/{motion}', 'getMotion', 'Read a motion, your ballot and the results you may see', ['Governance'], 'motions:read'),
+            new Operation('POST', '/motions', 'createMotion', 'Open a motion', ['Governance'], 'motions:create', requestSchema: $motion, responses: [201 => ['description' => 'Motion created']]),
+            new Operation('PUT', '/motions/{motion}', 'updateMotion', 'Edit a motion', ['Governance'], 'motions:create', requestSchema: $motion),
+            new Operation('POST', '/motions/{motion}/publish', 'publishMotion', 'Publish a draft motion', ['Governance'], 'motions:create'),
+            new Operation('POST', '/motions/{motion}/cancel', 'cancelMotion', 'Cancel a motion', ['Governance'], 'motions:create',
+                requestSchema: ['type' => 'object', 'properties' => ['reason' => ['type' => 'string', 'maxLength' => 300]]]),
+            new Operation('POST', '/motions/{motion}/votes', 'castVote', 'Cast or change your ballot', ['Governance'], 'motions:vote',
+                requestSchema: ['type' => 'object', 'required' => ['choice'], 'properties' => ['choice' => ['type' => 'string'], 'comment' => ['type' => 'string', 'maxLength' => 500]]],
+                responses: [201 => ['description' => 'Ballot recorded']]),
+        );
     }
 }

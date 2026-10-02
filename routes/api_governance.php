@@ -7,7 +7,6 @@ use Interfaces\Http\Api\V1\Governance\MotionController;
 use Interfaces\Http\Api\V1\Governance\VoteController;
 use Interfaces\Http\Api\V1\Messaging\ConversationController;
 use Interfaces\Http\Api\V1\Messaging\MessageController;
-use Interfaces\Http\Api\V1\Support\GovernanceMessagingOperations;
 
 /*
 |--------------------------------------------------------------------------
@@ -26,8 +25,6 @@ use Interfaces\Http\Api\V1\Support\GovernanceMessagingOperations;
 |   POST /motions/{id}/publish   POST /motions/{id}/cancel  motions:create
 |   POST /motions/{id}/votes                                motions:vote
 */
-
-GovernanceMessagingOperations::register();
 
 Route::middleware(['api.key', 'throttle:api-tier'])->group(function (): void {
     Route::middleware('api.scope:messages:read')->group(function (): void {

@@ -20,34 +20,22 @@ final class VoteCast extends GovernanceEvent
         public readonly bool $changed,
         public readonly int $votesTotal,
     ) {
-        parent::__construct();
+        $payload = [
+            'motion_id' => $motionId,
+            'anonymous' => $anonymous,
+            'changed' => $changed,
+            'votes_total' => $votesTotal,
+        ];
+
+        parent::__construct(
+            (string) $motionId,
+            $anonymous ? null : (string) $voterId,
+            $anonymous ? $payload : $payload + ['voter_id' => $voterId, 'choice' => $choice],
+        );
     }
 
     public function type(): string
     {
         return self::TYPE;
-    }
-
-    public function aggregateId(): string
-    {
-        return (string) $this->motionId;
-    }
-
-    public function actorId(): ?string
-    {
-        return $this->anonymous ? null : (string) $this->voterId;
-    }
-
-    /** @return array<string, mixed> */
-    public function payload(): array
-    {
-        $payload = [
-            'motion_id' => $this->motionId,
-            'anonymous' => $this->anonymous,
-            'changed' => $this->changed,
-            'votes_total' => $this->votesTotal,
-        ];
-
-        return $this->anonymous ? $payload : $payload + ['voter_id' => $this->voterId, 'choice' => $this->choice];
     }
 }

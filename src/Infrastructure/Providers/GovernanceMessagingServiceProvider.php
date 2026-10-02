@@ -17,8 +17,9 @@ use Infrastructure\Governance\MemberAccessStandingProvider;
 use Infrastructure\Messaging\EloquentConversationRepository;
 use Infrastructure\Messaging\EloquentMessageRepository;
 use Infrastructure\Messaging\LaravelUnreadDigestNotifier;
+use Interfaces\Http\Api\V1\Support\GovernanceMessagingOperations;
+use Shared\Api\OpenApi\Registry;
 use Shared\Events\OutboxEventPublished;
-use Shared\StandIn\StandInServiceProvider;
 
 /** Wires the Messaging and Governance contexts: repositories, policies and outbox listeners. */
 final class GovernanceMessagingServiceProvider extends ServiceProvider
@@ -32,13 +33,12 @@ final class GovernanceMessagingServiceProvider extends ServiceProvider
         $this->app->bind(MemberStandingProvider::class, MemberAccessStandingProvider::class);
 
         $this->app->singleton(VotingPolicy::class, fn () => new VotingPolicy((int) config('network.motion_creator_min_rank', 3)));
-
-        // STAND-IN: delete with src/Shared/StandIn when the shared core merges.
-        $this->app->register(StandInServiceProvider::class);
     }
 
     public function boot(): void
     {
         Event::listen(OutboxEventPublished::class, [OutboxSubscriber::class, 'handle']);
+
+        GovernanceMessagingOperations::register($this->app->make(Registry::class));
     }
 }

@@ -8,19 +8,21 @@ use Illuminate\Http\Request;
 use Shared\Api\CursorPaginator;
 
 /**
- * The only place the Governance/Messaging endpoints touch the core's cursor paginator, so a change of
- * its signature at merge is a one-file fix.
+ * Cursor plumbing for the Governance/Messaging endpoints, over the core's opaque cursor encoding.
+ * Handlers fetch their own pages (they apply visibility rules), so only encode/decode is shared.
  */
 final class Paging
 {
     public static function limit(Request $request): int
     {
-        return CursorPaginator::limit($request->query('limit'));
+        return max(1, min((int) config('api.cursor.max_limit', 100), (int) ($request->query('limit') ?: config('api.cursor.default_limit', 25))));
     }
 
     public static function cursor(Request $request): ?int
     {
-        return CursorPaginator::decode($request->query('cursor'));
+        $cursor = $request->query('cursor');
+
+        return is_string($cursor) && $cursor !== '' ? (int) CursorPaginator::decode($cursor) : null;
     }
 
     /**
@@ -35,9 +37,9 @@ final class Paging
             'data' => $items,
             'meta' => [
                 'limit' => $limit,
+                'has_more' => $hasMore,
                 'next_cursor' => $hasMore && $last !== null ? CursorPaginator::encode($last) : null,
-                'latest_cursor' => $latestId !== null ? CursorPaginator::encode($latestId) : null,
-            ],
+            ] + ($latestId !== null ? ['latest_cursor' => CursorPaginator::encode($latestId)] : []),
         ];
     }
 }

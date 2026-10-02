@@ -16,7 +16,13 @@ final class MessageReported extends MessagingEvent
         public readonly int $senderId,
         public readonly bool $hasReason,
     ) {
-        parent::__construct();
+        parent::__construct((string) $messageId, (string) $reporterId, [
+            'message_id' => $messageId,
+            'conversation_id' => $conversationId,
+            'reporter_id' => $reporterId,
+            'sender_id' => $senderId,
+            'has_reason' => $hasReason,
+        ]);
     }
 
     public function type(): string
@@ -27,27 +33,5 @@ final class MessageReported extends MessagingEvent
     public function aggregateType(): string
     {
         return 'message';
-    }
-
-    public function aggregateId(): string
-    {
-        return (string) $this->messageId;
-    }
-
-    public function actorId(): ?string
-    {
-        return (string) $this->reporterId;
-    }
-
-    /** @return array<string, mixed> */
-    public function payload(): array
-    {
-        return [
-            'message_id' => $this->messageId,
-            'conversation_id' => $this->conversationId,
-            'reporter_id' => $this->reporterId,
-            'sender_id' => $this->senderId,
-            'has_reason' => $this->hasReason,
-        ];
     }
 }

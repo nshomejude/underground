@@ -13,27 +13,11 @@ final class MotionClosingSoon extends GovernanceEvent
         public readonly int $motionId,
         public readonly string $closesAt,
     ) {
-        parent::__construct();
+        parent::__construct((string) $motionId, null, ['motion_id' => $motionId, 'closes_at' => $closesAt]);
     }
 
     public function type(): string
     {
         return self::TYPE;
-    }
-
-    public function aggregateId(): string
-    {
-        return (string) $this->motionId;
-    }
-
-    public function actorId(): ?string
-    {
-        return null;
-    }
-
-    /** @return array<string, mixed> */
-    public function payload(): array
-    {
-        return ['motion_id' => $this->motionId, 'closes_at' => $this->closesAt];
     }
 }
