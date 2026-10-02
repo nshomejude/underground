@@ -74,5 +74,7 @@ final class DomainServiceProvider extends ServiceProvider
 
         $this->app->register(VerificationServiceProvider::class);
         $this->app->register(ApiProductServiceProvider::class);
+        // Plans and Network: bounded contexts built on the shared command/query buses.
+        $this->app->register(NetworkServiceProvider::class);
     }
 }

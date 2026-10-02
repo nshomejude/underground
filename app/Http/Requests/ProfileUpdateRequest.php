@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
-use App\Services\ProfileService;
+use Domain\Network\Profile\MemberProfile as ProfileLimits;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -72,17 +72,20 @@ final class ProfileUpdateRequest extends FormRequest
         $this->merge($merge);
     }
 
-    /** @return array<string, mixed> */
-    public function rules(): array
+    /**
+     * Validation rules for every editable profile field (shared with the API).
+     *
+     * @return array<string, mixed>
+     */
+    public static function fieldRules(): array
     {
         $sectors = array_keys((array) config('network.sectors'));
         $roles = array_keys((array) config('network.supply_chain_roles'));
         $kinds = array_keys((array) config('network.seeking_kinds'));
         $visibility = array_keys((array) config('network.profile_visibility'));
-        $max = ProfileService::MAX_ROWS;
-        $section = (string) $this->input('section');
+        $max = ProfileLimits::MAX_ROWS;
 
-        $all = [
+        return [
             'display_name' => ['required', 'string', 'min:2', 'max:80'],
             'headline' => ['nullable', 'string', 'max:160'],
             'bio' => ['nullable', 'string', 'max:2000'],
@@ -119,6 +122,13 @@ final class ProfileUpdateRequest extends FormRequest
             'visibility' => ['required', Rule::in($visibility)],
             'open_to_collaboration' => ['boolean'],
         ];
+    }
+
+    /** @return array<string, mixed> */
+    public function rules(): array
+    {
+        $all = self::fieldRules();
+        $section = (string) $this->input('section');
 
         $fields = self::SECTIONS[$section] ?? [];
         $rules = ['section' => ['required', Rule::in(array_keys(self::SECTIONS))]];

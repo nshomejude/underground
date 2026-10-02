@@ -42,7 +42,7 @@
     <div class="flex flex-col gap-1.5">
         <label for="vote_rank" class="text-[13px] font-medium text-body">Votes on motions up to</label>
         <select name="vote_rank" id="vote_rank" class="{{ $selectClass }}">
-            @foreach (\App\Services\PlanService::VOTE_LABELS as $value => $label)
+            @foreach (\Application\Plans\PlanCatalog::VOTE_LABELS as $value => $label)
                 <option value="{{ $value }}" @selected((int) old('vote_rank', $limits['vote_rank'] ?? 1) === $value)>{{ $label }}</option>
             @endforeach
         </select>
@@ -52,7 +52,7 @@
     <div class="flex flex-col gap-1.5">
         <label for="forum_access" class="text-[13px] font-medium text-body">Invitation-only forums</label>
         <select name="forum_access" id="forum_access" class="{{ $selectClass }}">
-            @foreach (\App\Services\PlanService::FORUM_LABELS as $value => $label)
+            @foreach (\Application\Plans\PlanCatalog::FORUM_LABELS as $value => $label)
                 <option value="{{ $value }}" @selected(old('forum_access', $limits['forum_access'] ?? 'none') === $value)>{{ $label }}</option>
             @endforeach
         </select>
@@ -61,7 +61,7 @@
     <div class="flex flex-col gap-1.5">
         <label for="inquiry_response" class="text-[13px] font-medium text-body">Inquiry response</label>
         <select name="inquiry_response" id="inquiry_response" class="{{ $selectClass }}">
-            @foreach (\App\Services\PlanService::RESPONSE_LABELS as $value => $label)
+            @foreach (\Application\Plans\PlanCatalog::RESPONSE_LABELS as $value => $label)
                 <option value="{{ $value }}" @selected(old('inquiry_response', $limits['inquiry_response'] ?? 'standard') === $value)>{{ $label }}</option>
             @endforeach
         </select>

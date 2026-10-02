@@ -14,7 +14,7 @@
     $rowsFor = function (string $section, ?array $saved) use ($failed) {
         $rows = $failed === $section ? array_values((array) old($section, [])) : array_values($saved ?? []);
 
-        return array_pad($rows, min(\App\Services\ProfileService::MAX_ROWS, max(3, count($rows) + 2)), []);
+        return array_pad($rows, min(\Domain\Network\Profile\MemberProfile::MAX_ROWS, max(3, count($rows) + 2)), []);
     };
     $languages = $failed === 'location' ? (is_array(old('languages')) ? implode(', ', old('languages')) : old('languages')) : implode(', ', $profile->languages ?? []);
 @endphp
@@ -78,7 +78,7 @@
                     @if ($profile->avatarUrl())
                         <img class="pc-avatar pf-avatar" src="{{ $profile->avatarUrl() }}" alt="Your current profile photo" width="96" height="96">
                     @else
-                        <span class="pc-avatar pc-initials pf-avatar" aria-hidden="true">{{ app(\App\Services\ProfileService::class)->initials($profile->display_name ?: $profile->user->name) }}</span>
+                        <span class="pc-avatar pc-initials pf-avatar" aria-hidden="true">{{ app(\Application\Network\Support\ProfilePresenter::class)->initials($profile->display_name ?: $profile->user->name) }}</span>
                     @endif
                     <div class="pf-avatar-actions">
                         <form method="POST" action="{{ route('account.profile.avatar') }}" enctype="multipart/form-data" class="ac-stack">
@@ -206,12 +206,12 @@
             <section class="ac-panel pf-sec" id="services" aria-labelledby="h-services">
                 <p class="ac-eyebrow">6 of 10</p>
                 <h2 id="h-services">Services</h2>
-                <p class="ac-lead">What you can deliver for other members. List between 1 and {{ \App\Services\ProfileService::MAX_ROWS }}.</p>
+                <p class="ac-lead">What you can deliver for other members. List between 1 and {{ \Domain\Network\Profile\MemberProfile::MAX_ROWS }}.</p>
                 <form method="POST" action="{{ route('account.profile.update') }}" class="ac-stack" novalidate data-rows="services">
                     @csrf @method('PUT')
                     <input type="hidden" name="section" value="services">
                     @error('services')<p class="ac-err" role="alert">{{ $message }}</p>@enderror
-                    <div class="pf-rows" data-rows-list data-max="{{ \App\Services\ProfileService::MAX_ROWS }}">
+                    <div class="pf-rows" data-rows-list data-max="{{ \Domain\Network\Profile\MemberProfile::MAX_ROWS }}">
                         @foreach ($rowsFor('services', $profile->services) as $i => $row)
                             @include('account.profile._row', ['kind' => 'services', 'i' => $i, 'row' => $row])
                         @endforeach
@@ -226,12 +226,12 @@
             <section class="ac-panel pf-sec" id="portfolio" aria-labelledby="h-portfolio">
                 <p class="ac-eyebrow">7 of 10</p>
                 <h2 id="h-portfolio">Portfolio</h2>
-                <p class="ac-lead">Notable work that builds trust. Up to {{ \App\Services\ProfileService::MAX_ROWS }} items.</p>
+                <p class="ac-lead">Notable work that builds trust. Up to {{ \Domain\Network\Profile\MemberProfile::MAX_ROWS }} items.</p>
                 <form method="POST" action="{{ route('account.profile.update') }}" class="ac-stack" novalidate data-rows="portfolio">
                     @csrf @method('PUT')
                     <input type="hidden" name="section" value="portfolio">
                     @error('portfolio')<p class="ac-err" role="alert">{{ $message }}</p>@enderror
-                    <div class="pf-rows" data-rows-list data-max="{{ \App\Services\ProfileService::MAX_ROWS }}">
+                    <div class="pf-rows" data-rows-list data-max="{{ \Domain\Network\Profile\MemberProfile::MAX_ROWS }}">
                         @foreach ($rowsFor('portfolio', $profile->portfolio) as $i => $row)
                             @include('account.profile._row', ['kind' => 'portfolio', 'i' => $i, 'row' => $row])
                         @endforeach
