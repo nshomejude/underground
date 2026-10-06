@@ -8,6 +8,8 @@ use App\Models\Connection as Record;
 use DateTimeImmutable;
 use Domain\Network\Connections\Connection;
 use Domain\Network\Repositories\ConnectionRepository;
+use Domain\Shared\Exceptions\RuleViolation;
+use Illuminate\Database\UniqueConstraintViolationException;
 
 final class EloquentConnectionRepository implements ConnectionRepository
 {
@@ -46,7 +48,13 @@ final class EloquentConnectionRepository implements ConnectionRepository
         ];
 
         if ($connection->id() === null) {
-            $connection->assignId((int) Record::query()->create($attributes)->id);
+            try {
+                $record = Record::query()->create($attributes);
+            } catch (UniqueConstraintViolationException) {
+                throw RuleViolation::conflict('There is already a connection between you two.');
+            }
+
+            $connection->assignId((int) $record->id);
 
             return;
         }
