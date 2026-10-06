@@ -4,21 +4,26 @@
 # default `php artisan serve`).
 set -eu
 
-DB_HOST="${DB_HOST:-mysql}"
-DB_PORT="${DB_PORT:-3306}"
+case "${DB_CONNECTION:-pgsql}" in
+    pgsql) DEFAULT_HOST=postgres; DEFAULT_PORT=5432 ;;
+    mysql) DEFAULT_HOST=mysql; DEFAULT_PORT=3306 ;;
+    *) DEFAULT_HOST=""; DEFAULT_PORT="" ;;
+esac
+DB_HOST="${DB_HOST:-$DEFAULT_HOST}"
+DB_PORT="${DB_PORT:-$DEFAULT_PORT}"
 
-if [ "${DB_CONNECTION:-mysql}" = "mysql" ]; then
-    echo "Waiting for MySQL at ${DB_HOST}:${DB_PORT}..."
+if [ -n "$DB_HOST" ] && [ -n "$DB_PORT" ]; then
+    echo "Waiting for the database at ${DB_HOST}:${DB_PORT}..."
     tries=0
     until nc -z "$DB_HOST" "$DB_PORT" 2>/dev/null; do
         tries=$((tries + 1))
         if [ "$tries" -ge 60 ]; then
-            echo "MySQL did not become reachable in time, giving up." >&2
+            echo "The database did not become reachable in time, giving up." >&2
             exit 1
         fi
         sleep 1
     done
-    echo "MySQL is reachable."
+    echo "The database is reachable."
 fi
 
 # APP_KEY is a real production secret and must be supplied by the

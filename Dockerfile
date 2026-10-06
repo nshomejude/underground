@@ -41,12 +41,15 @@ RUN apk add --no-cache \
         libzip \
         icu-libs \
         oniguruma \
+        libpq \
     && apk add --no-cache --virtual .build-deps \
         $PHPIZE_DEPS \
         libzip-dev \
         icu-dev \
+        postgresql-dev \
     && docker-php-ext-install -j"$(nproc)" \
         pdo_mysql \
+        pdo_pgsql \
         bcmath \
         intl \
         zip \

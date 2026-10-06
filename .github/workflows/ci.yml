@@ -66,3 +66,57 @@ jobs:
 
       - name: Build frontend assets
         run: npm run build
+
+  test-pgsql:
+    name: Test (PostgreSQL)
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: fecapme
+          POSTGRES_PASSWORD: fecapme
+          POSTGRES_DB: fecapme_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U fecapme -d fecapme_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: mbstring, dom, fileinfo, pgsql, pdo_pgsql, sqlite3, pdo_sqlite, bcmath, intl, zip
+          coverage: none
+
+      - name: Cache Composer dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
+      - name: Install PHP dependencies
+        run: composer install --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: Copy environment file
+        run: cp .env.example .env
+
+      - name: Generate application key
+        run: php artisan key:generate
+
+      - name: Enable PostgreSQL extensions
+        env:
+          PGPASSWORD: fecapme
+        run: psql -h 127.0.0.1 -U fecapme -d fecapme_test -c 'create extension if not exists pg_trgm; create extension if not exists citext;'
+
+      - name: Run test suite on PostgreSQL
+        run: php artisan test --configuration=phpunit.pgsql.xml
