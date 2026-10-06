@@ -31,11 +31,14 @@ final class EloquentSubmissionRepository implements SubmissionRepository
         return User::query()->whereKey($userId)->where('is_admin', true)->exists();
     }
 
-    public function find(VerificationKind $kind, int $id, bool $excludeDrafts = false): IdentityVerification|CompanyVerification|null
+    public function find(VerificationKind $kind, int $id, bool $excludeDrafts = false, bool $forUpdate = false): IdentityVerification|CompanyVerification|null
     {
         $query = $this->model($kind)::query();
         if ($excludeDrafts) {
             $query->where('status', '!=', 'draft');
+        }
+        if ($forUpdate) {
+            $query->lockForUpdate();
         }
 
         return $query->find($id);
@@ -46,9 +49,9 @@ final class EloquentSubmissionRepository implements SubmissionRepository
         return $this->model($kind)::query()->where('user_id', $userId)->latest('id')->first();
     }
 
-    public function active(int $userId, VerificationKind $kind): IdentityVerification|CompanyVerification|null
+    public function active(int $userId, VerificationKind $kind, bool $forUpdate = false): IdentityVerification|CompanyVerification|null
     {
-        return $this->model($kind)::query()->where('user_id', $userId)
+        return $this->model($kind)::query()->when($forUpdate, fn ($q) => $q->lockForUpdate())->where('user_id', $userId)
             ->whereIn('status', VerificationRules::OPEN_STATUSES)->latest('id')->first();
     }
 

@@ -15,13 +15,13 @@ final class SubmissionGuard
 {
     public function __construct(private readonly SubmissionRepository $repository) {}
 
-    /** The member's open draft; their email must be verified. */
+    /** The member's open draft, locked for the rest of the transaction; their email must be verified. */
     public function editable(int $userId, VerificationKind $kind): IdentityVerification|CompanyVerification
     {
         if (! $this->repository->emailVerified($userId)) {
             throw NotPermitted::because('Verify your email first.');
         }
-        $row = $this->repository->active($userId, $kind);
+        $row = $this->repository->active($userId, $kind, forUpdate: true);
         if ($row === null || ! $row->isEditable()) {
             throw NotPermitted::because('There is no draft to edit.');
         }

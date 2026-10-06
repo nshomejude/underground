@@ -13,7 +13,7 @@ final class MarkVerificationInReviewHandler
 
     public function __invoke(MarkVerificationInReview $command): void
     {
-        $row = $this->repository->find($command->kind, $command->verificationId, true)
+        $row = $this->repository->find($command->kind, $command->verificationId, excludeDrafts: true, forUpdate: true)
             ?? throw SubmissionNotFound::forId($command->kind->value, $command->verificationId);
 
         if ($row->user_id === $command->reviewerId || $row->status !== 'submitted') {

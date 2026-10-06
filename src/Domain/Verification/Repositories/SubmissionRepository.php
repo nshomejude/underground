@@ -19,12 +19,13 @@ interface SubmissionRepository
 
     public function isAdmin(int $userId): bool;
 
-    public function find(VerificationKind $kind, int $id, bool $excludeDrafts = false): IdentityVerification|CompanyVerification|null;
+    /** Pass $forUpdate inside a transaction to lock the row until it commits. */
+    public function find(VerificationKind $kind, int $id, bool $excludeDrafts = false, bool $forUpdate = false): IdentityVerification|CompanyVerification|null;
 
     public function latest(int $userId, VerificationKind $kind): IdentityVerification|CompanyVerification|null;
 
     /** The one open submission (draft, submitted, in review), if any. */
-    public function active(int $userId, VerificationKind $kind): IdentityVerification|CompanyVerification|null;
+    public function active(int $userId, VerificationKind $kind, bool $forUpdate = false): IdentityVerification|CompanyVerification|null;
 
     /** Expiry of the currently valid approval that lasts longest, if any. */
     public function currentApprovalExpiry(int $userId, VerificationKind $kind): ?\DateTimeInterface;

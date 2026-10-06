@@ -15,7 +15,7 @@ final class WithdrawVerificationHandler
 
     public function __invoke(WithdrawVerification $command): void
     {
-        $row = $this->repository->active($command->userId, $command->kind)
+        $row = $this->repository->active($command->userId, $command->kind, forUpdate: true)
             ?? throw SubmissionNotFound::forKind($command->kind->value);
 
         $this->files->deleteAll($row);
