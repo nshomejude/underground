@@ -4,13 +4,20 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 /** A digest ping: who wrote and where to read it. Never contains the message text. */
-final class NewMessageNotification extends Notification
+final class NewMessageNotification extends Notification implements ShouldQueue
 {
-    public function __construct(public readonly string $senderName, public readonly string $url) {}
+    use Queueable;
+
+    public function __construct(public readonly string $senderName, public readonly string $url)
+    {
+        $this->afterCommit();
+    }
 
     /** @return list<string> */
     public function via(object $notifiable): array

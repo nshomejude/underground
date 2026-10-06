@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Notifications;
 
 use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 
 /**
@@ -13,8 +15,15 @@ use Illuminate\Notifications\Messages\MailMessage;
  * expiry, and MustVerifyEmail wiring are all inherited unchanged; only
  * the mail template is customised here.
  */
-final class VerifyEmailNotification extends VerifyEmail
+final class VerifyEmailNotification extends VerifyEmail implements ShouldQueue
 {
+    use Queueable;
+
+    public function __construct()
+    {
+        $this->afterCommit();
+    }
+
     /**
      * @return MailMessage
      */

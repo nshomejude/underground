@@ -5,13 +5,20 @@ declare(strict_types=1);
 namespace App\Notifications;
 
 use App\Models\PlanChangeRequest;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 /** Tells staff (via the configured mail address) that a member asked to change plan. */
-final class PlanRequestStaffNotification extends Notification
+final class PlanRequestStaffNotification extends Notification implements ShouldQueue
 {
-    public function __construct(public readonly PlanChangeRequest $request) {}
+    use Queueable;
+
+    public function __construct(public readonly PlanChangeRequest $request)
+    {
+        $this->afterCommit();
+    }
 
     /** @return list<string> */
     public function via(object $notifiable): array

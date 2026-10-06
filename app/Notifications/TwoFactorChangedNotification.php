@@ -4,13 +4,20 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 /** Security notice for two-factor changes. $event: enabled|disabled|regenerated|recovery_used. */
-final class TwoFactorChangedNotification extends Notification
+final class TwoFactorChangedNotification extends Notification implements ShouldQueue
 {
-    public function __construct(public readonly string $event) {}
+    use Queueable;
+
+    public function __construct(public readonly string $event)
+    {
+        $this->afterCommit();
+    }
 
     /**
      * @return list<string>

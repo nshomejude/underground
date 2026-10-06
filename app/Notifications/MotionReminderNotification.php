@@ -5,13 +5,20 @@ declare(strict_types=1);
 namespace App\Notifications;
 
 use App\Models\Motion;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 /** Sent once, about 24 hours before close, to eligible members who have not voted. */
-final class MotionReminderNotification extends Notification
+final class MotionReminderNotification extends Notification implements ShouldQueue
 {
-    public function __construct(public readonly Motion $motion) {}
+    use Queueable;
+
+    public function __construct(public readonly Motion $motion)
+    {
+        $this->afterCommit();
+    }
 
     /** @return list<string> */
     public function via(object $notifiable): array
