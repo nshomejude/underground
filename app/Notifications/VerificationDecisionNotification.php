@@ -4,17 +4,25 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 /**
  * Milestones of an identity or company verification:
  * submitted, approved, rejected, info_requested. Email + dashboard item.
+ * Queued after commit, so a rolled-back decision never reaches the member.
  */
-final class VerificationDecisionNotification extends Notification
+final class VerificationDecisionNotification extends Notification implements ShouldQueue
 {
+    use Queueable;
+
     /** @param  array<string, string>  $context */
-    public function __construct(public readonly string $kind, public readonly string $stage, public readonly array $context = []) {}
+    public function __construct(public readonly string $kind, public readonly string $stage, public readonly array $context = [])
+    {
+        $this->afterCommit();
+    }
 
     /** @return list<string> */
     public function via(object $notifiable): array
