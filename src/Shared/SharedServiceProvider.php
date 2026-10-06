@@ -24,6 +24,7 @@ use Shared\Bus\Middleware\AuditLogMiddleware;
 use Shared\Bus\Middleware\IdempotencyMiddleware;
 use Shared\Bus\Middleware\TransactionMiddleware;
 use Shared\Bus\QueryBus;
+use Shared\Console\PruneIdempotencyKeys;
 use Shared\Console\RelayOutbox;
 
 final class SharedServiceProvider extends ServiceProvider
@@ -73,11 +74,12 @@ final class SharedServiceProvider extends ServiceProvider
         }
 
         if ($this->app->runningInConsole()) {
-            $this->commands([RelayOutbox::class]);
+            $this->commands([RelayOutbox::class, PruneIdempotencyKeys::class]);
         }
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command('outbox:relay')->everyMinute()->withoutOverlapping();
+            $schedule->command('idempotency:prune')->hourly()->withoutOverlapping();
         });
     }
 }

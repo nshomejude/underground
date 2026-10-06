@@ -20,6 +20,9 @@ use Throwable;
  */
 final class IdempotencyMiddleware implements CommandMiddleware
 {
+    /** An unfinished key older than this belongs to a request that died; a retry may take it over. */
+    private const STALE_AFTER_MINUTES = 5;
+
     private int $depth = 0;
 
     public function handle(object $command, Closure $next): mixed
@@ -46,6 +49,10 @@ final class IdempotencyMiddleware implements CommandMiddleware
             }
         }
 
+        if ($row !== null && $row->request_hash === $hash && ! $row->completed && $this->takeOverStale($scope, $key)) {
+            $row = null;
+        }
+
         if ($row !== null) {
             if ($row->request_hash !== $hash) {
                 throw IdempotencyConflict::reused();
@@ -69,6 +76,14 @@ final class IdempotencyMiddleware implements CommandMiddleware
             ->update(['completed' => true, 'result' => json_encode($result)]);
 
         return $result;
+    }
+
+    /** Claims a stale unfinished key; only one concurrent retry wins the update. */
+    private function takeOverStale(string $scope, string $key): bool
+    {
+        return DB::table('idempotency_keys')->where('scope', $scope)->where('key', $key)
+            ->where('completed', false)->where('created_at', '<', now()->subMinutes(self::STALE_AFTER_MINUTES))
+            ->update(['created_at' => now()]) === 1;
     }
 
     private function run(object $command, Closure $next): mixed

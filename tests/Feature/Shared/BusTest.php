@@ -169,6 +169,48 @@ final class BusTest extends TestCase
         $this->assertSame(2, Create::$ran);
     }
 
+    public function test_a_stale_in_progress_key_is_taken_over(): void
+    {
+        $this->withIdempotencyKey('key-4');
+        $command = new Create('stuck');
+        $this->inProgressKey('key-4', $command, now()->subMinutes(10));
+
+        $result = $this->app->make(CommandBus::class)->dispatch($command);
+
+        $this->assertStringStartsWith('id-stuck-', $result);
+        $this->assertSame(1, Create::$ran);
+        $this->assertTrue((bool) DB::table('idempotency_keys')->where('key', 'key-4')->value('completed'));
+    }
+
+    public function test_a_fresh_in_progress_key_still_conflicts(): void
+    {
+        $this->withIdempotencyKey('key-5');
+        $command = new Create('busy');
+        $this->inProgressKey('key-5', $command, now()->subMinute());
+
+        $this->expectException(IdempotencyConflict::class);
+        $this->app->make(CommandBus::class)->dispatch($command);
+    }
+
+    public function test_prune_deletes_old_keys_and_keeps_fresh_ones(): void
+    {
+        $this->inProgressKey('old', new Create('a'), now()->subDays(2));
+        $this->inProgressKey('new', new Create('b'), now()->subHour());
+
+        $this->artisan('idempotency:prune')->assertSuccessful();
+
+        $this->assertSame(['new'], DB::table('idempotency_keys')->pluck('key')->all());
+    }
+
+    private function inProgressKey(string $key, object $command, \DateTimeInterface $at): void
+    {
+        DB::table('idempotency_keys')->insert([
+            'scope' => 'guest|'.$command::class, 'key' => $key,
+            'request_hash' => hash('sha256', serialize($command)),
+            'completed' => false, 'created_at' => $at,
+        ]);
+    }
+
     private function withIdempotencyKey(string $key): void
     {
         $this->app->instance('request', Request::create('/api/v1/x', 'POST', server: ['HTTP_IDEMPOTENCY_KEY' => $key]));
