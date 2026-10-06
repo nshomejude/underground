@@ -32,6 +32,8 @@ final class ApiKeys
             );
         }
 
+        $expiresAt ??= now()->addDays((int) config('sanctum.default_key_ttl_days', 365));
+
         return $user->createToken($name, $granted, $expiresAt);
     }
 }

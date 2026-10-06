@@ -99,6 +99,28 @@ final class ApiKeyManagementTest extends ApiProductTestCase
         $this->assertNotSame($old->accessToken->id, $key->id);
     }
 
+    public function test_new_keys_expire_after_the_default_ttl(): void
+    {
+        $user = $this->approved();
+
+        $this->actingAs($user)->post(route('account.api.keys.store'), ['name' => 'ERP', 'scopes' => ['verification:read']])
+            ->assertRedirect(route('account.api'));
+
+        $expiresAt = $user->tokens()->sole()->expires_at;
+        $this->assertNotNull($expiresAt);
+        $this->assertEqualsWithDelta(now()->addDays(365)->getTimestamp(), $expiresAt->getTimestamp(), 60);
+    }
+
+    public function test_a_rotated_key_gets_a_fresh_ttl(): void
+    {
+        $user = $this->approved();
+        $old = $user->createToken('Pipeline', ['verification:read'], now()->addDays(3));
+
+        $this->actingAs($user)->post(route('account.api.keys.rotate', $old->accessToken->id))->assertRedirect(route('account.api'));
+
+        $this->assertEqualsWithDelta(now()->addDays(365)->getTimestamp(), $user->tokens()->sole()->expires_at->getTimestamp(), 60);
+    }
+
     public function test_revoking_stops_the_key_working(): void
     {
         $user = $this->approved();

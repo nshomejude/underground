@@ -52,6 +52,9 @@ return [
 
     'expiration' => null,
 
+    // Per-key expiry applied to member API keys issued without an explicit one.
+    'default_key_ttl_days' => env('API_KEY_TTL_DAYS', 365),
+
     /*
     |--------------------------------------------------------------------------
     | Token Prefix
