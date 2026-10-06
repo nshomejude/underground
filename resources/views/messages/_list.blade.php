@@ -45,5 +45,8 @@
                 </li>
             @endforeach
         </ul>
+        @if ($conversations instanceof \Illuminate\Contracts\Pagination\Paginator && $conversations->hasPages())
+            <div class="nw-pager">{{ $conversations->onEachSide(1)->links() }}</div>
+        @endif
     @endif
 </aside>
