@@ -22,7 +22,7 @@ final class ConnectionTargets
     ) {}
 
     /**
-     * Unlisted members only resolve when a connection row already exists between the two.
+     * Members who blocked the viewer never resolve. Unlisted members only resolve when a connection row already exists between the two.
      *
      * @throws RuleViolation (404) when there is no such visible member
      */
@@ -34,8 +34,14 @@ final class ConnectionTargets
         $target = $this->members->standing($userId)
             ?? throw RuleViolation::notFound('Member not found.');
 
-        $visible = $this->access->canBeListed($target)
-            || $this->connections->between($viewerId, $userId) !== null;
+        $existing = $this->connections->between($viewerId, $userId);
+
+        // Whoever blocked the viewer does not exist as far as the viewer can tell.
+        if ($existing !== null && $existing->status() === Connection::BLOCKED && $existing->blockedBy() !== $viewerId) {
+            throw RuleViolation::notFound('Member not found.');
+        }
+
+        $visible = $this->access->canBeListed($target) || $existing !== null;
 
         if (! $visible) {
             throw RuleViolation::notFound('Member not found.');

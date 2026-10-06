@@ -144,6 +144,11 @@ final class Connection
             throw RuleViolation::invalid('You cannot block yourself.');
         }
 
+        // 404, not 409: a blocked member must not learn they are blocked.
+        if ($existing !== null && $existing->status === self::BLOCKED && $existing->blockedBy !== $blockerId) {
+            throw RuleViolation::notFound('Member not found.');
+        }
+
         $connection = $existing ?? new self(null, $blockerId, $targetId, 'connect', self::BLOCKED);
         $connection->status = self::BLOCKED;
         $connection->blockedBy = $blockerId;

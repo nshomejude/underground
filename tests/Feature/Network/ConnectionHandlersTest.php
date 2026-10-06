@@ -136,7 +136,12 @@ final class ConnectionHandlersTest extends NetworkTestCase
         $this->assertSame($a->id, Connection::query()->find($connection->id)->blocked_by);
 
         // The blocked member cannot undo it; the blocker can.
-        $this->bus()->dispatch(new UnblockMember($b->id, $a->profile->slug));
+        try {
+            $this->bus()->dispatch(new UnblockMember($b->id, $a->profile->slug));
+            $this->fail('the blocker is hidden from the blocked member');
+        } catch (RuleViolation $e) {
+            $this->assertSame(404, $e->status());
+        }
         $this->assertNotNull(Connection::query()->find($connection->id));
         $this->bus()->dispatch(new UnblockMember($a->id, $b->profile->slug));
         $this->assertNull(Connection::query()->find($connection->id));
