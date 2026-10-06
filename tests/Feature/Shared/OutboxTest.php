@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Shared;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Shared\Events\OutboxEventPublished;
@@ -180,5 +181,68 @@ final class OutboxTest extends TestCase
         }
 
         $this->assertSame(0, DB::table('processed_events')->count());
+    }
+
+    public function test_a_row_whose_listener_keeps_throwing_is_flagged_after_the_default_attempts(): void
+    {
+        $poison = new Thing('P');
+        $this->app->make(Outbox::class)->record($poison);
+        Event::listen(OutboxEventPublished::class, fn () => throw new \RuntimeException('always'));
+
+        for ($i = 0; $i < 8; $i++) {
+            DB::table('outbox_events')->update(['available_at' => null]);
+            $this->artisan('outbox:relay')->assertSuccessful();
+        }
+
+        $row = DB::table('outbox_events')->where('id', $poison->uuid())->first();
+        $this->assertSame(8, (int) $row->attempts);
+        $this->assertNotNull($row->failed_at);
+    }
+
+    public function test_a_failing_listener_leaves_no_partial_writes(): void
+    {
+        $this->app->make(Outbox::class)->record(new Thing('W'));
+        Event::listen(OutboxEventPublished::class, function (): void {
+            DB::table('idempotency_keys')->insert(['scope' => 's', 'key' => 'k', 'request_hash' => 'h', 'completed' => false, 'created_at' => now()]);
+
+            throw new \RuntimeException('half done');
+        });
+
+        $this->artisan('outbox:relay')->assertSuccessful();
+
+        $this->assertSame(0, DB::table('idempotency_keys')->count());
+        $this->assertSame(1, (int) DB::table('outbox_events')->value('attempts'));
+    }
+
+    public function test_loop_mode_publishes_and_stops_at_the_deadline(): void
+    {
+        $this->app->make(Outbox::class)->record(new Thing('L'), new Thing('M'));
+
+        $this->artisan('outbox:relay', ['--loop' => true, '--max-seconds' => 0])->assertSuccessful();
+
+        $this->assertSame(0, DB::table('outbox_events')->whereNull('published_at')->count());
+    }
+
+    public function test_failed_rows_can_be_listed_and_retried(): void
+    {
+        $poison = new Thing('F');
+        $this->app->make(Outbox::class)->record($poison);
+        Event::listen(OutboxEventPublished::class, fn () => throw new \RuntimeException('poison pill'));
+        $this->artisan('outbox:relay', ['--max-attempts' => 1])->assertSuccessful();
+        $seq = (int) DB::table('outbox_events')->value('seq');
+
+        $this->assertSame(0, Artisan::call('outbox:failed'));
+        $output = Artisan::output();
+        $this->assertStringContainsString($poison->type(), $output);
+        $this->assertStringContainsString('poison pill', $output);
+
+        $this->artisan('outbox:retry', ['seq' => $seq])->assertSuccessful();
+
+        $row = DB::table('outbox_events')->where('seq', $seq)->first();
+        $this->assertNull($row->failed_at);
+        $this->assertSame(0, (int) $row->attempts);
+        $this->assertNull($row->available_at);
+
+        $this->artisan('outbox:retry', ['seq' => 999999])->assertFailed();
     }
 }

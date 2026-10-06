@@ -16,20 +16,43 @@ use Throwable;
  * Publishes unpublished outbox rows, in insertion order per aggregate, as
  * OutboxEventPublished. A row that fails (or is in backoff) blocks later rows of the
  * SAME aggregate for the run, preserving per-aggregate order. After max attempts the row
- * is flagged failed_at and no longer blocks its aggregate (surface it in admin).
+ * is flagged failed_at and no longer blocks its aggregate (see outbox:failed / outbox:retry).
  */
 final class RelayOutbox extends Command
 {
-    protected $signature = 'outbox:relay {--limit=200 : Max rows to examine per run} {--max-attempts= : Attempts before a row is flagged failed}';
+    protected $signature = 'outbox:relay
+        {--limit=500 : Max rows to examine per batch}
+        {--max-attempts= : Attempts before a row is flagged failed}
+        {--loop : Keep relaying every second instead of running once}
+        {--max-seconds=55 : With --loop, stop after this many seconds}';
 
     protected $description = 'Publish unpublished outbox events to queued listeners';
 
     public function handle(Dispatcher $events): int
     {
         $max = (int) ($this->option('max-attempts') ?: config('outbox.max_attempts', 8));
+        $limit = (int) $this->option('limit');
+        $deadline = microtime(true) + (int) $this->option('max-seconds');
+
+        do {
+            $published = DB::transaction(fn (): int => $this->relayBatch($events, $max, $limit));
+            $this->components->info("Published {$published} outbox event(s).");
+        } while ($this->option('loop') && microtime(true) + 1 < $deadline && $this->pause());
+
+        return self::SUCCESS;
+    }
+
+    /**
+     * Claims a batch (FOR UPDATE SKIP LOCKED, so concurrent relays never take the same row)
+     * and publishes it. Each dispatch runs in a savepoint so a failing listener leaves no writes.
+     */
+    private function relayBatch(Dispatcher $events, int $max, int $limit): int
+    {
         $rows = DB::table('outbox_events')
             ->whereNull('published_at')->whereNull('failed_at')
-            ->orderBy('seq')->limit((int) $this->option('limit'))->get();
+            ->orderBy('seq')->limit($limit)
+            ->when(DB::getDriverName() !== 'sqlite', fn ($q) => $q->lock('FOR UPDATE SKIP LOCKED'))
+            ->get();
 
         $blocked = [];
         $published = 0;
@@ -47,7 +70,7 @@ final class RelayOutbox extends Command
             }
 
             try {
-                $events->dispatch(new OutboxEventPublished($this->hydrate($row)));
+                DB::transaction(fn () => $events->dispatch(new OutboxEventPublished($this->hydrate($row))));
             } catch (Throwable $e) {
                 $attempts = $row->attempts + 1;
                 $permanent = $attempts >= $max;
@@ -74,9 +97,14 @@ final class RelayOutbox extends Command
             $published++;
         }
 
-        $this->components->info("Published {$published} outbox event(s).");
+        return $published;
+    }
 
-        return self::SUCCESS;
+    private function pause(): bool
+    {
+        sleep(1);
+
+        return true;
     }
 
     public static function backoff(int $attempts): int
