@@ -6,23 +6,20 @@ namespace Application\Network\Queries;
 
 use App\Models\Connection;
 use App\Models\User;
-use Illuminate\Support\Collection;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 final readonly class ConnectionsHub
 {
     /**
-     * @param  Collection<int, Connection>  $accepted
-     * @param  Collection<int, Connection>  $received
-     * @param  Collection<int, Connection>  $sent
-     * @param  Collection<int, Connection>  $blocked
+     * @param  LengthAwarePaginator<int, Connection>  $rows  one page of the selected tab's list
+     * @param  array{connections: int, received: int, sent: int, blocked: int}  $counts
      * @param  array<int, string>  $tiers
      * @param  array<string, string>  $tierNames
      */
     public function __construct(
-        public Collection $accepted,
-        public Collection $received,
-        public Collection $sent,
-        public Collection $blocked,
+        public string $tab,
+        public LengthAwarePaginator $rows,
+        public array $counts,
         public User $viewer,
         public array $tiers,
         public array $tierNames,

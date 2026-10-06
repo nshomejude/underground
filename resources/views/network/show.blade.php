@@ -201,8 +201,8 @@
 
             <section class="ac-panel">
                 <h2>Connections <span class="nw-count-pill">{{ $connectionCount }}</span></h2>
-                @if (! $isSelf && count($mutualIds) > 0)
-                    <p class="nw-mutual"><x-icon name="users" /> {{ count($mutualIds) }} mutual {{ \Illuminate\Support\Str::plural('connection', count($mutualIds)) }}</p>
+                @if (! $isSelf && $mutualCount > 0)
+                    <p class="nw-mutual"><x-icon name="users" /> {{ $mutualCount }} mutual {{ \Illuminate\Support\Str::plural('connection', $mutualCount) }}</p>
                 @endif
                 @if ($connections->isEmpty())
                     <p class="nw-muted">No visible connections yet.</p>

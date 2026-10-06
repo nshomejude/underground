@@ -7,6 +7,7 @@ namespace Application\Network\Queries;
 use App\Models\Connection;
 use App\Models\User;
 use Application\Network\Support\DirectoryReadModel;
+use Illuminate\Database\Eloquent\Builder;
 
 final class ListMyConnectionsHandler
 {
@@ -15,21 +16,28 @@ final class ListMyConnectionsHandler
     public function __invoke(ListMyConnections $query): ConnectionsHub
     {
         $user = User::query()->findOrFail($query->viewerId);
-        $load = ['requester.profile', 'addressee.profile', 'conversation'];
 
-        $accepted = Connection::query()->involving($user->id)->where('status', 'accepted')->with($load)->latest('responded_at')->get();
-        $received = Connection::query()->where('addressee_id', $user->id)->where('status', 'pending')->with($load)->latest()->get();
-        $sent = Connection::query()->where('requester_id', $user->id)->whereIn('status', ['pending', 'declined'])->with($load)->latest()->get();
-        $blocked = Connection::query()->where('blocked_by', $user->id)->where('status', 'blocked')->with($load)->latest()->get();
+        /** @var array<string, Builder<Connection>> $lists */
+        $lists = [
+            'connections' => Connection::query()->involving($user->id)->where('status', 'accepted')->latest('responded_at'),
+            'received' => Connection::query()->where('addressee_id', $user->id)->where('status', 'pending')->latest(),
+            'sent' => Connection::query()->where('requester_id', $user->id)->whereIn('status', ['pending', 'declined'])->latest(),
+            'blocked' => Connection::query()->where('blocked_by', $user->id)->where('status', 'blocked')->latest(),
+        ];
+        $tab = array_key_exists($query->tab, $lists) ? $query->tab : 'connections';
 
-        $others = $accepted->merge($received)->merge($sent)->merge($blocked)
-            ->map(fn (Connection $c) => $c->otherParty($user))->unique('id');
+        $counts = array_map(fn (Builder $list): int => (clone $list)->reorder()->count(), $lists);
+
+        $rows = $lists[$tab]
+            ->with(['requester.profile', 'addressee.profile', 'conversation'])
+            ->paginate($query->perPage, ['*'], 'page', max(1, $query->page));
+
+        $others = collect($rows->items())->map(fn (Connection $c) => $c->otherParty($user))->unique('id');
 
         return new ConnectionsHub(
-            accepted: $accepted,
-            received: $received,
-            sent: $sent,
-            blocked: $blocked,
+            tab: $tab,
+            rows: $rows,
+            counts: $counts,
             viewer: $user,
             tiers: $this->directory->tierSlugs($others),
             tierNames: $this->directory->tierNames(),

@@ -16,8 +16,8 @@ final readonly class MemberPage
      * @param  array<string, string>  $tierNames
      * @param  array{score: ?int, reasons: list<string>}  $match
      * @param  list<string>  $shared
-     * @param  Collection<int, MemberProfile>  $connections
-     * @param  list<int>  $mutualIds
+     * @param  Collection<int, MemberProfile>  $connections  the visible strip (at most 12, mutual first)
+     * @param  list<int>  $mutualIds  mutual connections within the strip
      */
     public function __construct(
         public MemberProfile $profile,
@@ -32,5 +32,7 @@ final readonly class MemberPage
         public Collection $connections,
         public array $mutualIds,
         public bool $canConnect,
+        public int $connectionCount,
+        public int $mutualCount,
     ) {}
 }

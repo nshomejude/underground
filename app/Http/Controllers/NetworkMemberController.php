@@ -28,8 +28,9 @@ final class NetworkMemberController extends Controller
             'match' => $page->match,
             'shared' => $page->shared,
             'connections' => $page->connections,
-            'connectionCount' => $page->connections->count(),
+            'connectionCount' => $page->connectionCount,
             'mutualIds' => $page->mutualIds,
+            'mutualCount' => $page->mutualCount,
             'canConnect' => $page->canConnect,
         ]);
     }
