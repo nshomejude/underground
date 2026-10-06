@@ -58,7 +58,7 @@ final class NetworkConnectionController extends Controller
                 sectors: $data['sectors'] ?? [],
             ));
         } catch (RuleViolation $e) {
-            if ($e->status() === 404 && $e->getMessage() === 'Member not found.') {
+            if ($e->status() === 404) {
                 throw $e;
             }
 
@@ -108,14 +108,30 @@ final class NetworkConnectionController extends Controller
 
     public function block(Request $request, string $slug): RedirectResponse
     {
-        $this->commands->dispatch(new BlockMember($request->user()->id, $slug));
+        try {
+            $this->commands->dispatch(new BlockMember($request->user()->id, $slug));
+        } catch (RuleViolation $e) {
+            if ($e->status() === 404) {
+                throw $e;
+            }
+
+            return back()->with('network_error', $e->getMessage());
+        }
 
         return redirect()->route('network.connections', ['tab' => 'blocked'])->with('status', 'Member blocked. They can no longer see or contact you.');
     }
 
     public function unblock(Request $request, string $slug): RedirectResponse
     {
-        $this->commands->dispatch(new UnblockMember($request->user()->id, $slug));
+        try {
+            $this->commands->dispatch(new UnblockMember($request->user()->id, $slug));
+        } catch (RuleViolation $e) {
+            if ($e->status() === 404) {
+                throw $e;
+            }
+
+            return back()->with('network_error', $e->getMessage());
+        }
 
         return redirect()->route('network.show', $slug)->with('status', 'Member unblocked.');
     }
