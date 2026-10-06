@@ -18,7 +18,10 @@ final class DeliverWebhook implements ShouldQueue
 
     public int $tries = 1;
 
-    public function __construct(public readonly int $deliveryId) {}
+    public function __construct(public readonly int $deliveryId)
+    {
+        $this->onQueue('webhooks');
+    }
 
     public function handle(WebhookSender $sender): void
     {

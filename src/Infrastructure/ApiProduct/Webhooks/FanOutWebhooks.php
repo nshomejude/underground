@@ -18,6 +18,8 @@ final class FanOutWebhooks implements ShouldQueue
 {
     use IdempotentListener;
 
+    public string $queue = 'outbox';
+
     public function __construct(private readonly EventEntitlement $entitlement) {}
 
     public function handle(OutboxEventPublished $published): void
