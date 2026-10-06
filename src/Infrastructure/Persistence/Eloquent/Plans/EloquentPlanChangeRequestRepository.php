@@ -8,19 +8,21 @@ use App\Models\PlanChangeRequest as Record;
 use DateTimeImmutable;
 use Domain\Plans\PlanChangeRequest;
 use Domain\Plans\Repositories\PlanChangeRequestRepository;
+use Domain\Shared\Exceptions\RuleViolation;
+use Illuminate\Database\UniqueConstraintViolationException;
 
 final class EloquentPlanChangeRequestRepository implements PlanChangeRequestRepository
 {
-    public function find(int $id): ?PlanChangeRequest
+    public function find(int $id, bool $forUpdate = false): ?PlanChangeRequest
     {
-        $record = Record::query()->find($id);
+        $record = Record::query()->when($forUpdate, fn ($q) => $q->lockForUpdate())->find($id);
 
         return $record === null ? null : $this->toDomain($record);
     }
 
-    public function pendingFor(int $userId): ?PlanChangeRequest
+    public function pendingFor(int $userId, bool $forUpdate = false): ?PlanChangeRequest
     {
-        $record = Record::query()->where('user_id', $userId)->where('status', 'pending')->latest('id')->first();
+        $record = Record::query()->when($forUpdate, fn ($q) => $q->lockForUpdate())->where('user_id', $userId)->where('status', 'pending')->latest('id')->first();
 
         return $record === null ? null : $this->toDomain($record);
     }
@@ -41,7 +43,13 @@ final class EloquentPlanChangeRequestRepository implements PlanChangeRequestRepo
         ];
 
         if ($request->id() === null) {
-            $request->assignId((int) Record::query()->create($attributes)->id);
+            try {
+                $record = Record::query()->create($attributes);
+            } catch (UniqueConstraintViolationException) {
+                throw RuleViolation::conflict('You already have a plan change awaiting review.');
+            }
+
+            $request->assignId((int) $record->id);
 
             return;
         }

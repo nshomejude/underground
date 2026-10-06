@@ -22,7 +22,7 @@ final class DecidePlanChangeHandler
 
     public function __invoke(DecidePlanChange $command): bool
     {
-        $request = $this->requests->find($command->requestId)
+        $request = $this->requests->find($command->requestId, forUpdate: true)
             ?? throw RuleViolation::notFound('Plan request not found.');
 
         $now = new DateTimeImmutable;

@@ -35,7 +35,7 @@ final class RequestPlanChangeHandler
         $amount = $this->policy->assertCanRequest(
             $standing->tierRank,
             $target,
-            $this->requests->pendingFor($command->userId) !== null,
+            $this->requests->pendingFor($command->userId, forUpdate: true) !== null,
             $command->amountCents,
         );
 
