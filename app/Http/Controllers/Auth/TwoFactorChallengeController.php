@@ -48,8 +48,9 @@ final class TwoFactorChallengeController extends Controller
         ]);
 
         $throttleKey = 'two-factor|'.$user->getKey().'|'.$request->ip();
-        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
-            $seconds = max(1, RateLimiter::availableIn($throttleKey));
+        $accountKey = 'two-factor-account|'.$user->getKey();
+        if (RateLimiter::tooManyAttempts($throttleKey, 5) || RateLimiter::tooManyAttempts($accountKey, 10)) {
+            $seconds = max(1, RateLimiter::availableIn($throttleKey), RateLimiter::availableIn($accountKey));
 
             throw ValidationException::withMessages([
                 'code' => 'Too many attempts. Please wait '.$seconds.' seconds before trying again.',
@@ -69,6 +70,7 @@ final class TwoFactorChallengeController extends Controller
 
         if (! $ok) {
             RateLimiter::hit($throttleKey, 60);
+            RateLimiter::hit($accountKey, 900);
 
             throw ValidationException::withMessages([
                 $recovery !== '' ? 'recovery_code' : 'code' => 'That code is not valid.',
@@ -76,6 +78,7 @@ final class TwoFactorChallengeController extends Controller
         }
 
         RateLimiter::clear($throttleKey);
+        RateLimiter::clear($accountKey);
 
         $remember = (bool) ($request->session()->get(self::SESSION_KEY)['remember'] ?? false);
         $request->session()->forget(self::SESSION_KEY);
