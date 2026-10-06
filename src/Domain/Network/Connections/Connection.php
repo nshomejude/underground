@@ -8,6 +8,8 @@ use DateTimeImmutable;
 use Domain\Network\Events\ConnectionAccepted;
 use Domain\Network\Events\ConnectionRequested;
 use Domain\Network\Events\ConnectionWithdrawn;
+use Domain\Network\Events\MemberBlocked;
+use Domain\Network\Events\MemberUnblocked;
 use Domain\Shared\Concerns\RecordsDomainEvents;
 use Domain\Shared\Exceptions\RuleViolation;
 
@@ -149,12 +151,36 @@ final class Connection
             throw RuleViolation::notFound('Member not found.');
         }
 
+        if ($existing !== null && $existing->isBlockedBy($blockerId)) {
+            return $existing;
+        }
+
         $connection = $existing ?? new self(null, $blockerId, $targetId, 'connect', self::BLOCKED);
         $connection->status = self::BLOCKED;
         $connection->blockedBy = $blockerId;
         $connection->respondedAt = $now;
 
+        $connection->recordThat(static fn () => new MemberBlocked(
+            connectionId: (int) $connection->id,
+            blockerId: $blockerId,
+            blockedId: $targetId,
+        ));
+
         return $connection;
+    }
+
+    /** The blocker lifts their block. The caller then deletes the row. */
+    public function unblockBy(int $actorId): void
+    {
+        if (! $this->isBlockedBy($actorId)) {
+            throw RuleViolation::notFound('Member not found.');
+        }
+
+        $this->recordThat(fn () => new MemberUnblocked(
+            connectionId: (int) $this->id,
+            blockerId: $actorId,
+            blockedId: $this->requesterId === $actorId ? $this->addresseeId : $this->requesterId,
+        ));
     }
 
     public function isBlockedBy(int $userId): bool

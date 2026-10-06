@@ -8,12 +8,14 @@ use DateTimeImmutable;
 use Domain\Network\Connections\Connection;
 use Domain\Network\Connections\ConnectionTargets;
 use Domain\Network\Repositories\ConnectionRepository;
+use Shared\Outbox\Outbox;
 
 final class BlockMemberHandler
 {
     public function __construct(
         private readonly ConnectionTargets $targets,
         private readonly ConnectionRepository $connections,
+        private readonly Outbox $outbox,
     ) {}
 
     public function __invoke(BlockMember $command): void
@@ -28,5 +30,6 @@ final class BlockMemberHandler
         );
 
         $this->connections->save($connection);
+        $this->outbox->record(...$connection->releaseEvents());
     }
 }

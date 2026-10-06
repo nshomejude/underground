@@ -6,6 +6,8 @@ namespace Tests\Unit\Network;
 
 use DateTimeImmutable;
 use Domain\Network\Connections\Connection;
+use Domain\Network\Events\MemberBlocked;
+use Domain\Network\Events\MemberUnblocked;
 use Domain\Shared\Exceptions\RuleViolation;
 use PHPUnit\Framework\TestCase;
 
@@ -34,5 +36,45 @@ final class ConnectionBlockTest extends TestCase
         $again = Connection::block(2, 1, $row, $now);
 
         $this->assertTrue($again->isBlockedBy(2));
+    }
+
+    public function test_blocking_records_member_blocked(): void
+    {
+        $row = Connection::block(2, 1, null, new DateTimeImmutable);
+        $row->assignId(7);
+
+        $events = $row->releaseEvents();
+
+        $this->assertCount(1, $events);
+        $this->assertInstanceOf(MemberBlocked::class, $events[0]);
+        $this->assertSame(['connection_id' => 7, 'blocker_id' => 2, 'blocked_id' => 1], $events[0]->payload());
+    }
+
+    public function test_reblocking_records_nothing_new(): void
+    {
+        $row = Connection::block(2, 1, null, new DateTimeImmutable);
+        $row->releaseEvents();
+
+        $this->assertSame([], Connection::block(2, 1, $row, new DateTimeImmutable)->releaseEvents());
+    }
+
+    public function test_only_the_blocker_can_unblock(): void
+    {
+        $row = Connection::block(2, 1, null, new DateTimeImmutable);
+        $row->assignId(7);
+        $row->releaseEvents();
+
+        try {
+            $row->unblockBy(1);
+            $this->fail('expected a violation');
+        } catch (RuleViolation $e) {
+            $this->assertSame(404, $e->status());
+        }
+
+        $row->unblockBy(2);
+        $events = $row->releaseEvents();
+        $this->assertCount(1, $events);
+        $this->assertInstanceOf(MemberUnblocked::class, $events[0]);
+        $this->assertSame(['connection_id' => 7, 'blocker_id' => 2, 'blocked_id' => 1], $events[0]->payload());
     }
 }
