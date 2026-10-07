@@ -8,6 +8,7 @@ use App\Models\MemberProfile;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Shared\Persistence\CaseInsensitiveLike;
 
 /**
  * Read-side query building for the member directory. "Listed" mirrors
@@ -62,12 +63,13 @@ final class DirectoryReadModel
     public function applyFilters(Builder $query, array $f): Builder
     {
         if (($f['q'] ?? '') !== '') {
-            $like = '%'.addcslashes((string) $f['q'], '%_\\').'%';
-            $query->where(function (Builder $w) use ($like): void {
-                $w->where('member_profiles.display_name', 'like', $like)
-                    ->orWhere('member_profiles.headline', 'like', $like)
-                    ->orWhere('member_profiles.organisation_name', 'like', $like)
-                    ->orWhereHas('user', fn (Builder $u) => $u->where('users.name', 'like', $like));
+            $like = CaseInsensitiveLike::contains((string) $f['q']);
+            $op = CaseInsensitiveLike::operator();
+            $query->where(function (Builder $w) use ($like, $op): void {
+                $w->where('member_profiles.display_name', $op, $like)
+                    ->orWhere('member_profiles.headline', $op, $like)
+                    ->orWhere('member_profiles.organisation_name', $op, $like)
+                    ->orWhereHas('user', fn (Builder $u) => $u->where('users.name', $op, $like));
             });
         }
 

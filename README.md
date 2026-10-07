@@ -4,7 +4,7 @@
 
 The platform behind Underground Network Inc. — a global strategic advisory and
 influence firm. Built as an **API-first, domain-driven** Laravel application on
-MySQL: the JSON API is the product, and the marketing site is one of its clients.
+PostgreSQL: the JSON API is the product, and the marketing site is one of its clients.
 
 **Status: work in progress.** The domain, application and persistence layers
 are in place across Content, Insights, Engagement and Membership; the JSON API
@@ -99,7 +99,7 @@ through the machine only via reviewer action, not through the public API.
 
 ## Getting started
 
-Requires PHP 8.3+, Composer and MySQL 8.
+Requires PHP 8.3+ (with `pdo_pgsql`), Composer and PostgreSQL 16.
 
 ```bash
 composer install
@@ -110,7 +110,11 @@ php artisan key:generate
 Create the schema, then serve:
 
 ```bash
-mysql -uroot -e "CREATE DATABASE IF NOT EXISTS underground CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+psql -U postgres -c "CREATE ROLE fecapme LOGIN PASSWORD 'fecapme'"
+createdb -U postgres -O fecapme fecapme
+createdb -U postgres -O fecapme fecapme_test
+psql -U postgres -d fecapme -c 'CREATE EXTENSION IF NOT EXISTS pg_trgm; CREATE EXTENSION IF NOT EXISTS citext;'
+psql -U postgres -d fecapme_test -c 'CREATE EXTENSION IF NOT EXISTS pg_trgm; CREATE EXTENSION IF NOT EXISTS citext;'
 ```
 
 ```bash
@@ -121,11 +125,13 @@ php artisan migrate --seed
 php artisan serve
 ```
 
-Run the test suite (SQLite in-memory, no MySQL required) and the code-style
-check the same way CI does:
+Run the test suite (SQLite in-memory, no database server required), the same
+suite against PostgreSQL (`fecapme_test`, see `phpunit.pgsql.xml`) and the
+code-style check the same way CI does:
 
 ```bash
 php artisan test
+php artisan test --configuration=phpunit.pgsql.xml
 vendor/bin/pint --test
 ```
 
@@ -136,20 +142,19 @@ vendor/bin/pint --test
 A production-shaped multi-stage `Dockerfile` (Node stage builds the Vite
 assets, a Composer stage installs PHP dependencies, a slim `php:8.3-cli-alpine`
 stage runs the app with `php artisan serve`) and a `docker-compose.yml` wiring
-the app to MySQL 8 are provided at the repo root.
+the app to PostgreSQL 16 are provided at the repo root.
 
 ```bash
 export APP_KEY="$(php artisan key:generate --show)"
 export DB_PASSWORD=changeme
-export DB_ROOT_PASSWORD=changeme-too
 
 docker compose up --build
 ```
 
-The `app` service refuses to start without `APP_KEY`, `DB_PASSWORD` and
-`DB_ROOT_PASSWORD` set — these are real secrets and the compose file
+The `app` service refuses to start without `APP_KEY` and `DB_PASSWORD`
+set — these are real secrets and the compose file
 deliberately has no baked-in default for them (see
-[Known gaps](#known-gaps)). The container's entrypoint waits for MySQL, then
+[Known gaps](#known-gaps)). The container's entrypoint waits for PostgreSQL, then
 runs `php artisan migrate --force` before serving on `:8000`
 (`http://localhost:8000` by default; override with `APP_PORT`).
 
@@ -165,7 +170,7 @@ runs `php artisan migrate --force` before serving on `:8000`
 - [x] Membership domain, application, persistence and JSON API layers
 - [x] Feature and unit test suites (116 tests, unit + feature, SQLite-backed)
 - [x] CI pipeline (`.github/workflows/ci.yml`): install, migrate, test, Pint, build
-- [x] Production Dockerfile and Docker Compose (app + MySQL 8)
+- [x] Production Dockerfile and Docker Compose (app + PostgreSQL 16)
 - [ ] Migrations, seeders and factories — migrations and most factories are
       complete, but `ContentSeeder` (capabilities/sectors/metrics) doesn't
       exist yet and `InsightSeeder` is wired but not called from
@@ -187,12 +192,12 @@ guessing at, plus real secrets no repo can supply:
 
 - **Migrations were not run against a real database here.** This sandbox
   only exercises them via `php artisan test`'s SQLite in-memory connection;
-  run `php artisan migrate` against real MySQL 8 locally (or via
+  run `php artisan migrate` against real PostgreSQL 16 locally (or via
   `docker compose up`) to confirm the schema applies cleanly end to end.
 - **`APP_KEY`, database credentials, and mail credentials are real secrets**
   and are intentionally not baked into `.env.example`, the CI workflow, or
-  `docker-compose.yml` (which refuses to start the `app`/`mysql` services
-  without `APP_KEY`, `DB_PASSWORD` and `DB_ROOT_PASSWORD` set). `MAIL_MAILER`
+  `docker-compose.yml` (which refuses to start the `app`/`postgres` services
+  without `APP_KEY` and `DB_PASSWORD` set). `MAIL_MAILER`
   defaults to `log`; point it at a real transport before anything needs to
   actually send mail.
 - **Content seeding is incomplete**: `ContentSeeder` (capabilities, sectors,

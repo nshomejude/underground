@@ -12,6 +12,7 @@ use Domain\Verification\Repositories\SubmissionRepository;
 use Domain\Verification\VerificationKind;
 use Domain\Verification\VerificationRules;
 use Illuminate\Support\Collection;
+use Shared\Persistence\CaseInsensitiveLike;
 
 final class EloquentSubmissionRepository implements SubmissionRepository
 {
@@ -116,11 +117,13 @@ final class EloquentSubmissionRepository implements SubmissionRepository
                 default => $query->where('status', $status),
             };
             if ($search !== '') {
-                $query->where(function ($q) use ($search, $kind): void {
-                    $q->whereHas('user', fn ($u) => $u->where('name', 'like', "%{$search}%")->orWhere('email', 'like', "%{$search}%"));
+                $like = CaseInsensitiveLike::contains($search);
+                $op = CaseInsensitiveLike::operator();
+                $query->where(function ($q) use ($like, $op, $kind): void {
+                    $q->whereHas('user', fn ($u) => $u->where('name', $op, $like)->orWhere('email', $op, $like));
                     $kind === VerificationKind::Company
-                        ? $q->orWhere('company_name', 'like', "%{$search}%")->orWhere('registration_number', 'like', "%{$search}%")
-                        : $q->orWhere('full_name_on_document', 'like', "%{$search}%");
+                        ? $q->orWhere('company_name', $op, $like)->orWhere('registration_number', $op, $like)
+                        : $q->orWhere('full_name_on_document', $op, $like);
                 });
             }
             foreach ($query->get() as $row) {

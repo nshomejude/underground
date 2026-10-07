@@ -17,7 +17,7 @@ return [
     |
     */
 
-    'default' => env('DB_CONNECTION', 'sqlite'),
+    'default' => env('DB_CONNECTION', 'pgsql'),
 
     /*
     |--------------------------------------------------------------------------
@@ -64,6 +64,23 @@ return [
             ]) : [],
         ],
 
+        // The old MySQL database, read by `php artisan db:copy-from-mysql` during the PostgreSQL cutover only.
+        'mysql_source' => [
+            'driver' => 'mysql',
+            'host' => env('SOURCE_DB_HOST', '127.0.0.1'),
+            'port' => env('SOURCE_DB_PORT', '3306'),
+            'database' => env('SOURCE_DB_DATABASE', 'fecapme'),
+            'username' => env('SOURCE_DB_USERNAME', 'root'),
+            'password' => env('SOURCE_DB_PASSWORD', ''),
+            'unix_socket' => env('SOURCE_DB_SOCKET', ''),
+            'charset' => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+            'prefix' => '',
+            'prefix_indexes' => true,
+            'strict' => true,
+            'engine' => null,
+        ],
+
         'mariadb' => [
             'driver' => 'mariadb',
             'url' => env('DB_URL'),
@@ -84,7 +101,7 @@ return [
             ]) : [],
         ],
 
-        'pgsql' => [
+        'pgsql' => array_merge([
             'driver' => 'pgsql',
             'url' => env('DB_URL'),
             'host' => env('DB_HOST', '127.0.0.1'),
@@ -97,7 +114,16 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
-        ],
+            // Behind PgBouncer in transaction-pooling mode server-side prepared
+            // statements don't survive between transactions, so emulate them.
+            'options' => env('DB_PGBOUNCER', false) ? [PDO::ATTR_EMULATE_PREPARES => true] : [],
+        ], env('DB_READ_HOSTS') ? [
+            // Read replicas (comma-separated). Sticky: after a write, the rest of the
+            // request reads from the primary so it sees its own writes.
+            'read' => ['host' => array_map('trim', explode(',', (string) env('DB_READ_HOSTS')))],
+            'write' => ['host' => [env('DB_HOST', '127.0.0.1')]],
+            'sticky' => true,
+        ] : []),
 
         'sqlsrv' => [
             'driver' => 'sqlsrv',
