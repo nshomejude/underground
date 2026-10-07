@@ -78,8 +78,11 @@ return [
         'callback_host' => env('MTN_MOMO_CALLBACK_HOST', 'localhost'),
         // Source IPs/CIDRs allowed to call our callback. MTN publishes them per
         // market on request (ASSUMPTION: list supplied by MTN Cameroon). Empty list:
-        // check skipped outside production, every callback rejected in production.
+        // every callback is rejected, unless a non-production environment opts in below.
         'callback_ips' => array_values(array_filter(array_map('trim', explode(',', (string) env('MTN_MOMO_CALLBACK_IPS', ''))))),
+        // Non-production only: accept callbacks from any IP while the allowlist is empty.
+        // Ignored in production. Callbacks are always re-queried before crediting.
+        'allow_empty_callback_ips' => (bool) env('MTN_MOMO_ALLOW_EMPTY_CALLBACK_IPS', false),
         // Decimal places per currency on the wire (MTN sends decimal strings).
         'currency_decimals' => ['XAF' => 0, 'EUR' => 2],
         'timeout' => (int) env('MTN_MOMO_TIMEOUT', 20),

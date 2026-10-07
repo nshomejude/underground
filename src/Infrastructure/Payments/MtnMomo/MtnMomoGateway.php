@@ -146,8 +146,10 @@ final class MtnMomoGateway implements PaymentGateway
         // per-intent HMAC callback URL checked by the webhook controller). Always re-query.
         $allowed = array_values(array_filter((array) ($this->config['callback_ips'] ?? [])));
         if ($allowed === []) {
-            if ($this->production) {
-                throw new InvalidNotification('mtn_momo: callback IP allowlist is empty in production');
+            // Fail closed: an empty allowlist is only tolerated when a non-production
+            // environment opts in explicitly (MTN_MOMO_ALLOW_EMPTY_CALLBACK_IPS=true).
+            if ($this->production || ($this->config['allow_empty_callback_ips'] ?? false) !== true) {
+                throw new InvalidNotification('mtn_momo: callback IP allowlist is empty');
             }
         } elseif (! IpUtils::checkIp((string) $request->ip(), $allowed)) {
             throw new InvalidNotification('mtn_momo: callback from a source IP that is not allowlisted');
