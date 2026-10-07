@@ -35,11 +35,14 @@ final class AccountCertificateController extends Controller
         abort_if($certificate === null || $certificate->status() === 'revoked', 404);
 
         $isOrganisation = $application->organisation !== null;
+        $tier = $this->tiers->bySlug($application->tier->value);
 
         return response()->view('account.certificate', [
             'certificate' => $certificate,
             'holder' => $isOrganisation ? $application->organisation : $application->name,
-            'tierName' => $this->tiers->bySlug($application->tier->value)?->name ?? 'Member',
+            'tierName' => $tier?->name ?? 'Member',
+            // Each membership category issues its own certificate type.
+            'certificateTitle' => $tier?->certificateTitle() ?? 'Membership Certificate',
             'memberId' => (string) $application->memberId(),
         ])->withHeaders([
             'Cache-Control' => 'private, no-store',

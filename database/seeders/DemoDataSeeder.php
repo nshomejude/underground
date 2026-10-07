@@ -124,9 +124,9 @@ final class DemoDataSeeder extends Seeder
         $admin = User::query()->where('email', 'admin@fecapme.example')->firstOrFail();
         $admin->forceFill(['is_admin' => true, 'is_finance' => true])->save();
 
-        $owner = $this->member('Amina Nkodo', self::OWNER_EMAIL, 'corporate-affiliate', 'Douala');
-        $investor = $this->member('Paul Ekane', 'demo.investor@fecapme.example', 'principal-circle', 'Yaounde');
-        $member = $this->member('Clarisse Mbarga', 'demo.member@fecapme.example', 'corporate-affiliate', 'Bafoussam');
+        $owner = $this->member('Amina Nkodo', self::OWNER_EMAIL, 'standard-company', 'Douala');
+        $investor = $this->member('Paul Ekane', 'demo.investor@fecapme.example', 'institutional-partner', 'Yaounde');
+        $member = $this->member('Clarisse Mbarga', 'demo.member@fecapme.example', 'standard-company', 'Bafoussam');
         $operator = $this->user('Opesware Operator', 'demo.operator@fecapme.example');
 
         $companyId = $this->companies($owner, $member);
@@ -263,7 +263,7 @@ final class DemoDataSeeder extends Seeder
     {
         $year = (int) now()->year;
         DB::table('dues_schedules')->insertOrIgnore([
-            'tier_slug' => 'corporate-affiliate', 'year' => $year, 'amount_minor' => 50_000, 'currency' => 'XAF',
+            'tier_slug' => 'standard-company', 'year' => $year, 'amount_minor' => 50_000, 'currency' => 'XAF',
             'due_date' => now()->endOfYear()->toDateString(), 'grace_days' => 30, 'created_at' => now(), 'updated_at' => now(),
         ]);
         $this->bus->dispatch(new IssueDuesInvoices($year));

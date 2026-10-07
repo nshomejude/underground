@@ -7,15 +7,19 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Services\MembershipNotifier;
 use Application\Membership\Actions\ApproveMembershipApplication;
+use Application\Membership\Actions\AssignMembershipTier;
 use Application\Membership\Actions\DeclineMembershipApplication;
 use Application\Membership\Queries\ListMembershipApplications;
+use Application\Membership\Queries\ListMembershipTiers;
 use Domain\Membership\Entities\MembershipApplication;
 use Domain\Membership\Repositories\MembershipApplicationRepository;
 use Domain\Membership\ValueObjects\MembershipApplicationStatus;
 use Domain\Membership\ValueObjects\MembershipReference;
 use Domain\Shared\Exceptions\DomainException;
+use Domain\Shared\ValueObjects\Slug;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 /**
  * The staff-facing review queue for membership applications: approve or
@@ -33,6 +37,8 @@ final class ApplicationReviewController extends Controller
         private readonly MembershipApplicationRepository $applications,
         private readonly ApproveMembershipApplication $approve,
         private readonly DeclineMembershipApplication $decline,
+        private readonly AssignMembershipTier $assignTier,
+        private readonly ListMembershipTiers $tiers,
     ) {}
 
     public function index(): View
@@ -46,14 +52,21 @@ final class ApplicationReviewController extends Controller
     {
         return view('admin.applications.show', [
             'application' => $this->findOrFail($reference),
+            // Staff may assign any tier, including admin-only ones (Honorary/Special).
+            'tiers' => ($this->tiers)(),
         ]);
     }
 
-    public function approve(string $reference): RedirectResponse
+    /** Approve, optionally under another tier chosen by staff (`tier`). */
+    public function approve(string $reference, Request $request): RedirectResponse
     {
         $application = $this->findOrFail($reference);
+        $tier = $request->validate(['tier' => ['nullable', 'string', 'exists:membership_tiers,slug']])['tier'] ?? null;
 
         try {
+            if ($tier !== null) {
+                $application = ($this->assignTier)($application, Slug::fromString($tier));
+            }
             $this->advanceToUnderReview($application);
             ($this->approve)($application);
         } catch (DomainException $exception) {
@@ -83,6 +96,21 @@ final class ApplicationReviewController extends Controller
         app(MembershipNotifier::class)->notify($application, 'declined');
 
         return back()->with('status', sprintf('Application %s declined.', $application->reference->value));
+    }
+
+    /** Change the tier of an application or an existing member (any tier, including Honorary/Special). */
+    public function assignTier(string $reference, Request $request): RedirectResponse
+    {
+        $application = $this->findOrFail($reference);
+        $tier = $request->validate(['tier' => ['required', 'string', 'exists:membership_tiers,slug']])['tier'];
+
+        try {
+            $application = ($this->assignTier)($application, Slug::fromString($tier));
+        } catch (DomainException $exception) {
+            return back()->with('error', $exception->getMessage());
+        }
+
+        return back()->with('status', sprintf('Application %s is now in the %s tier.', $application->reference->value, $this->tiers->bySlug($tier)?->name ?? $tier));
     }
 
     private function findOrFail(string $reference): MembershipApplication

@@ -11,11 +11,16 @@ declare(strict_types=1);
 
 return [
 
-    // Tier slugs ranked from most to least senior. Higher rank = more standing.
+    // Access level of each membership tier (several tiers may share a rank).
+    // Higher rank = more standing; drives voting, API scopes, rate limits and
+    // benefit eligibility. A tier missing here counts as rank 1.
     'tier_ranks' => [
-        'sovereign-partner' => 3,
-        'principal-circle' => 2,
-        'corporate-affiliate' => 1,
+        'micro-small-enterprise' => 1,
+        'startup' => 1,
+        'standard-company' => 2,
+        'cooperative-association' => 2,
+        'institutional-partner' => 3,
+        'honorary-special' => 3,
     ],
 
     // Members of at least this rank (or any staff admin) may open motions for a vote.

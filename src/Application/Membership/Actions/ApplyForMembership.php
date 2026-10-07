@@ -22,10 +22,19 @@ final readonly class ApplyForMembership
 
     public function __invoke(MembershipApplicationPayload $payload): MembershipApplication
     {
-        if ($this->tiers->findBySlug($payload->tier) === null) {
+        $tier = $this->tiers->findBySlug($payload->tier);
+
+        if ($tier === null) {
             throw new DomainException(sprintf(
                 '"%s" is not a membership tier FECAPME extends.',
                 $payload->tier->value,
+            ));
+        }
+
+        if (! $tier->selfApply) {
+            throw new DomainException(sprintf(
+                '"%s" membership is conferred by FECAPME and cannot be applied for.',
+                $tier->name,
             ));
         }
 

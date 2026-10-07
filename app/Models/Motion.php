@@ -29,8 +29,8 @@ final class Motion extends Model
 
     public const TIER_LABELS = [
         1 => 'All members',
-        2 => 'Principal Circle and above',
-        3 => 'Sovereign Partners only',
+        2 => 'Standard Company, Cooperative/Association and above',
+        3 => 'Institutional/Corporate Partners and Honorary members only',
     ];
 
     public const DEFAULT_CHOICES = ['For', 'Against', 'Abstain'];

@@ -33,6 +33,8 @@ final class MembershipTierRequest extends FormRequest
             'audience' => ['required', 'string'],
             'icon' => ['required', 'string', Rule::in(IconLibrary::NAMES)],
             'position' => ['required', 'integer', 'min:0'],
+            'certificate_title' => ['nullable', 'string', 'max:255'],
+            'self_apply' => ['sometimes', 'boolean'],
         ];
     }
 

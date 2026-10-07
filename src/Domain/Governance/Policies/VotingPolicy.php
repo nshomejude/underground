@@ -7,8 +7,8 @@ namespace Domain\Governance\Policies;
 use Domain\Governance\ValueObjects\MemberStanding;
 
 /**
- * Who may vote and who may open motions. Tier ranks: sovereign-partner 3, principal-circle 2,
- * corporate-affiliate 1, non-member 0. `App\Services\MemberAccess` delegates here.
+ * Who may vote and who may open motions. Tier ranks (config network.tier_ranks): institutional/honorary 3,
+ * standard company/cooperative 2, micro/startup 1, non-member 0. `App\Services\MemberAccess` delegates here.
  */
 final class VotingPolicy
 {

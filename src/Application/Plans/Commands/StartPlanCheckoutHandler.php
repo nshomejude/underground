@@ -43,7 +43,7 @@ final class StartPlanCheckoutHandler
             throw RuleViolation::invalid('This plan cannot be bought online yet. Please send a plan request instead.', 'plan_id');
         }
 
-        $requestId = $target->rank === $standing->tierRank ? null : $this->upgradeRequestFor($command->userId, $standing->tierRank, $standing->tierSlug, $target);
+        $requestId = $target->tierSlug === $standing->tierSlug ? null : $this->upgradeRequestFor($command->userId, $standing->tierRank, $standing->tierSlug, $target);
 
         $subscription = PlanSubscriptionRecord::query()->create([
             'user_id' => $command->userId,
@@ -81,7 +81,7 @@ final class StartPlanCheckoutHandler
             return (int) $pending->id();
         }
 
-        $this->policy->assertCanRequest($rank, $target, $pending !== null, null);
+        $this->policy->assertCanRequest($rank, $target, $pending !== null, null, $tierSlug);
 
         $current = $tierSlug !== null ? $this->plans->forTier($tierSlug) : null;
         $request = PlanChangeRequest::request($userId, $current, $target, null, 'Online checkout');

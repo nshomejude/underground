@@ -12,6 +12,9 @@ interface MembershipTierRepository
     /** @return list<MembershipTier> ordered by position */
     public function all(): array;
 
+    /** @return list<MembershipTier> tiers open to public applications, ordered by position */
+    public function selfApplicable(): array;
+
     public function findBySlug(Slug $slug): ?MembershipTier;
 
     /**

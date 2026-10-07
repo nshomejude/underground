@@ -15,7 +15,7 @@ final class PlanChangePolicy
      *
      * @throws RuleViolation
      */
-    public function assertCanRequest(int $currentRank, Plan $target, bool $hasPendingRequest, ?int $amountCents): ?int
+    public function assertCanRequest(int $currentRank, Plan $target, bool $hasPendingRequest, ?int $amountCents, ?string $currentTierSlug = null): ?int
     {
         if ($currentRank === 0) {
             throw RuleViolation::forbidden('Only approved members can request a plan change.', 'plan_id');
@@ -25,8 +25,13 @@ final class PlanChangePolicy
             throw RuleViolation::invalid('That plan is not available.', 'plan_id');
         }
 
-        if ($target->rank === $currentRank) {
+        if ($currentTierSlug !== null ? $target->tierSlug === $currentTierSlug : $target->rank === $currentRank) {
             throw RuleViolation::invalid('That is already your plan.', 'plan_id');
+        }
+
+        // Several categories share an access level; moving sideways is a staff decision.
+        if ($target->rank === $currentRank) {
+            throw RuleViolation::invalid('Moving to another category at the same level is handled by our team. Please contact us.', 'plan_id');
         }
 
         if ($target->rank < $currentRank) {

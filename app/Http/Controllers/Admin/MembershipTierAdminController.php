@@ -41,6 +41,8 @@ final class MembershipTierAdminController extends Controller
             audience: $data['audience'],
             icon: $data['icon'],
             position: (int) $data['position'],
+            certificateTitle: ($data['certificate_title'] ?? null) ?: null,
+            selfApply: (bool) ($data['self_apply'] ?? false),
         ));
 
         return redirect()->route('admin.membership-tiers.index')->with('status', 'Membership tier created.');
@@ -74,6 +76,8 @@ final class MembershipTierAdminController extends Controller
                 audience: $data['audience'],
                 icon: $data['icon'],
                 position: (int) $data['position'],
+                certificateTitle: ($data['certificate_title'] ?? null) ?: null,
+                selfApply: (bool) ($data['self_apply'] ?? false),
             ),
             originalSlug: $original->slug,
         );

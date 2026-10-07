@@ -18,7 +18,7 @@ final class MembershipPlanFactory extends Factory
         $name = fake()->unique()->words(2, true);
 
         return [
-            'tier_slug' => 'corporate-affiliate',
+            'tier_slug' => 'standard-company',
             'slug' => str($name)->slug()->toString(),
             'name' => ucfirst($name),
             'tagline' => fake()->sentence(6),

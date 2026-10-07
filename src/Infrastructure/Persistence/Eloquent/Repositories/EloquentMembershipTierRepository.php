@@ -20,6 +20,11 @@ final class EloquentMembershipTierRepository implements MembershipTierRepository
             ->all();
     }
 
+    public function selfApplicable(): array
+    {
+        return array_values(array_filter($this->all(), static fn (MembershipTier $tier): bool => $tier->selfApply));
+    }
+
     public function findBySlug(Slug $slug): ?MembershipTier
     {
         $record = MembershipTierRecord::query()->where('slug', $slug->value)->first();
@@ -37,6 +42,8 @@ final class EloquentMembershipTierRepository implements MembershipTierRepository
                 'audience' => $tier->audience,
                 'icon' => $tier->icon,
                 'position' => $tier->position,
+                'certificate_title' => $tier->certificateTitle,
+                'self_apply' => $tier->selfApply,
             ],
         );
     }
@@ -53,7 +60,9 @@ final class EloquentMembershipTierRepository implements MembershipTierRepository
             name: $record->name,
             audience: $record->audience,
             icon: $record->icon,
-            position: $record->position,
+            position: (int) $record->position,
+            certificateTitle: $record->certificate_title,
+            selfApply: (bool) ($record->self_apply ?? true),
         );
     }
 }

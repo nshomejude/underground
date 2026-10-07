@@ -10,7 +10,7 @@ use Illuminate\Validation\Rule;
 
 /**
  * Validates a submission to the membership application form. The tier must
- * match one of the vetted tiers FECAPME currently extends.
+ * be one of the membership categories open to applications (not Honorary/Special).
  */
 final class ApplyForMembershipRequest extends FormRequest
 {
@@ -38,7 +38,7 @@ final class ApplyForMembershipRequest extends FormRequest
     {
         return array_map(
             static fn ($tier): string => $tier->slug->value,
-            (app(ListMembershipTiers::class))(),
+            app(ListMembershipTiers::class)->selfApplicable(),
         );
     }
 }

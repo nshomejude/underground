@@ -7,9 +7,11 @@ namespace Domain\Membership\Entities;
 use Domain\Shared\ValueObjects\Slug;
 
 /**
- * One of the vetted tiers FECAPME extends to governments, principals,
- * and corporate institutions: "Sovereign Partner", "Principal Circle",
- * "Corporate Affiliate". There is no public checkout — see
+ * One of FECAPME's membership categories (Micro/Small Enterprise, Startup,
+ * Standard Company, Cooperative/Association, Institutional/Corporate Partner,
+ * Honorary/Special). Each tier issues its own membership certificate type.
+ * Tiers with $selfApply = false (Honorary/Special) are never offered on the
+ * public apply pages; staff assign them. Every application is reviewed — see
  * MembershipApplication for the review flow.
  */
 final readonly class MembershipTier
@@ -20,7 +22,17 @@ final readonly class MembershipTier
         public string $audience,
         public string $icon,
         public int $position,
+        public ?string $certificateTitle = null,
+        public bool $selfApply = true,
     ) {}
+
+    /** The title printed on this tier's membership certificate. */
+    public function certificateTitle(): string
+    {
+        $title = trim((string) $this->certificateTitle);
+
+        return $title !== '' ? $title : $this->name.' Membership Certificate';
+    }
 
     public function toArray(): array
     {
@@ -30,6 +42,8 @@ final readonly class MembershipTier
             'audience' => $this->audience,
             'icon' => $this->icon,
             'position' => $this->position,
+            'certificate_title' => $this->certificateTitle(),
+            'self_apply' => $this->selfApply,
         ];
     }
 }

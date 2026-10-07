@@ -49,7 +49,7 @@ final class MembershipPlan extends Model
         ];
     }
 
-    /** 1..3 (corporate affiliate .. sovereign partner). */
+    /** Access level 1..3 of the plan's tier (config network.tier_ranks); several tiers share a level. */
     public function rank(): int
     {
         return (int) config('network.tier_ranks.'.$this->tier_slug, 0);

@@ -17,7 +17,7 @@ use Interfaces\Http\Api\V1\Requests\ApplyForMembershipRequest;
 use Shared\Api\ProblemDetails;
 
 /**
- * The Membership context's public contract: browse the vetted tiers, submit
+ * The Membership context's public contract: browse the membership categories open to applications, submit
  * an application, and track it by its reference. There is no public
  * checkout — every application is reviewed before a tier is granted.
  */
@@ -31,7 +31,7 @@ final class MembershipController extends Controller
 
     public function tiers(): JsonResponse
     {
-        $tiers = ($this->tiers)();
+        $tiers = $this->tiers->selfApplicable();
 
         return response()->json([
             'data' => array_map(static fn ($tier): array => $tier->toArray(), $tiers),

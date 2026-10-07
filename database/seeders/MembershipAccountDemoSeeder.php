@@ -48,7 +48,7 @@ final class MembershipAccountDemoSeeder extends Seeder
         ]);
 
         $application = ($apply)(new MembershipApplicationPayload(
-            tier: Slug::fromString('principal-circle'),
+            tier: Slug::fromString('institutional-partner'),
             name: 'Isabelle Fontaine-Whitmore',
             organisation: null,
             email: EmailAddress::fromString($email),
@@ -75,13 +75,13 @@ final class MembershipAccountDemoSeeder extends Seeder
         ]);
 
         ($apply)(new MembershipApplicationPayload(
-            tier: Slug::fromString('corporate-affiliate'),
+            tier: Slug::fromString('standard-company'),
             name: 'Marcus Reyes',
             organisation: 'Castellane Atlantic Holdings',
             email: EmailAddress::fromString($email),
             phone: null,
             country: 'United States',
-            statement: 'Requesting consideration for a corporate affiliate relationship on behalf of Castellane Atlantic Holdings.',
+            statement: 'Requesting consideration for Standard Company membership on behalf of Castellane Atlantic Holdings.',
         ));
     }
 }

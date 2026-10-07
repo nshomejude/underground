@@ -37,6 +37,7 @@ final class RequestPlanChangeHandler
             $target,
             $this->requests->pendingFor($command->userId, forUpdate: true) !== null,
             $command->amountCents,
+            $standing->tierSlug,
         );
 
         $request = PlanChangeRequest::request($command->userId, $current, $target, $amount, $command->note);

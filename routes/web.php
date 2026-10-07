@@ -167,6 +167,7 @@ Route::prefix('admin')->middleware(['auth', 'admin', 'two-factor.admin'])->name(
     Route::get('/applications', [ApplicationReviewController::class, 'index'])->name('applications.index');
     Route::get('/applications/{reference}', [ApplicationReviewController::class, 'show'])->where('reference', '[A-Za-z]{2,3}-[0-9]{4}-[A-Za-z0-9]{6}')->name('applications.show');
     Route::post('/applications/{reference}/approve', [ApplicationReviewController::class, 'approve'])->where('reference', '[A-Za-z]{2,3}-[0-9]{4}-[A-Za-z0-9]{6}')->name('applications.approve');
+    Route::post('/applications/{reference}/tier', [ApplicationReviewController::class, 'assignTier'])->where('reference', '[A-Za-z]{2,3}-[0-9]{4}-[A-Za-z0-9]{6}')->name('applications.tier');
     Route::post('/applications/{reference}/decline', [ApplicationReviewController::class, 'decline'])->where('reference', '[A-Za-z]{2,3}-[0-9]{4}-[A-Za-z0-9]{6}')->name('applications.decline');
 
     Route::get('/inquiries', [InquiryReviewController::class, 'index'])->name('inquiries.index');

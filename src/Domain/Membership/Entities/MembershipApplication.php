@@ -137,6 +137,15 @@ final class MembershipApplication
         $this->memberId ??= $memberId;
     }
 
+    /** The same application under another tier (staff assignment; the review state is kept). */
+    public function withTier(Slug $tier): self
+    {
+        return new self(
+            $this->reference, $tier, $this->name, $this->organisation, $this->email,
+            $this->phone, $this->country, $this->statement, $this->submittedAt, $this->status, $this->memberId,
+        );
+    }
+
     public function toArray(): array
     {
         return [

@@ -9,18 +9,18 @@ use App\Services\MembershipNotifier;
 use Application\Membership\Actions\ApplyForMembership;
 use Application\Membership\DataTransferObjects\MembershipApplicationPayload;
 use Application\Membership\Queries\ListMembershipTiers;
+use Application\Plans\PlanCatalog;
 use Domain\Membership\Entities\MembershipTier;
 use Domain\Shared\Exceptions\DomainException;
 use Domain\Shared\ValueObjects\EmailAddress;
 use Domain\Shared\ValueObjects\Slug;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * The Membership context's public contract: browse the vetted tiers and
- * submit an application for one. There is no public checkout — every
+ * The Membership context's public contract: browse the membership categories
+ * open to applications and submit an application for one. There is no public checkout — every
  * application is reviewed before a tier is granted.
  */
 final class MembershipController extends Controller
@@ -33,78 +33,36 @@ final class MembershipController extends Controller
     public function index(): View
     {
         return view('membership.index', [
-            'tiers' => ($this->tiers)(),
+            'tiers' => $this->tiers->selfApplicable(),
         ]);
     }
 
     /**
      * A visual preview of the physical membership card issued once an
-     * application clears review — one illustrative sample per tier. There is
-     * no per-member lookup here yet; a real card would be populated from an
-     * approved MembershipApplication plus the permanent member id assigned
-     * at issuance, using this same component.
+     * application clears review — one illustrative sample per tier open to
+     * applications. A real card is populated from an approved
+     * MembershipApplication with this same component.
      */
-    public function cards(): View
+    public function cards(PlanCatalog $catalog): View
     {
-        $tiers = ($this->tiers)();
-
-        $bySlug = static fn (string $slug): ?MembershipTier => collect($tiers)
-            ->first(fn (MembershipTier $tier): bool => $tier->slug->value === $slug);
-
-        $samples = [
-            [
-                'tier' => $bySlug('sovereign-partner'),
-                'variant' => 'organisation',
-                'name' => 'Republic of Valcoria — Ministry of Finance',
-                'representative' => 'Dr. Amara N. Osei',
-                'representativeTitle' => 'Permanent Secretary',
-                'memberId' => 'UG · 2018 · 000012',
-                'issuedOn' => Carbon::parse('2024-01-15'),
-                'validThrough' => Carbon::parse('2029-01-14'),
-            ],
-            [
-                'tier' => $bySlug('principal-circle'),
-                'variant' => 'individual',
-                'name' => 'Isabelle Fontaine-Whitmore',
-                'representative' => null,
-                'representativeTitle' => null,
-                'memberId' => 'UG · 2023 · 004821',
-                'issuedOn' => Carbon::parse('2026-06-01'),
-                'validThrough' => Carbon::parse('2031-05-31'),
-            ],
-            [
-                'tier' => $bySlug('corporate-affiliate'),
-                'variant' => 'organisation',
-                'name' => 'Castellane Atlantic Holdings',
-                'representative' => 'Marcus Reyes',
-                'representativeTitle' => 'Chief Strategy Officer',
-                'memberId' => 'UG · 2021 · 001147',
-                'issuedOn' => Carbon::parse('2025-03-01'),
-                'validThrough' => Carbon::parse('2030-02-28'),
-            ],
-        ];
+        $samples = array_values(array_filter(array_map(
+            static fn (MembershipTier $tier): ?array => $catalog->sampleCard($tier->slug->value),
+            $this->tiers->selfApplicable(),
+        )));
 
         return view('membership.cards', ['samples' => $samples]);
     }
 
     public function create(string $tier): View
     {
-        $membershipTier = $this->tiers->bySlug($tier);
-
-        if ($membershipTier === null) {
-            throw new NotFoundHttpException(sprintf('"%s" is not a membership tier FECAPME extends.', $tier));
-        }
-
         return view('membership.apply', [
-            'tier' => $membershipTier,
+            'tier' => $this->applicableTier($tier),
         ]);
     }
 
     public function store(string $tier, StoreMembershipApplicationRequest $request): RedirectResponse
     {
-        if ($this->tiers->bySlug($tier) === null) {
-            throw new NotFoundHttpException(sprintf('"%s" is not a membership tier FECAPME extends.', $tier));
-        }
+        $this->applicableTier($tier);
 
         $validated = $request->validated();
 
@@ -132,5 +90,12 @@ final class MembershipController extends Controller
         return redirect()
             ->route('membership.apply', ['tier' => $tier])
             ->with('reference', $application->reference->value);
+    }
+
+    /** Unknown tiers and admin-assigned ones (Honorary/Special) are not public: 404. */
+    private function applicableTier(string $slug): MembershipTier
+    {
+        return $this->tiers->applicableBySlug($slug)
+            ?? throw new NotFoundHttpException(sprintf('"%s" is not a membership tier open to applications.', $slug));
     }
 }

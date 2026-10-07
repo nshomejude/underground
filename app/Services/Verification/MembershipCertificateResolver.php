@@ -49,7 +49,7 @@ final class MembershipCertificateResolver implements VerifiableResolver
 
         return new VerifiedDocument(
             kind: 'membership_certificate',
-            title: 'Membership certificate',
+            title: $tier?->certificateTitle() ?? 'Membership certificate',
             valid: $state === 'valid',
             facts: [
                 '_state' => $state,

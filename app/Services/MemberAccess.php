@@ -28,7 +28,7 @@ final class MemberAccess
         return $this->standings->tierSlugOf($user);
     }
 
-    /** 0 = not a member; 1..3 = corporate affiliate .. sovereign partner. */
+    /** 0 = not a member; otherwise the tier's access level 1..3 (config network.tier_ranks). */
     public function tierRank(User $user): int
     {
         $slug = $this->tierSlug($user);

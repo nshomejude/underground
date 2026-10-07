@@ -29,8 +29,8 @@ final class PlanCatalog
     ];
 
     public const VOTE_LABELS = [
-        1 => 'Affiliate-level motions',
-        2 => 'Up to Principal-level motions',
+        1 => 'Motions open to all members',
+        2 => 'Up to level 2 motions',
         3 => 'Every motion',
     ];
 
@@ -60,36 +60,31 @@ final class PlanCatalog
         }
 
         $samples = [
-            'sovereign-partner' => [
-                'variant' => 'organisation',
-                'name' => 'Republic of Valcoria — Ministry of Finance',
-                'representative' => 'Dr. Amara N. Osei',
-                'representativeTitle' => 'Permanent Secretary',
-                'memberId' => 'UG · 2018 · 000012',
-                'issuedOn' => Carbon::parse('2024-01-15'),
-                'validThrough' => Carbon::parse('2029-01-14'),
-            ],
-            'principal-circle' => [
-                'variant' => 'individual',
-                'name' => 'Isabelle Fontaine-Whitmore',
-                'representative' => null,
-                'representativeTitle' => null,
-                'memberId' => 'UG · 2023 · 004821',
-                'issuedOn' => Carbon::parse('2026-06-01'),
-                'validThrough' => Carbon::parse('2031-05-31'),
-            ],
-            'corporate-affiliate' => [
-                'variant' => 'organisation',
-                'name' => 'Castellane Atlantic Holdings',
-                'representative' => 'Marcus Reyes',
-                'representativeTitle' => 'Chief Strategy Officer',
-                'memberId' => 'UG · 2021 · 001147',
-                'issuedOn' => Carbon::parse('2025-03-01'),
-                'validThrough' => Carbon::parse('2030-02-28'),
-            ],
+            'micro-small-enterprise' => ['organisation', 'Atelier Ndjock Couture', 'Esther Ndjock', 'Founder', 'UG · 2026 · 000318', '2026-02-01'],
+            'startup' => ['organisation', 'Kmer Agritech Labs', 'Boris Tchoumi', 'Chief Executive Officer', 'UG · 2026 · 000207', '2026-01-12'],
+            'standard-company' => ['organisation', 'Sanaga Logistics SA', 'Marie-Claire Abena', 'Managing Director', 'UG · 2025 · 000114', '2025-03-01'],
+            'cooperative-association' => ['organisation', 'Coopérative des Planteurs du Moungo', 'Joseph Ebongue', 'President', 'UG · 2025 · 000096', '2025-06-15'],
+            'institutional-partner' => ['organisation', 'Chambre Régionale des Métiers', 'Dr. Aïcha Bello', 'Secretary General', 'UG · 2024 · 000012', '2024-01-15'],
+            'honorary-special' => ['individual', 'Pr. Emmanuel Nkoulou', null, null, 'UG · 2024 · 000003', '2024-05-20'],
         ];
 
-        return isset($samples[$tierSlug]) ? ['tier' => $tier] + $samples[$tierSlug] : null;
+        if (! isset($samples[$tierSlug])) {
+            return null;
+        }
+
+        [$variant, $name, $representative, $title, $memberId, $issued] = $samples[$tierSlug];
+        $issuedOn = Carbon::parse($issued);
+
+        return [
+            'tier' => $tier,
+            'variant' => $variant,
+            'name' => $name,
+            'representative' => $representative,
+            'representativeTitle' => $title,
+            'memberId' => $memberId,
+            'issuedOn' => $issuedOn,
+            'validThrough' => $issuedOn->copy()->addYears(5)->subDay(),
+        ];
     }
 
     /**
