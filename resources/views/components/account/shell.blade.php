@@ -20,6 +20,7 @@
         ['key' => 'votes', 'label' => 'Votes', 'icon' => 'check-circle', 'route' => 'votes.index'],
         ['key' => 'verification', 'label' => 'Verification', 'icon' => 'fingerprint', 'route' => 'verification.index'],
         ['key' => 'plans', 'label' => 'Plans & Upgrade', 'icon' => 'gem', 'route' => 'plans.index'],
+        ['key' => 'dues', 'label' => 'Dues', 'icon' => 'credit-card', 'route' => 'account.dues.index'],
         ['key' => 'api', 'label' => 'API & Webhooks', 'icon' => 'key-round', 'route' => 'account.api'],
     ];
     foreach ($optional as $item) {

@@ -11,4 +11,5 @@ return [
     SharedServiceProvider::class,
     ContractsServiceProvider::class,
     // ERP context providers go below (one line each).
+    Infrastructure\Providers\DuesServiceProvider::class,
 ];
