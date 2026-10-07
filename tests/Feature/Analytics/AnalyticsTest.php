@@ -76,9 +76,18 @@ final class AnalyticsTest extends NetworkTestCase
 
     public function test_outbox_events_feed_finance_metrics_once(): void
     {
-        $this->event('payments.payment.succeeded.v1', ['channel' => 'mtn_momo', 'amount_minor' => 5000, 'currency' => 'XAF']);
-        $this->event('dues.invoice.issued.v1', ['amount_minor' => 10000, 'currency' => 'XAF']);
-        $this->event('dues.invoice.paid.v1', ['amount_minor' => 5000, 'currency' => 'XAF']);
+        // Full contract payloads: every context listening to these events (accounting, revenue share...) receives them too.
+        $this->event('payments.payment.succeeded.v1', [
+            'intent_id' => 'INT-A1', 'purpose' => 'donation', 'payable_type' => 'donation', 'payable_id' => '1', 'member_id' => null,
+            'amount_minor' => 5000, 'currency' => 'XAF', 'channel' => 'mtn_momo', 'provider' => 'fake',
+            'provider_transaction_id' => 'TX-A1', 'succeeded_at' => '2026-03-02T10:00:00+00:00',
+        ]);
+        $this->event('dues.invoice.issued.v1', [
+            'invoice_id' => '91', 'member_id' => 7, 'company_id' => null, 'year' => 2026, 'amount_minor' => 10000, 'currency' => 'XAF', 'due_date' => '2026-03-31',
+        ]);
+        $this->event('dues.invoice.paid.v1', [
+            'invoice_id' => '92', 'member_id' => 7, 'company_id' => null, 'amount_minor' => 5000, 'currency' => 'XAF', 'intent_id' => 'INT-A2', 'paid_at' => '2026-03-02T10:00:00+00:00',
+        ]);
         $this->event('network.opportunity.stage_changed.v1', ['to' => 'lost', 'value_minor' => 9]);
         $this->relay();
         $this->relay();
