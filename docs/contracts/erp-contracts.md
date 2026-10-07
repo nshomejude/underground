@@ -109,7 +109,12 @@ Base branch: `hardening-scale-postgres`. Every ERP agent branches from it and fo
 - `petitions.certificate.issued.v1`: `certificate_id, petition_id, verify_token`
 
 **Benefits (agent 7):**
-- `benefits.voucher.redeemed.v1`: `voucher_id, benefit_id, member_id`
+- `benefits.voucher.redeemed.v1`: `voucher_id, benefit_id, member_id (int)` (+ additive `partner_id, redeemed_by (int)`)
+- `benefits.voucher.claimed.v1`: `voucher_id, benefit_id, member_id (int), partner_id`
+- Admin audit: `benefits.benefit.{created|updated|status_changed}.v1`, `benefits.partner.{created|updated}.v1`: `<subject>_id, action, changes`
+- Scopes: `benefits:read|write|redeem` (tier 1+; redeem is further limited to the benefit partner's operator account or staff), `analytics:read` (tier 3).
+
+**Analytics (agent 7)** consumes the payments, dues, plans, projects, companies, benefits, opportunity, proposal and petition events above into `analytics_daily_events` (mapping in `config/analytics.php`); amounts are aggregated in `analytics.currency` (XAF).
 
 **Network (agent 8):**
 - `network.opportunity.created.v1`: `opportunity_id, member_id`
