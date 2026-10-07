@@ -19,12 +19,11 @@
 
     @php
         $tabs = [
-            'connections' => ['Connected', $accepted],
-            'received' => ['Received requests', $received],
-            'sent' => ['Sent requests', $sent],
-            'blocked' => ['Blocked', $blocked],
+            'connections' => 'Connected',
+            'received' => 'Received requests',
+            'sent' => 'Sent requests',
+            'blocked' => 'Blocked',
         ];
-        $rows = $tabs[$tab][1];
         $empty = [
             'connections' => ['No connections yet', 'Browse the directory and send a request to start building your network.'],
             'received' => ['No requests waiting', 'When a member asks to connect or collaborate, it will appear here.'],
@@ -34,9 +33,9 @@
     @endphp
 
     <nav class="nw-cx-tabs" aria-label="Connection lists">
-        @foreach ($tabs as $key => [$label, $list])
+        @foreach ($tabs as $key => $label)
             <a href="{{ route('network.connections', ['tab' => $key]) }}" class="nw-cx-tab {{ $tab === $key ? 'is-active' : '' }}" @if ($tab === $key) aria-current="page" @endif>
-                {{ $label }} <span class="nw-count-pill">{{ $list->count() }}</span>
+                {{ $label }} <span class="nw-count-pill">{{ $counts[$key] }}</span>
             </a>
         @endforeach
     </nav>
@@ -129,5 +128,6 @@
                 </li>
             @endforeach
         </ul>
+        <div class="nw-pager">{{ $rows->onEachSide(1)->links() }}</div>
     @endif
 </x-account.shell>

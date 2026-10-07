@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -11,8 +13,15 @@ use Illuminate\Notifications\Notification;
  * Security notice sent whenever an account's password is changed or reset,
  * so the owner can react if it was not them.
  */
-final class PasswordChangedNotification extends Notification
+final class PasswordChangedNotification extends Notification implements ShouldQueue
 {
+    use Queueable;
+
+    public function __construct()
+    {
+        $this->afterCommit();
+    }
+
     /**
      * @return list<string>
      */

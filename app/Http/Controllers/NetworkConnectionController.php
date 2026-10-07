@@ -30,14 +30,12 @@ final class NetworkConnectionController extends Controller
     public function index(Request $request): View
     {
         $tab = in_array($request->query('tab'), ['connections', 'received', 'sent', 'blocked'], true) ? $request->query('tab') : 'connections';
-        $hub = $this->queries->ask(new ListMyConnections($request->user()->id));
+        $hub = $this->queries->ask(new ListMyConnections($request->user()->id, $tab, max(1, $request->integer('page', 1))));
 
         return view('network.connections', [
-            'tab' => $tab,
-            'accepted' => $hub->accepted,
-            'received' => $hub->received,
-            'sent' => $hub->sent,
-            'blocked' => $hub->blocked,
+            'tab' => $hub->tab,
+            'rows' => $hub->rows->withQueryString(),
+            'counts' => $hub->counts,
             'viewer' => $hub->viewer,
             'tiers' => $hub->tiers,
             'tierNames' => $hub->tierNames,

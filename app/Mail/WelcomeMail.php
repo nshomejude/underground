@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Mail;
 
 use App\Models\User;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
@@ -15,9 +17,14 @@ use Illuminate\Mail\Mailables\Envelope;
  * Rendered through the shared on-brand email layout, with a plain-text
  * alternative for clients that block or strip HTML.
  */
-final class WelcomeMail extends Mailable
+final class WelcomeMail extends Mailable implements ShouldQueue
 {
-    public function __construct(public readonly User $user) {}
+    use Queueable;
+
+    public function __construct(public readonly User $user)
+    {
+        $this->afterCommit();
+    }
 
     public function envelope(): Envelope
     {

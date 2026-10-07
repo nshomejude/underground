@@ -22,9 +22,10 @@ interface MotionRepository
     public function log(int $motionId, string $event, ?int $userId = null, ?array $data = null): void;
 
     /**
-     * Ballots without member ids: all the tally needs.
+     * Ballots without member ids, aggregated per choice (summed weight and
+     * number of voters): all the tally needs.
      *
-     * @return list<array{choice: string, weight: int}>
+     * @return list<array{choice: string, weight: int, voters: int}>
      */
     public function ballots(int $motionId): array;
 

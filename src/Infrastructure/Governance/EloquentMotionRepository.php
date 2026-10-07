@@ -43,8 +43,10 @@ final class EloquentMotionRepository implements MotionRepository
 
     public function ballots(int $motionId): array
     {
-        return Vote::query()->where('motion_id', $motionId)->get(['choice', 'weight'])
-            ->map(fn (Vote $v) => ['choice' => (string) $v->choice, 'weight' => (int) $v->weight])
+        return Vote::query()->toBase()->where('motion_id', $motionId)
+            ->selectRaw('choice, SUM(weight) as weight, COUNT(*) as voters')
+            ->groupBy('choice')->orderBy('choice')->get()
+            ->map(fn (object $row) => ['choice' => (string) $row->choice, 'weight' => (int) $row->weight, 'voters' => (int) $row->voters])
             ->all();
     }
 

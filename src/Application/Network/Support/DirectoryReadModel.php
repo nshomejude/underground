@@ -111,7 +111,7 @@ final class DirectoryReadModel
     private function approvedApplication($q, ?string $tierSlug = null): void
     {
         $q->select(DB::raw(1))->from('membership_applications as ma')
-            ->whereRaw('LOWER(ma.email) = LOWER(users.email)')
+            ->whereColumn('ma.email', 'users.email')
             ->where('ma.status', 'approved');
 
         if ($tierSlug !== null) {
@@ -130,7 +130,7 @@ final class DirectoryReadModel
     {
         $emails = [];
         foreach ($users as $u) {
-            $emails[$u->id] = strtolower($u->email);
+            $emails[$u->id] = mb_strtolower($u->email);
         }
         if ($emails === []) {
             return [];
@@ -139,13 +139,13 @@ final class DirectoryReadModel
         $rows = DB::table('membership_applications as ma')
             ->join('membership_tiers as mt', 'mt.id', '=', 'ma.tier_id')
             ->where('ma.status', 'approved')
-            ->whereIn(DB::raw('LOWER(ma.email)'), array_values($emails))
+            ->whereIn('ma.email', array_values($emails))
             ->orderBy('ma.submitted_at')
             ->get(['ma.email', 'mt.slug']);
 
         $byEmail = [];
         foreach ($rows as $r) {
-            $byEmail[strtolower($r->email)] = $r->slug;
+            $byEmail[$r->email] = $r->slug;
         }
 
         $out = [];

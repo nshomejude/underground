@@ -43,7 +43,7 @@ final class MembershipNotifier
             $notification = new MembershipStatusNotification($stage, $context);
             $email = $application->email->value;
 
-            $user = User::query()->whereRaw('lower(email) = ?', [strtolower($email)])->first();
+            $user = User::query()->where('email', mb_strtolower($email))->first();
 
             if ($user !== null) {
                 $user->notify($notification);

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -18,12 +20,17 @@ use Illuminate\Notifications\Notification;
  * Members with an account also get it in their dashboard (database
  * channel); applicants without one get the email only.
  */
-final class MembershipStatusNotification extends Notification
+final class MembershipStatusNotification extends Notification implements ShouldQueue
 {
+    use Queueable;
+
     /**
      * @param  array{reference: string, tier: string, name: string, memberId?: ?string, serial?: ?string, verifyUrl?: ?string}  $context
      */
-    public function __construct(public readonly string $stage, public readonly array $context) {}
+    public function __construct(public readonly string $stage, public readonly array $context)
+    {
+        $this->afterCommit();
+    }
 
     /** @return list<string> */
     public function via(object $notifiable): array

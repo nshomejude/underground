@@ -5,13 +5,20 @@ declare(strict_types=1);
 namespace App\Notifications;
 
 use App\Models\Connection;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 /** Tells a member someone wants to connect or collaborate. */
-final class ConnectionRequestedNotification extends Notification
+final class ConnectionRequestedNotification extends Notification implements ShouldQueue
 {
-    public function __construct(public readonly Connection $connection) {}
+    use Queueable;
+
+    public function __construct(public readonly Connection $networkConnection)
+    {
+        $this->afterCommit();
+    }
 
     /** @return list<string> */
     public function via(object $notifiable): array
@@ -21,8 +28,8 @@ final class ConnectionRequestedNotification extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        $from = $this->connection->requester;
-        $collab = $this->connection->isCollaboration();
+        $from = $this->networkConnection->requester;
+        $collab = $this->networkConnection->isCollaboration();
 
         return BrandedMessage::make(
             subject: $collab ? "{$from->name} proposes a collaboration" : "{$from->name} would like to connect",
@@ -32,7 +39,7 @@ final class ConnectionRequestedNotification extends Notification
                 $collab
                     ? "{$from->name} has proposed a collaboration with you on the Underground member network."
                     : "{$from->name} would like to connect with you on the Underground member network.",
-                'Their message: "'.$this->connection->message.'"',
+                'Their message: "'.$this->networkConnection->message.'"',
             ],
             actionText: 'Review the Request',
             actionUrl: route('network.connections', ['tab' => 'received']),
@@ -41,7 +48,7 @@ final class ConnectionRequestedNotification extends Notification
             preheader: "{$from->name} wants to ".($collab ? 'collaborate' : 'connect').' with you.',
             summary: array_values(array_filter([
                 ['From', $from->name],
-                $this->connection->topic ? ['Topic', $this->connection->topic] : null,
+                $this->networkConnection->topic ? ['Topic', $this->networkConnection->topic] : null,
             ])),
         );
     }
@@ -49,14 +56,14 @@ final class ConnectionRequestedNotification extends Notification
     /** @return array<string, mixed> */
     public function toArray(object $notifiable): array
     {
-        $from = $this->connection->requester;
+        $from = $this->networkConnection->requester;
 
         return [
             'stage' => 'connection_requested',
-            'title' => $this->connection->isCollaboration() ? "{$from->name} proposes a collaboration" : "{$from->name} wants to connect",
-            'body' => str($this->connection->message)->limit(120)->toString(),
+            'title' => $this->networkConnection->isCollaboration() ? "{$from->name} proposes a collaboration" : "{$from->name} wants to connect",
+            'body' => str($this->networkConnection->message)->limit(120)->toString(),
             'url' => route('network.connections', ['tab' => 'received']),
-            'connection_id' => $this->connection->id,
+            'connection_id' => $this->networkConnection->id,
         ];
     }
 }

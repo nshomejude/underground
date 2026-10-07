@@ -7,6 +7,7 @@ namespace Application\Governance\ViewModels;
 use App\Models\Motion;
 use App\Models\MotionEvent;
 use App\Models\Vote;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
 /** The staff view of a motion: result, audit trail and (non-anonymous only) who voted what. */
@@ -15,13 +16,13 @@ final readonly class AdminMotionDetail
     /**
      * @param  array<string, mixed>|null  $tally
      * @param  Collection<int, MotionEvent>  $events
-     * @param  Collection<int, Vote>  $voters
+     * @param  LengthAwarePaginator<int, Vote>  $voters
      */
     public function __construct(
         public Motion $motion,
         public ?array $tally,
         public Collection $events,
-        public Collection $voters,
+        public LengthAwarePaginator $voters,
         public string $rules,
         public bool $canCancel,
         public bool $canClose,

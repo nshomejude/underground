@@ -24,7 +24,7 @@ final class MessageController extends Controller
     public function index(Request $request): View
     {
         return view('messages.index', [
-            'conversations' => collect($this->queries->ask(new ListConversations($request->user()->id))),
+            'conversations' => $this->queries->ask(new ListConversations($request->user()->id, max(1, $request->integer('page', 1)))),
         ]);
     }
 

@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace App\Notifications;
 
 use App\Models\Motion;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 /** The outcome of a motion, sent to its voters and its creator. */
-final class MotionClosedNotification extends Notification
+final class MotionClosedNotification extends Notification implements ShouldQueue
 {
+    use Queueable;
+
     public const LABELS = [
         'passed' => 'Passed',
         'rejected' => 'Rejected',
@@ -19,7 +23,10 @@ final class MotionClosedNotification extends Notification
         'tied' => 'Tied',
     ];
 
-    public function __construct(public readonly Motion $motion) {}
+    public function __construct(public readonly Motion $motion)
+    {
+        $this->afterCommit();
+    }
 
     /** @return list<string> */
     public function via(object $notifiable): array

@@ -5,13 +5,20 @@ declare(strict_types=1);
 namespace App\Notifications;
 
 use App\Models\Motion;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 /** A motion you may vote on has opened. */
-final class MotionOpenedNotification extends Notification
+final class MotionOpenedNotification extends Notification implements ShouldQueue
 {
-    public function __construct(public readonly Motion $motion) {}
+    use Queueable;
+
+    public function __construct(public readonly Motion $motion)
+    {
+        $this->afterCommit();
+    }
 
     /** @return list<string> */
     public function via(object $notifiable): array

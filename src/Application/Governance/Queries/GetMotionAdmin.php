@@ -10,5 +10,6 @@ final readonly class GetMotionAdmin
     public function __construct(
         public int $motionId,
         public int $viewerId,
+        public int $page = 1,
     ) {}
 }

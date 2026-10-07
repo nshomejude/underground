@@ -13,10 +13,13 @@ use Application\Network\Support\MatchRanker;
 use Domain\Network\Access\MemberStandingReader;
 use Domain\Network\Policies\NetworkAccessPolicy;
 use Domain\Shared\Exceptions\RuleViolation;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 
 final class GetMemberProfileHandler
 {
+    private const STRIP_SIZE = 12;
+
     public function __construct(
         private readonly DirectoryReadModel $directory,
         private readonly MatchRanker $matches,
@@ -53,7 +56,7 @@ final class GetMemberProfileHandler
         $match = ! $isSelf && $mine !== null ? $this->matches->between($viewer, $mine, $profile) : ['score' => null, 'reasons' => []];
         $shared = ! $isSelf && $mine !== null ? $this->matches->sharedSectors($mine, $profile) : [];
 
-        [$connections, $mutualIds] = $this->connectionsOf($profile->user, $viewer, $isSelf);
+        [$connections, $mutualIds, $connectionCount, $mutualCount] = $this->connectionsOf($profile->user, $viewer, $isSelf);
         $tiers = $this->directory->tierSlugs([$profile->user]);
 
         return new MemberPage(
@@ -69,37 +72,58 @@ final class GetMemberProfileHandler
             connections: $connections,
             mutualIds: $mutualIds,
             canConnect: $this->access->canConnect($viewerStanding),
+            connectionCount: $connectionCount,
+            mutualCount: $mutualCount,
         );
     }
 
     /**
-     * Accepted connections of `$member` that are themselves listed, and which of
-     * them the viewer also shares.
+     * Listed accepted connections of `$member`: a strip of at most
+     * STRIP_SIZE profiles (mutual ones first), the mutual ids within that
+     * strip, and the total and mutual counts — all computed in SQL.
      *
-     * @return array{0: Collection<int, MemberProfile>, 1: list<int>}
+     * @return array{0: Collection<int, MemberProfile>, 1: list<int>, 2: int, 3: int}
      */
     private function connectionsOf(User $member, User $viewer, bool $isSelf): array
     {
-        $otherIds = Connection::query()->involving($member->id)->where('status', 'accepted')->get()
-            ->map(fn (Connection $c) => $c->requester_id === $member->id ? $c->addressee_id : $c->requester_id)
-            ->unique()->values();
+        $base = $this->directory->listed()
+            ->whereIn('member_profiles.user_id', $this->acceptedPartnerIds($member->id))
+            ->when(! $isSelf, fn ($q) => $q->where('member_profiles.user_id', '!=', $viewer->id));
 
-        if ($otherIds->isEmpty()) {
-            return [collect(), []];
+        $total = (clone $base)->count();
+        if ($total === 0) {
+            return [collect(), [], 0, 0];
         }
 
-        $profiles = $this->directory->listed()->whereIn('member_profiles.user_id', $otherIds)
-            ->with('user')->orderBy('member_profiles.display_name')->get()
-            ->reject(fn (MemberProfile $p) => $p->user_id === $viewer->id && ! $isSelf)
-            ->values();
+        if ($isSelf) {
+            $strip = (clone $base)->with('user')->orderBy('member_profiles.display_name')->limit(self::STRIP_SIZE)->get();
 
-        $mutual = [];
-        if (! $isSelf) {
-            $mine = Connection::query()->involving($viewer->id)->where('status', 'accepted')->get()
-                ->map(fn (Connection $c) => $c->requester_id === $viewer->id ? $c->addressee_id : $c->requester_id);
-            $mutual = $profiles->pluck('user_id')->intersect($mine)->values()->all();
+            return [$strip, [], $total, 0];
         }
 
-        return [$profiles, $mutual];
+        $mine = $this->acceptedPartnerIds($viewer->id);
+        $mutualCount = (clone $base)->whereIn('member_profiles.user_id', $mine)->count();
+
+        $mutual = (clone $base)->whereIn('member_profiles.user_id', $mine)
+            ->with('user')->orderBy('member_profiles.display_name')->limit(self::STRIP_SIZE)->get();
+        $rest = $mutual->count() < self::STRIP_SIZE
+            ? (clone $base)->whereNotIn('member_profiles.user_id', $mine)
+                ->with('user')->orderBy('member_profiles.display_name')->limit(self::STRIP_SIZE - $mutual->count())->get()
+            : collect();
+
+        return [
+            $mutual->concat($rest)->values(),
+            $mutual->pluck('user_id')->map(fn ($id) => (int) $id)->values()->all(),
+            $total,
+            $mutualCount,
+        ];
+    }
+
+    /** Sub-query of the user ids `$userId` has an accepted connection with. */
+    private function acceptedPartnerIds(int $userId): Builder
+    {
+        return Connection::query()->where('status', 'accepted')->where('requester_id', $userId)->select('addressee_id')
+            ->union(Connection::query()->where('status', 'accepted')->where('addressee_id', $userId)->select('requester_id'))
+            ->toBase();
     }
 }

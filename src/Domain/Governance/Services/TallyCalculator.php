@@ -10,7 +10,8 @@ use Domain\Governance\ValueObjects\MotionSnapshot;
 final class TallyCalculator
 {
     /**
-     * @param  list<array{choice: string, weight: int}>  $ballots  one entry per member (never member ids)
+     * @param  list<array{choice: string, weight: int, voters?: int}>  $ballots  one entry per member, or one
+     *                                                                           aggregated entry per choice carrying `voters` (never member ids)
      * @return array<string, mixed>
      */
     public function tally(MotionSnapshot $motion, array $ballots): array
@@ -22,7 +23,7 @@ final class TallyCalculator
             if (array_key_exists($ballot['choice'], $counts)) {
                 $counts[$ballot['choice']] += (int) $ballot['weight'];
             }
-            $voters++;
+            $voters += (int) ($ballot['voters'] ?? 1);
         }
 
         $total = array_sum($counts);

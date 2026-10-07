@@ -8,22 +8,24 @@ use App\Models\Conversation;
 use App\Models\Message;
 use Application\Messaging\Support\OpenConversationIds;
 use Application\Messaging\ViewModels\ConversationListItem;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 final class ListConversationsHandler
 {
-    /** @return list<ConversationListItem> */
-    public function __invoke(ListConversations $query): array
+    /** @return LengthAwarePaginator<int, ConversationListItem> */
+    public function __invoke(ListConversations $query): LengthAwarePaginator
     {
-        $conversations = Conversation::query()
+        $page = Conversation::query()
             ->whereIn('id', OpenConversationIds::forUser($query->userId))
             ->with(['link.requester.profile', 'link.addressee.profile'])
             ->orderByRaw('last_message_at IS NULL')
             ->orderByDesc('last_message_at')
             ->orderByDesc('id')
-            ->get();
+            ->paginate($query->perPage, ['*'], 'page', max(1, $query->page));
 
+        $conversations = $page->getCollection();
         if ($conversations->isEmpty()) {
-            return [];
+            return $page;
         }
 
         $ids = $conversations->pluck('id');
@@ -33,7 +35,7 @@ final class ListConversationsHandler
             ->where('sender_id', '!=', $query->userId)->selectRaw('conversation_id, COUNT(*) as n')->groupBy('conversation_id')
             ->pluck('n', 'conversation_id');
 
-        return $conversations->map(function (Conversation $c) use ($query, $last, $unread): ConversationListItem {
+        return $page->through(function (Conversation $c) use ($query, $last, $unread): ConversationListItem {
             $link = $c->link;
 
             return new ConversationListItem(
@@ -42,6 +44,6 @@ final class ListConversationsHandler
                 lastMessage: $last->get($c->id),
                 unread: (int) ($unread[$c->id] ?? 0),
             );
-        })->all();
+        });
     }
 }

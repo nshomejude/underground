@@ -19,7 +19,7 @@ Route::middleware(['auth', 'member.approved'])->prefix('account/messages')->name
     Route::get('/', [MessageController::class, 'index'])->name('index');
     Route::get('/{conversation}', [MessageController::class, 'show'])->whereNumber('conversation')->name('show');
     Route::post('/{conversation}', MessageStoreController::class)->whereNumber('conversation')->middleware('throttle:30,1')->name('store');
-    Route::get('/{conversation}/poll', MessagePollController::class)->whereNumber('conversation')->middleware('throttle:60,1')->name('poll');
+    Route::get('/{conversation}/poll', MessagePollController::class)->whereNumber('conversation')->middleware('throttle:30,1')->name('poll');
     Route::post('/{conversation}/messages/{message}/report', MessageReportController::class)
         ->whereNumber(['conversation', 'message'])->middleware('throttle:20,1')->name('report');
 });

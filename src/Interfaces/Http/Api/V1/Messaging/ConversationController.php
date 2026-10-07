@@ -24,10 +24,16 @@ final class ConversationController extends Controller
     public function index(Request $request): JsonResponse
     {
         $viewerId = $request->user()->id;
-        $items = $this->queries->ask(new ListConversations($viewerId));
+        $page = $this->queries->ask(new ListConversations($viewerId, max(1, $request->integer('page', 1))));
 
         return response()->json([
-            'data' => array_map(fn (ConversationListItem $c) => $c->toApi($viewerId), $items),
+            'data' => array_map(fn (ConversationListItem $c) => $c->toApi($viewerId), $page->items()),
+            'meta' => [
+                'current_page' => $page->currentPage(),
+                'last_page' => $page->lastPage(),
+                'per_page' => $page->perPage(),
+                'total' => $page->total(),
+            ],
         ]);
     }
 

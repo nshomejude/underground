@@ -46,7 +46,7 @@ final readonly class GetConversationHandler
             ->max('id');
 
         return new ConversationThread(
-            conversations: ($this->list)(new ListConversations($query->viewerId)),
+            conversations: ($this->list)(new ListConversations($query->viewerId))->items(),
             conversation: $conversation,
             other: $other,
             otherName: DisplayName::of($other),
