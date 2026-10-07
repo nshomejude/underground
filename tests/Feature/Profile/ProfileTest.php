@@ -269,7 +269,7 @@ final class ProfileTest extends TestCase
         $this->assertSame('hello@example.com', $this->service()->publicPayload($profile->fresh())['public_email']);
 
         $html = view('components.profile-card', ['profile' => $profile->load('user')])->render();
-        $this->assertStringContainsString($profile->display_name, $html);
+        $this->assertStringContainsString(e($profile->display_name), $html); // escaped, as Blade renders it
         $this->assertStringNotContainsString('secret-login@example.com', $html);
     }
 }
