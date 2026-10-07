@@ -29,7 +29,7 @@ final class SiteSearchController extends Controller
 
     public function __invoke(Request $request): View
     {
-        $q = trim((string) $request->validate(['q' => ['nullable', 'string', 'max:120']])['q'] ?? '');
+        $q = trim((string) ($request->validate(['q' => ['nullable', 'string', 'max:120']])['q'] ?? ''));
         $ready = mb_strlen($q) >= 2;
         $user = $request->user();
         $member = $user !== null && $this->access->canUseNetwork($user);
