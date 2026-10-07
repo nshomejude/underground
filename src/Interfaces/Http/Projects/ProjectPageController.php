@@ -17,6 +17,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Infrastructure\Projects\Models\FundedProject;
 use Infrastructure\Projects\Models\ProjectExpense;
 use Infrastructure\Projects\ProjectsAccess;
 use Shared\Bus\CommandBus;
@@ -34,21 +35,21 @@ final class ProjectPageController extends Controller
     public function show(string $slug): View
     {
         return view('projects.show', [
-            'project' => $this->queries->ask(new GetProjectTransparency($slug)),
-            'updates' => $this->queries->ask(new ListProjectUpdates($slug, null, 10))['data'],
-            'contributions' => $this->queries->ask(new ListProjectContributions($slug, null, 20))['data'],
-            'expenses' => $this->queries->ask(new ListProjectExpenses($slug, null, 20))['data'],
+            'project' => $this->ask(new GetProjectTransparency($slug)),
+            'updates' => $this->ask(new ListProjectUpdates($slug, null, 10))['data'],
+            'contributions' => $this->ask(new ListProjectContributions($slug, null, 20))['data'],
+            'expenses' => $this->ask(new ListProjectExpenses($slug, null, 20))['data'],
         ]);
     }
 
     public function contribute(string $slug): View
     {
-        return view('projects.contribute', ['project' => $this->queries->ask(new GetProjectTransparency($slug))]);
+        return view('projects.contribute', ['project' => $this->ask(new GetProjectTransparency($slug))]);
     }
 
     public function storeContribution(Request $request, string $slug, ProjectsAccess $access): RedirectResponse
     {
-        $project = $access->visible($slug);
+        $project = $this->visible($access, $slug);
         $data = $request->validate(ContributionRules::rules());
 
         try {
@@ -76,8 +77,27 @@ final class ProjectPageController extends Controller
         if ($row === null) {
             throw new NotFoundHttpException;
         }
-        $access->visible((string) $row->project_id);
+        $this->visible($access, (string) $row->project_id);
 
         return Storage::disk((string) config('projects.receipts_disk', 'local'))->download($row->receipt_path, 'receipt-'.$row->id.'.'.pathinfo($row->receipt_path, PATHINFO_EXTENSION));
+    }
+
+    /** A hidden or unknown project is a plain 404 page on the web (not a reported exception). */
+    private function ask(object $query): mixed
+    {
+        try {
+            return $this->queries->ask($query);
+        } catch (RuleViolation $violation) {
+            throw $violation->status() === 404 ? new NotFoundHttpException($violation->getMessage()) : $violation;
+        }
+    }
+
+    private function visible(ProjectsAccess $access, string $project): FundedProject
+    {
+        try {
+            return $access->visible($project);
+        } catch (RuleViolation $violation) {
+            throw new NotFoundHttpException($violation->getMessage());
+        }
     }
 }

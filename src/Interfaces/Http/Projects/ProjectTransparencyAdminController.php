@@ -38,7 +38,7 @@ final class ProjectTransparencyAdminController extends Controller
 
     public function show(Request $request, string $project): View
     {
-        return view('admin.projects.transparency', $this->queries->ask(new GetProjectAdminView($request->user()->id, $project)));
+        return view('admin.projects.transparency', $this->ask(new GetProjectAdminView($request->user()->id, $project)));
     }
 
     public function funding(Request $request, string $project): RedirectResponse
@@ -163,5 +163,15 @@ final class ProjectTransparencyAdminController extends Controller
         }
 
         return redirect()->route('admin.projects.transparency.show', $slug)->with('status', $status);
+    }
+
+    /** A hidden or unknown project is a plain 404 page on the web (not a reported exception). */
+    private function ask(object $query): mixed
+    {
+        try {
+            return $this->queries->ask($query);
+        } catch (RuleViolation $violation) {
+            throw $violation->status() === 404 ? new NotFoundHttpException($violation->getMessage()) : $violation;
+        }
     }
 }
