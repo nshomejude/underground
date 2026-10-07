@@ -150,6 +150,24 @@ final class PaymentLifecycleTest extends PaymentsTestCase
         $this->assertSame(0, DB::table('payment_webhook_receipts')->where('signature_valid', true)->count());
     }
 
+    public function test_invalid_deliveries_are_capped_per_intent_and_hour_and_pruned(): void
+    {
+        $id = $this->initiate(User::factory()->create());
+
+        foreach (range(1, 5) as $i) {
+            $this->notify($id, ['event_id' => "evt-{$i}"], secret: 'wrong')->assertUnauthorized();
+        }
+        $this->assertSame(1, DB::table('payment_webhook_receipts')->where('signature_valid', false)->count());
+
+        $this->travel(61)->minutes();
+        $this->notify($id, secret: 'wrong')->assertUnauthorized();
+        $this->assertSame(2, DB::table('payment_webhook_receipts')->where('signature_valid', false)->count());
+
+        $this->travel((int) config('payments.invalid_receipt_retention_days', 30) + 1)->days();
+        $this->artisan('payments:expire')->assertSuccessful();
+        $this->assertSame(0, DB::table('payment_webhook_receipts')->where('signature_valid', false)->count());
+    }
+
     public function test_the_callback_route_needs_no_csrf_token_or_session(): void
     {
         $id = $this->initiate(User::factory()->create());
