@@ -1,29 +1,31 @@
 #!/bin/sh
-# Production container entrypoint: wait for the database, make sure the app
-# has a key, run pending migrations, then hand off to the given CMD (by
-# default `php artisan serve`).
+# Container entrypoint for every PHP service (app/php-fpm, horizon, outbox,
+# scheduler, migrate): wait for the configured database, require APP_KEY,
+# build the environment-dependent caches, then hand off to the given CMD.
+# Migrations are NOT run here — the one-shot `migrate` service does that.
 set -eu
 
 case "${DB_CONNECTION:-pgsql}" in
     pgsql) DEFAULT_HOST=postgres; DEFAULT_PORT=5432 ;;
-    mysql) DEFAULT_HOST=mysql; DEFAULT_PORT=3306 ;;
+    mysql|mariadb) DEFAULT_HOST=mysql; DEFAULT_PORT=3306 ;;
     *) DEFAULT_HOST=""; DEFAULT_PORT="" ;;
 esac
+
 DB_HOST="${DB_HOST:-$DEFAULT_HOST}"
 DB_PORT="${DB_PORT:-$DEFAULT_PORT}"
 
 if [ -n "$DB_HOST" ] && [ -n "$DB_PORT" ]; then
-    echo "Waiting for the database at ${DB_HOST}:${DB_PORT}..."
+    echo "Waiting for ${DB_CONNECTION:-pgsql} at ${DB_HOST}:${DB_PORT}..."
     tries=0
     until nc -z "$DB_HOST" "$DB_PORT" 2>/dev/null; do
         tries=$((tries + 1))
         if [ "$tries" -ge 60 ]; then
-            echo "The database did not become reachable in time, giving up." >&2
+            echo "Database did not become reachable in time, giving up." >&2
             exit 1
         fi
         sleep 1
     done
-    echo "The database is reachable."
+    echo "Database is reachable."
 fi
 
 # APP_KEY is a real production secret and must be supplied by the
@@ -36,8 +38,9 @@ if [ -z "${APP_KEY:-}" ]; then
     exit 1
 fi
 
-# Migrations bypass PgBouncer when DB_MIGRATE_HOST is set (session-level DDL).
-DB_HOST="${DB_MIGRATE_HOST:-$DB_HOST}" DB_PORT="${DB_MIGRATE_PORT:-$DB_PORT}" DB_PGBOUNCER=false \
-    php artisan migrate --force
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+php artisan event:cache
 
 exec "$@"

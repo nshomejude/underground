@@ -6,8 +6,8 @@ declare(strict_types=1);
 |--------------------------------------------------------------------------
 | Identity and company verification (owned by the Verification workstream)
 |--------------------------------------------------------------------------
-| Storage disk/path and validity months live in config/network.php
-| (verification_disk, verification_path, verification_valid_months).
+| Disk: filesystems.documents_disk. Path and validity months live in config/network.php
+| (verification_path, verification_valid_months).
 */
 
 return [

@@ -60,7 +60,37 @@ return [
             'report' => false,
         ],
 
+        // Same bucket as `s3`, but objects are never public (verification documents).
+        's3-private' => [
+            'driver' => 's3',
+            'key' => env('AWS_ACCESS_KEY_ID'),
+            'secret' => env('AWS_SECRET_ACCESS_KEY'),
+            'region' => env('AWS_DEFAULT_REGION'),
+            'bucket' => env('AWS_BUCKET'),
+            'endpoint' => env('AWS_ENDPOINT'),
+            'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
+            'visibility' => 'private',
+            'throw' => false,
+            'report' => false,
+        ],
+
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Upload Disks
+    |--------------------------------------------------------------------------
+    |
+    | Profile photos are served publicly via the disk's url(); verification
+    | documents are private and only ever streamed through
+    | VerificationFileController. Production: AVATARS_DISK=s3,
+    | DOCUMENTS_DISK=s3-private.
+    |
+    */
+
+    'avatars_disk' => env('AVATARS_DISK', 'public'),
+
+    'documents_disk' => env('DOCUMENTS_DISK', 'local'),
 
     /*
     |--------------------------------------------------------------------------

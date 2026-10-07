@@ -33,30 +33,34 @@ RUN composer install \
     --optimize-autoloader
 
 # ---------------------------------------------------------------------------
-# Stage 3 — runtime image
+# Stage 3 — runtime image (php-fpm; nginx runs as the separate `web` stage)
 # ---------------------------------------------------------------------------
-FROM php:8.3-cli-alpine AS app
+FROM php:8.3-fpm-alpine AS app
 
-# PostgreSQL is the database. pdo_mysql stays only for `db:copy-from-mysql`
-# during the cutover (docs/runbooks/postgres-cutover.md); drop it once MySQL is retired.
 RUN apk add --no-cache \
         libzip \
         icu-libs \
-        oniguruma \
         libpq \
     && apk add --no-cache --virtual .build-deps \
         $PHPIZE_DEPS \
         libzip-dev \
         icu-dev \
         postgresql-dev \
+        linux-headers \
     && docker-php-ext-install -j"$(nproc)" \
-        pdo_mysql \
         pdo_pgsql \
+        pdo_mysql \
         bcmath \
         intl \
         zip \
         opcache \
+        pcntl \
+    && pecl install redis \
+    && docker-php-ext-enable redis \
     && apk del .build-deps
+
+COPY docker/php.ini /usr/local/etc/php/conf.d/zz-app.ini
+COPY docker/php-fpm.conf /usr/local/etc/php-fpm.d/zz-app.conf
 
 WORKDIR /var/www/html
 
@@ -69,6 +73,8 @@ COPY . .
 COPY --from=vendor /app/vendor ./vendor
 COPY --from=frontend /app/public/build ./public/build
 
+# config/route/view/event caches are built at container start by the
+# entrypoint, because they depend on the runtime environment.
 RUN php artisan config:clear \
     && php artisan package:discover --ansi \
     && chown -R www-data:www-data storage bootstrap/cache
@@ -76,9 +82,26 @@ RUN php artisan config:clear \
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
 
+# php-fpm pool sizing (docker/php-fpm.conf); override per deployment.
+ENV PHP_FPM_MAX_CHILDREN=32 \
+    PHP_FPM_START_SERVERS=4 \
+    PHP_FPM_MIN_SPARE=2 \
+    PHP_FPM_MAX_SPARE=8
+
 USER www-data
 
-EXPOSE 8000
+EXPOSE 9000
 
 ENTRYPOINT ["entrypoint.sh"]
-CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
+CMD ["php-fpm"]
+
+# ---------------------------------------------------------------------------
+# Stage 4 — nginx serving public/ and proxying PHP to the `app` service
+# ---------------------------------------------------------------------------
+FROM nginx:1.27-alpine AS web
+
+COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
+COPY public/ /var/www/html/public/
+COPY --from=frontend /app/public/build /var/www/html/public/build
+
+EXPOSE 8080

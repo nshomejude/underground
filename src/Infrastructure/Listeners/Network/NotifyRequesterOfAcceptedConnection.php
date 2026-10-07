@@ -16,6 +16,8 @@ final class NotifyRequesterOfAcceptedConnection implements ShouldQueue
 {
     use IdempotentListener;
 
+    public string $queue = 'outbox';
+
     public function handle(OutboxEventPublished $published): void
     {
         if ($published->event->type() !== 'network.connection.accepted.v1') {

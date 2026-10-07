@@ -16,6 +16,8 @@ final class NotifyMemberOfPlanDecision implements ShouldQueue
 {
     use IdempotentListener;
 
+    public string $queue = 'outbox';
+
     public function handle(OutboxEventPublished $published): void
     {
         if ($published->event->type() !== 'plans.plan_change.decided.v1') {

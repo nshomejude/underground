@@ -5,31 +5,40 @@ declare(strict_types=1);
 namespace Infrastructure\Persistence\Eloquent\Network;
 
 use Domain\Network\Services\AvatarStore;
+use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Http\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
-/** Profile photos on the public disk (profiles/), centre-cropped to a 512px square when GD is available. */
+/**
+ * Profile photos under profiles/ on the configured avatars disk (filesystems.avatars_disk:
+ * `public` locally, `s3` in production), centre-cropped to a 512px square when GD is available.
+ */
 final class PublicDiskAvatarStore implements AvatarStore
 {
+    private function disk(): Filesystem
+    {
+        return Storage::disk((string) config('filesystems.avatars_disk', 'public'));
+    }
+
     public function store(string $localPath, string $extension): string
     {
         $processed = $this->squareAvatar((string) file_get_contents($localPath));
 
         if ($processed !== null) {
             $path = 'profiles/'.Str::random(32).'.jpg';
-            Storage::disk('public')->put($path, $processed);
+            $this->disk()->put($path, $processed);
 
             return $path;
         }
 
-        return (string) Storage::disk('public')->putFileAs('profiles', new File($localPath), Str::random(32).'.'.$extension);
+        return (string) $this->disk()->putFileAs('profiles', new File($localPath), Str::random(32).'.'.$extension);
     }
 
     public function delete(?string $path): void
     {
         if ($path !== null && str_starts_with($path, 'profiles/')) {
-            Storage::disk('public')->delete($path);
+            $this->disk()->delete($path);
         }
     }
 
