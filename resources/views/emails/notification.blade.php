@@ -3,19 +3,19 @@
 @section('content')
     {{-- intro --}}
     @foreach ($intro as $line)
-        <p style="margin:{{ $loop->first ? '26px' : '16px' }} 0 0 0;font-family:Helvetica,Arial,sans-serif;font-size:17px;line-height:28px;color:#D2CCC0;text-align:center;">{{ $line }}</p>
+        <p style="margin:{{ $loop->first ? '22px' : '14px' }} 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:26px;color:#1F2A24;">{{ $line }}</p>
     @endforeach
 
-    {{-- credential summary --}}
+    {{-- summary --}}
     @if (! empty($summary))
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:30px;background-color:#1B1A1F;border:1px solid #3A3326;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:26px;background-color:#FFFFFF;border:1px solid #E6DFC9;border-left:4px solid #003726;">
             @foreach ($summary as $row)
                 <tr>
-                    <td style="padding:16px 22px;{{ ! $loop->last ? 'border-bottom:1px solid #2F2B22;' : '' }}">
+                    <td style="padding:14px 20px;{{ ! $loop->last ? 'border-bottom:1px solid #EFE9D8;' : '' }}">
                         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                             <tr>
-                                <td class="stack" valign="middle" style="font-family:Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;letter-spacing:2px;text-transform:uppercase;color:#C9B27E;">{{ $row[0] }}</td>
-                                <td class="stack val" valign="middle" align="right" style="font-family:{{ ! empty($row[2]) ? "'Courier New',Courier,monospace" : 'Helvetica,Arial,sans-serif' }};font-size:16px;line-height:24px;font-weight:bold;color:#F3EFE6;text-align:right;">{{ $row[1] }}</td>
+                                <td class="stack" valign="middle" style="font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:18px;letter-spacing:1px;text-transform:uppercase;color:#5E6B63;">{{ $row[0] }}</td>
+                                <td class="stack val" valign="middle" align="right" style="font-family:{{ ! empty($row[2]) ? "'Courier New',Courier,monospace" : 'Arial,Helvetica,sans-serif' }};font-size:15px;line-height:22px;font-weight:bold;color:#003726;text-align:right;">{{ $row[1] }}</td>
                             </tr>
                         </table>
                     </td>
@@ -26,28 +26,30 @@
 
     {{-- action --}}
     @if (! empty($actionUrl))
-        <div style="padding-top:34px;">
+        <div style="padding-top:30px;">
             @include('emails.partials.button', ['url' => $actionUrl, 'label' => $actionText])
         </div>
-        <p style="margin:22px 0 0 0;font-family:Helvetica,Arial,sans-serif;font-size:13px;line-height:21px;color:#A39E94;text-align:center;">
-            If the button does not work, paste this link into your browser:<br>
-            <a href="{{ $actionUrl }}" style="color:#D9D3C7;word-break:break-all;">{{ $actionUrl }}</a>
+        <p style="margin:20px 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:19px;color:#5E6B63;">
+            {{ __('documents.email.fallback_link') }}<br>
+            <a href="{{ $actionUrl }}" style="color:#003726;word-break:break-all;">{{ $actionUrl }}</a>
         </p>
     @endif
 
     {{-- steps --}}
     @if (! empty($steps))
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:34px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:30px;">
             <tr>
-                <td style="padding-bottom:6px;font-family:Helvetica,Arial,sans-serif;font-size:12px;line-height:16px;font-weight:bold;letter-spacing:3px;text-transform:uppercase;color:#C9A25A;">Where to begin</td>
+                <td style="padding-bottom:4px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:16px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;color:#9A6B0F;">{{ __('documents.email.where_to_begin') }}</td>
             </tr>
             @foreach ($steps as $step)
                 <tr>
-                    <td style="padding:16px 0;{{ ! $loop->last ? 'border-bottom:1px solid #2F2B22;' : '' }}">
+                    <td style="padding:14px 0;{{ ! $loop->last ? 'border-bottom:1px solid #E6DFC9;' : '' }}">
                         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                             <tr>
-                                <td width="48" valign="top" style="width:48px;font-family:Georgia,serif;font-size:26px;line-height:28px;color:#C9A25A;">0{{ $loop->iteration }}</td>
-                                <td valign="top" style="font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:25px;color:#D2CCC0;"><strong style="color:#F3EFE6;">{{ $step[0] }}.</strong> {{ $step[1] }}</td>
+                                <td width="40" valign="top" style="width:40px;">
+                                    <div style="width:28px;height:28px;border-radius:14px;background-color:#003726;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:28px;font-weight:bold;color:#EEB337;text-align:center;">{{ $loop->iteration }}</div>
+                                </td>
+                                <td valign="top" style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:24px;color:#1F2A24;"><strong style="color:#003726;">{{ $step[0] }}.</strong> {{ $step[1] }}</td>
                             </tr>
                         </table>
                     </td>
@@ -58,20 +60,23 @@
 
     {{-- outro --}}
     @foreach ($outro as $line)
-        <p style="margin:{{ $loop->first ? '28px' : '14px' }} 0 0 0;font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:25px;color:#B9B4AC;text-align:center;">{{ $line }}</p>
+        <p style="margin:{{ $loop->first ? '26px' : '12px' }} 0 0 0;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:23px;color:#4A5650;">{{ $line }}</p>
     @endforeach
 
     {{-- sign-off --}}
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:34px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:30px;border-top:1px solid #E6DFC9;">
         <tr>
-            <td align="center" style="font-family:Helvetica,Arial,sans-serif;font-size:15px;line-height:24px;color:#B9B4AC;">
-                With discretion,<br>
+            <td valign="middle" style="padding-top:20px;font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:22px;color:#4A5650;">
+                {{ __('documents.email.regards') }}<br>
                 @if (! empty($signedBy))
-                    <span style="display:inline-block;padding-top:8px;font-family:Georgia,serif;font-size:24px;line-height:30px;font-style:italic;color:#F3EFE6;">{{ $signedBy }}</span><br>
-                    <span style="font-size:13px;line-height:20px;letter-spacing:2px;text-transform:uppercase;color:#A39E94;">{{ $signedTitle ?? '' }}</span>
+                    <span style="display:inline-block;padding-top:6px;font-family:Georgia,serif;font-size:19px;line-height:26px;font-weight:bold;color:#003726;">{{ $signedBy }}</span><br>
+                    <span style="font-size:12px;line-height:18px;letter-spacing:1px;text-transform:uppercase;color:#5E6B63;">{{ $signedTitle ?? '' }}</span>
                 @else
-                    <span style="display:inline-block;padding-top:6px;font-family:Georgia,serif;font-size:19px;line-height:26px;color:#F3EFE6;">The {{ $appName }} team</span>
+                    <span style="display:inline-block;padding-top:4px;font-family:Georgia,serif;font-size:17px;line-height:24px;font-weight:bold;color:#003726;">{{ __('documents.email.team', ['app' => $appName]) }}</span>
                 @endif
+            </td>
+            <td valign="middle" align="right" width="72" style="padding-top:20px;width:72px;">
+                <img src="{{ asset('images/brand/seal-variants/fecapme-seal-official-128.png') }}" width="64" height="64" alt="{{ __('documents.seal_alt') }}" style="width:64px;height:64px;">
             </td>
         </tr>
     </table>

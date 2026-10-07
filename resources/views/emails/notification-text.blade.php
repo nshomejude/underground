@@ -1,4 +1,4 @@
-FECAPME — Power beneath the surface
+FECAPME — {{ __('documents.motto') }}
 
 {{ strtoupper($heading.(! empty($headingEm) ? ' '.$headingEm : '')) }}
 
@@ -18,7 +18,7 @@ FECAPME — Power beneath the surface
 
 @endif
 @if (! empty($steps))
-WHERE TO BEGIN
+{{ strtoupper(__('documents.email.where_to_begin')) }}
 @foreach ($steps as $step)
 {{ $loop->iteration }}. {{ $step[0] }}. {{ $step[1] }}
 @endforeach
@@ -28,14 +28,15 @@ WHERE TO BEGIN
 {{ $line }}
 
 @endforeach
-With discretion,
+{{ __('documents.email.regards') }}
 @if (! empty($signedBy))
 {{ $signedBy }}, {{ $signedTitle }}
 @else
-The {{ $appName }} team
+{{ __('documents.email.team', ['app' => $appName]) }}
 @endif
 
 --
-Questions? Write to info@fecapme.example
-200 Massachusetts Ave NW, Washington, DC 20001
-(c) {{ now()->year }} {{ $appName }} Inc. | Powered by opesware.com
+{{ config('documents.legal_name') }}
+{{ config('documents.address') }} · {{ config('documents.email') }}@if (config('documents.phone')) · {{ config('documents.phone') }}@endif
+
+(c) {{ now()->year }} {{ config('app.legal_name') }}

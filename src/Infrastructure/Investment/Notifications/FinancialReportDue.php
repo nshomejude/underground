@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Infrastructure\Investment\Notifications;
 
+use App\Notifications\BrandedMessage;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -28,10 +29,16 @@ final class FinancialReportDue extends Notification implements ShouldQueue
 
     public function toMail(object $notifiable): MailMessage
     {
-        return (new MailMessage)
-            ->subject("Annual figures for {$this->fiscalYear} are due")
-            ->line("Please submit {$this->companyName}'s annual financial report for fiscal year {$this->fiscalYear}.")
-            ->line('The figures stay private to your company and FECAPME staff unless you choose to share them on an investment profile.')
-            ->action('Submit the report', route('account.company.financials'));
+        return BrandedMessage::make(
+            subject: "Annual figures for {$this->fiscalYear} are due",
+            heading: "Annual figures for {$this->fiscalYear} are due",
+            intro: [
+                "Please submit {$this->companyName}'s annual financial report for fiscal year {$this->fiscalYear}.",
+                'The figures stay private to your company and FECAPME staff unless you choose to share them on an investment profile.',
+            ],
+            actionText: 'Submit the report',
+            actionUrl: route('account.company.financials'),
+            eyebrow: 'Investment',
+        );
     }
 }
