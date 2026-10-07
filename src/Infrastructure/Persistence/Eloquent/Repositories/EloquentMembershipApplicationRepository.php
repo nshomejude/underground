@@ -61,7 +61,7 @@ final class EloquentMembershipApplicationRepository implements MembershipApplica
     {
         $record = MembershipApplicationRecord::query()
             ->with('tier')
-            ->whereRaw('LOWER(email) = ?', [strtolower($email->value)])
+            ->where('email', mb_strtolower($email->value))
             ->orderByDesc('submitted_at')
             ->first();
 

@@ -13,6 +13,14 @@ final class LoginRequest extends FormRequest
         return true;
     }
 
+    /** Emails are stored lowercased; compare them the same way. */
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->input('email'))) {
+            $this->merge(['email' => mb_strtolower(trim($this->input('email')))]);
+        }
+    }
+
     /** @return array<string, mixed> */
     public function rules(): array
     {
