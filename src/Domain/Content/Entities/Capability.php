@@ -7,7 +7,7 @@ namespace Domain\Content\Entities;
 use Domain\Shared\ValueObjects\Slug;
 
 /**
- * One of the disciplines Underground sells: "Government & Political Affairs",
+ * One of the disciplines FECAPME sells: "Government & Political Affairs",
  * "Strategic Intelligence & Analysis", and so on.
  */
 final readonly class Capability

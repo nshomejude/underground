@@ -1,13 +1,13 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "underground/network",
+    "name": "fecapme/network",
     "type": "project",
-    "description": "Underground Network Inc. - API-first, domain-driven strategic advisory platform.",
+    "description": "FECAPME - API-first, domain-driven strategic advisory platform.",
     "keywords": [
         "laravel",
         "ddd",
         "api-first",
-        "underground"
+        "fecapme"
     ],
     "license": "MIT",
     "require": {

@@ -10,7 +10,7 @@
                 @csrf
                 <div class="ac-field">
                     <label for="wh-url" class="ac-label">Endpoint URL</label>
-                    <input id="wh-url" name="url" type="url" class="ac-input" required value="{{ old('url') }}" placeholder="https://example.com/hooks/underground">
+                    <input id="wh-url" name="url" type="url" class="ac-input" required value="{{ old('url') }}" placeholder="https://example.com/hooks/fecapme">
                     @error('url')<p class="ac-err">{{ $message }}</p>@enderror
                 </div>
                 <div class="ac-field">

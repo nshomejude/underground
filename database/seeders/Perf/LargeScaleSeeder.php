@@ -186,11 +186,11 @@ final class LargeScaleSeeder extends Seeder
         $nt = count($tiers);
         $b = $this->userBase;
 
-        // References follow MembershipReference (UGM-YYYY-XXXXXX, base-32 of i, unique per i). ~92% approved, the rest pending/rejected so status filters are selective.
+        // References follow MembershipReference (FCP-YYYY-XXXXXX, base-32 of i, unique per i). ~92% approved, the rest pending/rejected so status filters are selective.
         $this->chunked($this->users, "
             INSERT INTO membership_applications (reference, tier_id, applicant_name, organisation, email, phone, country,
                    statement, status, submitted_at, created_at, updated_at)
-            SELECT 'UGM-' || extract(year FROM u.created_at)::int || '-' || (SELECT string_agg(substr('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', 1 + ((i / (32 ^ d)::bigint) % 32)::int, 1), '' ORDER BY d DESC) FROM generate_series(0, 5) AS d), ({$ta})[1 + (i * 7) % {$nt}], u.name, 'Perf Org ' || i, u.email,
+            SELECT 'FCP-' || extract(year FROM u.created_at)::int || '-' || (SELECT string_agg(substr('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', 1 + ((i / (32 ^ d)::bigint) % 32)::int, 1), '' ORDER BY d DESC) FROM generate_series(0, 5) AS d), ({$ta})[1 + (i * 7) % {$nt}], u.name, 'Perf Org ' || i, u.email,
                    '+2376' || lpad((i % 100000000)::text, 8, '0'), 'CM', 'Performance seed application.',
                    CASE WHEN i % 25 = 0 THEN 'pending' WHEN i % 40 = 0 THEN 'rejected' ELSE 'approved' END,
                    u.created_at, u.created_at, u.created_at + interval '3 days'
@@ -326,10 +326,10 @@ final class LargeScaleSeeder extends Seeder
             JOIN conversations cv ON cv.id = x.cid
             JOIN connections cn ON cn.id = cv.connection_id");
 
-        DB::unprepared("
+        DB::unprepared('
             UPDATE conversations c SET last_message_at = m.mx, updated_at = m.mx
             FROM (SELECT conversation_id, max(created_at) AS mx FROM messages GROUP BY conversation_id) m
-            WHERE m.conversation_id = c.id");
+            WHERE m.conversation_id = c.id');
     }
 
     private function seedGovernance(): void
@@ -374,7 +374,9 @@ final class LargeScaleSeeder extends Seeder
         foreach ([2025, 2026] as $year) {
             foreach ($tiers as $slug) {
                 DB::table('dues_schedules')->updateOrInsert(['tier_slug' => $slug, 'year' => $year], [
-                    'amount_minor' => match ($slug) { 'sovereign-partner' => 2_500_000, 'principal-circle' => 1_000_000, default => 250_000 },
+                    'amount_minor' => match ($slug) {
+                        'sovereign-partner' => 2_500_000, 'principal-circle' => 1_000_000, default => 250_000
+                    },
                     'currency' => 'XAF', 'due_date' => "{$year}-03-31", 'grace_days' => 30, 'created_at' => now(), 'updated_at' => now(),
                 ]);
             }

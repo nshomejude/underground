@@ -37,8 +37,8 @@ final class ConnectionRequestedNotification extends Notification implements Shou
             headingEm: 'waiting.',
             intro: [
                 $collab
-                    ? "{$from->name} has proposed a collaboration with you on the Underground member network."
-                    : "{$from->name} would like to connect with you on the Underground member network.",
+                    ? "{$from->name} has proposed a collaboration with you on the FECAPME member network."
+                    : "{$from->name} would like to connect with you on the FECAPME member network.",
                 'Their message: "'.$this->networkConnection->message.'"',
             ],
             actionText: 'Review the Request',

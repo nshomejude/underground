@@ -25,7 +25,7 @@ final class EloquentMembershipApplicationRepository implements MembershipApplica
 
         if ($tierId === null) {
             throw new DomainException(sprintf(
-                '"%s" is not a membership tier Underground extends.',
+                '"%s" is not a membership tier FECAPME extends.',
                 $application->tier->value,
             ));
         }

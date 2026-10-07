@@ -21,7 +21,7 @@
 </head>
 <body>
     <img class="qr" src="{{ $qrSvg }}" alt="QR code">
-    <div class="eyebrow">FECAPME · Petition record certificate</div>
+    <div class="eyebrow">{{ config('app.legal_name') }} · Petition record certificate</div>
     <h1>{{ $petition->title }}</h1>
     <p>{{ $petition->summary }}</p>
 

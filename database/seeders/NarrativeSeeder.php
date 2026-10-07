@@ -17,13 +17,13 @@ final class NarrativeSeeder extends Seeder
     public function run(): void
     {
         NarrativeRecord::query()->updateOrCreate(
-            ['company' => 'Underground'],
+            ['company' => 'FECAPME'],
             [
                 'tagline' => 'Strategic Influence. Real Outcomes.',
-                'eyebrow' => 'Underground',
+                'eyebrow' => 'FECAPME',
                 'headline' => ['Power Beneath', 'the Surface.'],
                 'accent_line' => 'Discreet. Strategic. Effective. We operate where decisions are made and outcomes are shaped.',
-                'intro' => 'Underground is a global strategic advisory and influence firm operating at the intersection of politics, government, business, capital, and media. We move in the shadows so our clients can lead in the light.',
+                'intro' => 'FECAPME is a global strategic advisory and influence firm operating at the intersection of politics, government, business, capital, and media. We move in the shadows so our clients can lead in the light.',
                 'primary_cta' => ['label' => 'Start a confidential conversation', 'href' => '#inquiry'],
                 'secondary_cta' => ['label' => 'Explore capabilities', 'href' => '#capabilities'],
                 'creed_title' => 'Discreet. Strategic. Effective.',
@@ -43,7 +43,7 @@ final class NarrativeSeeder extends Seeder
                     ['label' => 'Sectors', 'href' => '#sectors'],
                     ['label' => 'Insights', 'href' => '#insights'],
                 ],
-                'copyright' => sprintf('© %d Underground. All rights reserved.', now()->year),
+                'copyright' => sprintf('© %d FECAPME. All rights reserved.', now()->year),
             ],
         );
     }

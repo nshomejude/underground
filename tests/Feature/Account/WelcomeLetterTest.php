@@ -36,7 +36,7 @@ final class WelcomeLetterTest extends TestCase
             email: EmailAddress::fromString($email),
             phone: null,
             country: 'Nigeria',
-            statement: 'Requesting consideration for a principal-level advisory relationship with Underground.',
+            statement: 'Requesting consideration for a principal-level advisory relationship with FECAPME.',
         ));
 
         if ($approve) {
@@ -53,7 +53,7 @@ final class WelcomeLetterTest extends TestCase
 
         $this->actingAs($user)->get(route('account.welcome-letter'))
             ->assertOk()
-            ->assertSee('Welcome to Underground')
+            ->assertSee('Welcome to FECAPME')
             ->assertSee('Amara')
             ->assertSee('Principal Circle')
             ->assertSee('Founder &amp; Managing Partner', false)

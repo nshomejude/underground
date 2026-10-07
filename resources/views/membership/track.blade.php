@@ -28,7 +28,7 @@
                     id="reference"
                     name="reference"
                     value="{{ $reference }}"
-                    placeholder="UGM-2026-XXXXXX"
+                    placeholder="FCP-2026-XXXXXX"
                     autocapitalize="characters"
                     autocomplete="off"
                     class="border border-border bg-surface px-4 py-3 font-mono text-sm text-cream placeholder:text-muted focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold"

@@ -52,8 +52,8 @@
                     {{-- ============ MASTHEAD ============ --}}
                     <tr>
                         <td align="center" style="padding:0 0 28px 0;">
-                            <img src="{{ asset('images/email/seal-gold@2x.png') }}" width="120" height="120" alt="Underground Network seal" style="width:120px;height:120px;margin:0 auto;">
-                            <div style="padding-top:18px;font-family:Georgia,'Times New Roman',serif;font-size:22px;line-height:26px;font-weight:bold;letter-spacing:7px;color:#F3EFE6;text-align:center;">UNDERGROUND</div>
+                            <img src="{{ asset('images/email/seal-gold@2x.png') }}" width="120" height="120" alt="FECAPME seal" style="width:120px;height:120px;margin:0 auto;">
+                            <div style="padding-top:18px;font-family:Georgia,'Times New Roman',serif;font-size:22px;line-height:26px;font-weight:bold;letter-spacing:7px;color:#F3EFE6;text-align:center;">FECAPME</div>
                             <div style="padding-top:8px;font-family:Helvetica,Arial,sans-serif;font-size:11px;line-height:16px;letter-spacing:4px;text-transform:uppercase;color:#A39E94;text-align:center;">Power beneath the surface</div>
                         </td>
                     </tr>
@@ -108,18 +108,18 @@
                         <td align="center" style="padding:36px 16px 0 16px;">
                             <img src="{{ asset('images/email/seal-gold.png') }}" width="56" height="56" alt="" style="width:56px;height:56px;margin:0 auto;">
                             <div style="padding-top:18px;font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:24px;color:#A39E94;text-align:center;">
-                                <a href="{{ url('/') }}" style="color:#D9D3C7;text-decoration:underline;">un-der.com</a>
+                                <a href="{{ url('/') }}" style="color:#D9D3C7;text-decoration:underline;">fecapme.example</a>
                                 &nbsp;&middot;&nbsp;
-                                <a href="mailto:info@un-der.com" style="color:#D9D3C7;text-decoration:underline;">info@un-der.com</a>
+                                <a href="mailto:info@fecapme.example" style="color:#D9D3C7;text-decoration:underline;">info@fecapme.example</a>
                                 &nbsp;&middot;&nbsp;
                                 <a href="{{ route('privacy') }}" style="color:#D9D3C7;text-decoration:underline;">Privacy</a>
                             </div>
                             <div style="padding-top:10px;font-family:Helvetica,Arial,sans-serif;font-size:13px;line-height:21px;color:#A39E94;text-align:center;">
-                                {{ $footerNote ?? 'This is a message about your account at Underground Network.' }}<br>
+                                {{ $footerNote ?? 'This is a message about your account at FECAPME.' }}<br>
                                 200 Massachusetts Ave NW, Washington, DC 20001
                             </div>
                             <div style="padding-top:14px;font-family:Helvetica,Arial,sans-serif;font-size:12px;line-height:18px;letter-spacing:2px;text-transform:uppercase;color:#8E897F;text-align:center;">
-                                &copy; {{ now()->year }} {{ $appName }} Inc. &middot; Powered by <a href="https://opesware.com" style="color:#B5AFA3;text-decoration:none;">opesware.com</a>
+                                &copy; {{ now()->year }} {{ config('app.legal_name') }} &middot; Powered by <a href="https://opesware.com" style="color:#B5AFA3;text-decoration:none;">opesware.com</a>
                             </div>
                         </td>
                     </tr>

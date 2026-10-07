@@ -6,7 +6,7 @@
             </x-section-heading>
 
             <p class="max-w-2xl text-base leading-relaxed text-body">
-                Underground is a global strategic advisory and influence firm operating at the
+                FECAPME is a global strategic advisory and influence firm operating at the
                 intersection of politics, government, business, capital, and media. We move in the
                 shadows so our clients can lead in the light.
             </p>

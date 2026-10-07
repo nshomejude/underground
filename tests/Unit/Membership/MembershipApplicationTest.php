@@ -29,7 +29,7 @@ final class MembershipApplicationTest extends TestCase
 
         $this->assertSame(MembershipApplicationStatus::Submitted, $application->status());
         $this->assertSame('sovereign-partner', $application->tier->value);
-        $this->assertStringStartsWith('UGM-', $application->reference->value);
+        $this->assertStringStartsWith('FCP-', $application->reference->value);
     }
 
     public function test_submit_rejects_a_blank_name(): void
@@ -71,7 +71,7 @@ final class MembershipApplicationTest extends TestCase
             email: EmailAddress::fromString('amara@diallo.example'),
             phone: null,
             country: null,
-            statement: 'Requesting consideration for a principal-level advisory relationship with Underground.',
+            statement: 'Requesting consideration for a principal-level advisory relationship with FECAPME.',
         );
 
         $application->transitionTo(MembershipApplicationStatus::UnderReview);
@@ -90,7 +90,7 @@ final class MembershipApplicationTest extends TestCase
             email: EmailAddress::fromString('amara@diallo.example'),
             phone: null,
             country: null,
-            statement: 'Requesting consideration for a corporate affiliate relationship with Underground.',
+            statement: 'Requesting consideration for a corporate affiliate relationship with FECAPME.',
         );
 
         $this->expectException(IllegalMembershipTransition::class);
@@ -107,7 +107,7 @@ final class MembershipApplicationTest extends TestCase
             email: EmailAddress::fromString('amara@diallo.example'),
             phone: null,
             country: null,
-            statement: 'Requesting consideration for a principal-level advisory relationship with Underground.',
+            statement: 'Requesting consideration for a principal-level advisory relationship with FECAPME.',
         );
 
         $application->transitionTo(MembershipApplicationStatus::UnderReview);
@@ -130,7 +130,7 @@ final class MembershipApplicationTest extends TestCase
             email: EmailAddress::fromString('amara@diallo.example'),
             phone: null,
             country: null,
-            statement: 'Requesting consideration for a principal-level advisory relationship with Underground.',
+            statement: 'Requesting consideration for a principal-level advisory relationship with FECAPME.',
         );
 
         $application->transitionTo(MembershipApplicationStatus::UnderReview);
@@ -154,7 +154,7 @@ final class MembershipApplicationTest extends TestCase
             email: EmailAddress::fromString('amara@diallo.example'),
             phone: null,
             country: null,
-            statement: 'Requesting consideration for a principal-level advisory relationship with Underground.',
+            statement: 'Requesting consideration for a principal-level advisory relationship with FECAPME.',
         );
 
         $this->expectException(IllegalMembershipTransition::class);
@@ -171,7 +171,7 @@ final class MembershipApplicationTest extends TestCase
             email: EmailAddress::fromString('amara@diallo.example'),
             phone: null,
             country: null,
-            statement: 'Requesting consideration for a corporate affiliate relationship with Underground.',
+            statement: 'Requesting consideration for a corporate affiliate relationship with FECAPME.',
         );
 
         $data = $application->toArray();

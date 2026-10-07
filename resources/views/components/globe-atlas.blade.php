@@ -36,7 +36,7 @@
             </x-section-heading>
 
             <p class="mt-5 max-w-2xl text-base leading-relaxed text-body">
-                From Washington, D.C. to the Gulf of Guinea, Underground connects capital, institutions and people.
+                From Washington, D.C. to the Gulf of Guinea, FECAPME connects capital, institutions and people.
                 Drag the globe, zoom, or choose an office to fly there.
             </p>
 
@@ -47,7 +47,7 @@
                         data-globe-canvas
                         tabindex="0"
                         role="img"
-                        aria-label="Interactive globe showing Underground Network offices in Washington D.C., Paris, Abidjan, Lagos and Douala. Arrow keys rotate the globe, plus and minus zoom."
+                        aria-label="Interactive globe showing FECAPME offices in Washington D.C., Paris, Abidjan, Lagos and Douala. Arrow keys rotate the globe, plus and minus zoom."
                     ></canvas>
                     <div class="gl-hint" aria-hidden="true">Drag &middot; Scroll to zoom &middot; Click an office</div>
                     <div class="gl-card" data-globe-card role="status" aria-live="polite" hidden></div>

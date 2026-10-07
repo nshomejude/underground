@@ -30,7 +30,7 @@ Realism knobs:
 
 Seeder issues found and fixed on the way:
 - `connections.pair_low/high` are generated columns.
-- Membership references must match `UGM-YYYY-XXXXXX` (`MembershipReference`). Otherwise every page of the user throws.
+- Membership references must match `FCP-YYYY-XXXXXX` (`MembershipReference`). Otherwise every page of the user throws.
 
 ## 2. Hot queries: EXPLAIN (ANALYZE, BUFFERS) at 200k
 

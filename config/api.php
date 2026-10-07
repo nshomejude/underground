@@ -64,9 +64,9 @@ return [
     'problem_base_uri' => env('API_PROBLEM_BASE_URI', rtrim((string) env('APP_URL', 'http://localhost'), '/').'/problems'),
 
     'openapi' => [
-        'title' => 'Underground Network API',
+        'title' => 'FECAPME API',
         'version' => '1.0.0',
-        'description' => 'Member and public API of the Underground Network platform.',
+        'description' => 'Member and public API of the FECAPME platform.',
     ],
 
     'cursor' => [
@@ -87,6 +87,10 @@ return [
         ],
         'timeout_seconds' => 10,
         'max_attempts' => 6,
+        // Also send the pre-rename X-FECAPME-* headers (same values as X-FECAPME-*)
+        // so existing receivers keep verifying. Deprecated: set to false once integrators
+        // have moved to the X-FECAPME-* names.
+        'legacy_headers' => (bool) env('WEBHOOKS_LEGACY_HEADERS', true),
         // Seconds to wait after the 1st, 2nd, ... failed attempt (exponential).
         'backoff' => [60, 300, 1800, 7200, 21600],
         'max_endpoints_per_member' => 5,

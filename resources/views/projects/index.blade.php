@@ -42,5 +42,5 @@
         ]"
     />
 
-    <x-cta-band tone="ink" heading="Interested in collaborating on a project?" text="We welcome conversations with institutions working on shared challenges in these areas." primary-label="Write to Our Projects Team" primary-href="mailto:projects@un-der.com" />
+    <x-cta-band tone="ink" heading="Interested in collaborating on a project?" text="We welcome conversations with institutions working on shared challenges in these areas." primary-label="Write to Our Projects Team" primary-href="mailto:projects@fecapme.example" />
 </x-layout>

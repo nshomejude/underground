@@ -44,7 +44,7 @@ final class MarketingPagesTest extends TestCase
     {
         $this->get(route('contact'))
             ->assertOk()
-            ->assertSee('info@un-der.com')
+            ->assertSee('info@fecapme.example')
             ->assertSee(route('inquiries.create'), false);
     }
 
@@ -92,7 +92,7 @@ final class MarketingPagesTest extends TestCase
     public function test_events_page_renders_past_and_upcoming_events(): void
     {
         EventRecord::factory()->create([
-            'name' => 'Underground Winter Roundtable',
+            'name' => 'FECAPME Winter Roundtable',
             'date' => now()->subYear()->toDateString(),
             'position' => 1,
         ]);
@@ -103,7 +103,7 @@ final class MarketingPagesTest extends TestCase
 
         $this->get(route('events'))
             ->assertOk()
-            ->assertSee('Underground Winter Roundtable')
+            ->assertSee('FECAPME Winter Roundtable')
             ->assertSee('Past')
             ->assertSee('Upcoming');
     }

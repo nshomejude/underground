@@ -632,7 +632,7 @@ final class SecurityHeaders
 - [ ] **Step 2:** `.env.example`: `DB_CONNECTION=pgsql`, `DB_PORT=5432`, `DB_DATABASE=fecapme`, `DB_USERNAME=fecapme`. In `config/database.php` pgsql connection set `'search_path' => 'public'`, `'sslmode' => env('DB_SSLMODE', 'prefer')`.
 - [ ] **Step 3:** `phpunit.pgsql.xml` = copy of `phpunit.xml` with `DB_CONNECTION=pgsql`, `DB_DATABASE=fecapme_test`, `DB_HOST=127.0.0.1`, `DB_PORT=5432`, `DB_USERNAME=fecapme`, `DB_PASSWORD=fecapme`.
 - [ ] **Step 4:** CI: add a `test-pgsql` job with `services: postgres: image: postgres:16` (env `POSTGRES_USER/PASSWORD/DB`, health check `pg_isready`), PHP extension `pdo_pgsql`, a step `psql … -c 'create extension if not exists pg_trgm; create extension if not exists citext;'`, then `php artisan test --configuration=phpunit.pgsql.xml`.
-- [ ] **Step 5:** compose: replace `mysql` with `postgres:16-alpine` (volume `underground-pg-data`, healthcheck `pg_isready -U $DB_USERNAME`), app env `DB_CONNECTION=pgsql DB_HOST=postgres DB_PORT=5432`; entrypoint waits on 5432 when pgsql.
+- [ ] **Step 5:** compose: replace `mysql` with `postgres:16-alpine` (volume `fecapme-pg-data`, healthcheck `pg_isready -U $DB_USERNAME`), app env `DB_CONNECTION=pgsql DB_HOST=postgres DB_PORT=5432`; entrypoint waits on 5432 when pgsql.
 - [ ] **Step 6:** Commit `infra: postgresql connection for local, docker and ci`.
 
 ### Task 27: Make migrations and the suite green on PostgreSQL

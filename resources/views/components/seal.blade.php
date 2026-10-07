@@ -1,14 +1,14 @@
 @props([
     'size' => 96,
     'variant' => 'gold',
-    'alt' => 'Underground Network seal',
+    'alt' => 'FECAPME seal',
 ])
 
 @php
     $variant = in_array($variant, ['gold', 'platinum', 'ink'], true) ? $variant : 'gold';
 @endphp
 
-{{-- The Underground platform seal. PNG (1x/2x) so it renders identically in the
+{{-- The FECAPME platform seal. PNG (1x/2x) so it renders identically in the
      browser, in print and in documents; fixed width/height so it never distorts. --}}
 <img
     src="{{ asset('images/seal/seal-'.$variant.'.png') }}"

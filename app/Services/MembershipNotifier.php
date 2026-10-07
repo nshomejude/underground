@@ -29,7 +29,7 @@ final class MembershipNotifier
         try {
             $context = [
                 'reference' => $application->reference->value,
-                'tier' => $this->tiers->bySlug($application->tier->value)?->name ?? 'Underground',
+                'tier' => $this->tiers->bySlug($application->tier->value)?->name ?? 'FECAPME',
                 'name' => $application->name,
             ];
 

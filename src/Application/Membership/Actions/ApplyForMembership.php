@@ -24,7 +24,7 @@ final readonly class ApplyForMembership
     {
         if ($this->tiers->findBySlug($payload->tier) === null) {
             throw new DomainException(sprintf(
-                '"%s" is not a membership tier Underground extends.',
+                '"%s" is not a membership tier FECAPME extends.',
                 $payload->tier->value,
             ));
         }

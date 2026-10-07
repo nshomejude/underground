@@ -11,7 +11,7 @@ return new class extends Migration
     /**
      * Run the migrations.
      *
-     * The Membership context: vetted tiers Underground extends to
+     * The Membership context: vetted tiers FECAPME extends to
      * governments, principals, and corporate institutions. There is no
      * public checkout — see membership_applications for the review flow.
      */

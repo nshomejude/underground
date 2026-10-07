@@ -61,7 +61,7 @@ final class RegisterController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->route('account.show')->with('status', 'Welcome to Underground. We have sent a link to '.$user->email.' so you can verify your address.');
+        return redirect()->route('account.show')->with('status', 'Welcome to FECAPME. We have sent a link to '.$user->email.' so you can verify your address.');
     }
 
     /**

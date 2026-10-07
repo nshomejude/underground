@@ -11,7 +11,7 @@ use Illuminate\Routing\Controller;
 use Shared\Api\ProblemDetails;
 
 /**
- * The public contract for browsing the verticals Underground operates in.
+ * The public contract for browsing the verticals FECAPME operates in.
  */
 final class SectorController extends Controller
 {

@@ -224,7 +224,7 @@ return [
 
         'think-tank-strategic-advisory' => [
             'overview' => [
-                'Underground’s think-tank practice is where independent research meets practical advice. We convene experts, publish original analysis and advise leaders on long-horizon questions of policy, markets and security.',
+                'FECAPME’s think-tank practice is where independent research meets practical advice. We convene experts, publish original analysis and advise leaders on long-horizon questions of policy, markets and security.',
                 'The work serves two purposes: it sharpens the counsel we give clients, and it contributes to a wider, better-informed public conversation.',
             ],
             'services' => [

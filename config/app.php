@@ -13,7 +13,14 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Laravel'),
+    'name' => env('APP_NAME', 'FECAPME'),
+
+    /*
+    | Full legal name of the organisation, shown wherever a formal name is
+    | required: footer, certificates, membership cards, invoices, receipts
+    | and statements. Defaults to the display name until the client supplies it.
+    */
+    'legal_name' => env('APP_LEGAL_NAME', 'FECAPME'),
 
     /*
     |--------------------------------------------------------------------------

@@ -35,7 +35,7 @@ final class ConnectionAcceptedNotification extends Notification implements Shoul
             subject: "{$by->name} accepted your request",
             heading: "You are now connected with {$by->name}.",
             intro: [
-                "{$by->name} accepted your ".($this->networkConnection->isCollaboration() ? 'collaboration' : 'connection').' request on the Underground member network.',
+                "{$by->name} accepted your ".($this->networkConnection->isCollaboration() ? 'collaboration' : 'connection').' request on the FECAPME member network.',
                 'You can now message each other privately.',
             ],
             actionText: 'Open the Conversation',

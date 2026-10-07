@@ -19,7 +19,7 @@ $C logs --since 24h backup                                          # verify las
 ## Restore
 1. Restore to a scratch database first (default target `<db>_restore`) and inspect it:
    `$C exec backup sh -c '. /tmp/backup.env && sh /backup/restore.sh latest'`
-   (or pass a specific object name such as `underground-20261007T021500Z.dump`).
+   (or pass a specific object name such as `fecapme-20261007T021500Z.dump`).
 2. To replace production: announce downtime, `php artisan down` in `app`, stop `app horizon outbox scheduler pgbouncer`,
    take a fresh backup, then `sh /backup/restore.sh <object> <db-name>`, start services, `php artisan up`, check `/up`.
 3. Test a restore at least monthly; record duration (RTO) and the dump timestamp (RPO <= 24 h).

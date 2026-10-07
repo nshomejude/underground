@@ -8,7 +8,7 @@ use Illuminate\Database\Seeder;
 use Infrastructure\Persistence\Eloquent\Models\SectorRecord;
 
 /**
- * Seeds the six verticals Underground operates in, from the content brief.
+ * Seeds the six verticals FECAPME operates in, from the content brief.
  */
 final class SectorSeeder extends Seeder
 {

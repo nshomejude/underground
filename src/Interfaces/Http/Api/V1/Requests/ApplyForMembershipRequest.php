@@ -10,7 +10,7 @@ use Illuminate\Validation\Rule;
 
 /**
  * Validates a submission to the membership application form. The tier must
- * match one of the vetted tiers Underground currently extends.
+ * match one of the vetted tiers FECAPME currently extends.
  */
 final class ApplyForMembershipRequest extends FormRequest
 {

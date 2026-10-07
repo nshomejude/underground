@@ -35,7 +35,7 @@ final class EveryPageWithDemoDataTest extends TestCase
 
     private function financeAdmin(): User
     {
-        $admin = User::query()->where('email', 'admin@underground.example')->firstOrFail();
+        $admin = User::query()->where('email', 'admin@fecapme.example')->firstOrFail();
         $admin->forceFill(['is_finance' => true, 'two_factor_secret' => 'secret', 'two_factor_confirmed_at' => now()])->save();
 
         return $admin->fresh();

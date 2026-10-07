@@ -69,7 +69,7 @@ final class EloquentMembershipApplicationRepositoryTest extends TestCase
             email: EmailAddress::fromString('amara@diallo.example'),
             phone: null,
             country: null,
-            statement: 'Requesting consideration for a sovereign-level advisory relationship with Underground.',
+            statement: 'Requesting consideration for a sovereign-level advisory relationship with FECAPME.',
         );
 
         $repository = new EloquentMembershipApplicationRepository;
@@ -102,7 +102,7 @@ final class EloquentMembershipApplicationRepositoryTest extends TestCase
             email: EmailAddress::fromString('kwame@asante.example'),
             phone: null,
             country: null,
-            statement: 'Requesting consideration for a sovereign-level advisory relationship with Underground.',
+            statement: 'Requesting consideration for a sovereign-level advisory relationship with FECAPME.',
         );
 
         $repository = new EloquentMembershipApplicationRepository;
@@ -128,7 +128,7 @@ final class EloquentMembershipApplicationRepositoryTest extends TestCase
             email: EmailAddress::fromString('repeat@example.com'),
             phone: null,
             country: null,
-            statement: 'Requesting consideration for a sovereign-level advisory relationship with Underground.',
+            statement: 'Requesting consideration for a sovereign-level advisory relationship with FECAPME.',
             submittedAt: new DateTimeImmutable('2025-01-01'),
         );
 
@@ -139,7 +139,7 @@ final class EloquentMembershipApplicationRepositoryTest extends TestCase
             email: EmailAddress::fromString('repeat@example.com'),
             phone: null,
             country: null,
-            statement: 'Requesting consideration for a sovereign-level advisory relationship with Underground.',
+            statement: 'Requesting consideration for a sovereign-level advisory relationship with FECAPME.',
             submittedAt: new DateTimeImmutable('2026-01-01'),
         );
 
@@ -173,7 +173,7 @@ final class EloquentMembershipApplicationRepositoryTest extends TestCase
             email: EmailAddress::fromString('kwame@asante.example'),
             phone: null,
             country: null,
-            statement: 'Requesting consideration for a sovereign-level advisory relationship with Underground.',
+            statement: 'Requesting consideration for a sovereign-level advisory relationship with FECAPME.',
         );
         $repository->save($application);
         $application->transitionTo(MembershipApplicationStatus::UnderReview);
@@ -192,7 +192,7 @@ final class EloquentMembershipApplicationRepositoryTest extends TestCase
             email: EmailAddress::fromString('amara@diallo.example'),
             phone: null,
             country: null,
-            statement: 'Requesting consideration for an advisory relationship with Underground.',
+            statement: 'Requesting consideration for an advisory relationship with FECAPME.',
         );
 
         $repository = new EloquentMembershipApplicationRepository;

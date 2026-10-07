@@ -9,7 +9,7 @@
 
     <div class="er-panel">
         @if ($standalone)
-            <img class="er-seal" src="/images/seal/seal-gold.png" srcset="/images/seal/seal-gold.png 1x, /images/seal/seal-gold@2x.png 2x" width="88" height="88" alt="Underground Network seal">
+            <img class="er-seal" src="/images/seal/seal-gold.png" srcset="/images/seal/seal-gold.png 1x, /images/seal/seal-gold@2x.png 2x" width="88" height="88" alt="FECAPME seal">
         @else
             <x-seal :size="88" class="er-seal" />
         @endif

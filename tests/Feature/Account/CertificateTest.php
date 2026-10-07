@@ -37,7 +37,7 @@ final class CertificateTest extends TestCase
             email: EmailAddress::fromString($email),
             phone: null,
             country: 'France',
-            statement: 'Requesting consideration for a principal-level advisory relationship with Underground.',
+            statement: 'Requesting consideration for a principal-level advisory relationship with FECAPME.',
         ));
     }
 

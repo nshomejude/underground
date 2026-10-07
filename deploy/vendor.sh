@@ -9,7 +9,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-SSH_KEY="${DEPLOY_KEY:-$HOME/.ssh/underground_deploy}"
+SSH_KEY="${DEPLOY_KEY:-$HOME/.ssh/fecapme_deploy}"
 SSH_TARGET="undejrjd@68.65.120.191"
 SSH_PORT=21098
 COMPOSER="${COMPOSER:-php /c/laragon/bin/composer/composer.phar}"
@@ -27,7 +27,7 @@ echo "==> Installing production dependencies"
 (cd "$STAGE" && $COMPOSER install --no-dev --no-scripts --optimize-autoloader --no-interaction --quiet)
 
 echo "==> Uploading vendor/"
-tar -c -C "$STAGE" vendor | "${ssh_cmd[@]}" 'tar -x -C ~/underground' 2>&1 | grep -v '^\*\*' || true
+tar -c -C "$STAGE" vendor | "${ssh_cmd[@]}" 'tar -x -C ~/fecapme' 2>&1 | grep -v '^\*\*' || true
 
 echo "==> Clearing compiled caches"
-"${ssh_cmd[@]}" 'cd ~/underground && /opt/alt/php83/usr/bin/php artisan optimize:clear >/dev/null && echo done' 2>&1 | grep -v '^\*\*'
+"${ssh_cmd[@]}" 'cd ~/fecapme && /opt/alt/php83/usr/bin/php artisan optimize:clear >/dev/null && echo done' 2>&1 | grep -v '^\*\*'

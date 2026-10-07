@@ -112,8 +112,8 @@ services:
     environment:
       PGHOST: postgres
       PGPORT: "5432"
-      PGDATABASE: "${DB_DATABASE:-underground}"
-      PGUSER: "${DB_USERNAME:-underground}"
+      PGDATABASE: "${DB_DATABASE:-fecapme}"
+      PGUSER: "${DB_USERNAME:-fecapme}"
       PGPASSWORD: "${DB_PASSWORD:?set DB_PASSWORD}"
       BACKUP_S3_BUCKET: "${BACKUP_S3_BUCKET:?set BACKUP_S3_BUCKET}"
       BACKUP_S3_PREFIX: "${BACKUP_S3_PREFIX:-pg}"

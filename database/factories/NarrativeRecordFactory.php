@@ -17,7 +17,7 @@ final class NarrativeRecordFactory extends Factory
     public function definition(): array
     {
         return [
-            'company' => 'Underground',
+            'company' => 'FECAPME',
             'tagline' => 'Strategic Influence. Real Outcomes.',
             'eyebrow' => fake()->words(2, true),
             'headline' => ['Power Beneath', 'the Surface.'],
@@ -42,7 +42,7 @@ final class NarrativeRecordFactory extends Factory
                 ['label' => 'Sectors', 'href' => '#sectors'],
                 ['label' => 'Insights', 'href' => '#insights'],
             ],
-            'copyright' => sprintf('© %d Underground. All rights reserved.', now()->year),
+            'copyright' => sprintf('© %d FECAPME. All rights reserved.', now()->year),
         ];
     }
 }

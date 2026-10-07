@@ -40,7 +40,7 @@ final class NarrativeAdminControllerTest extends TestCase
     private function validPayload(): array
     {
         return [
-            'company' => 'Underground',
+            'company' => 'FECAPME',
             'tagline' => 'Revised Tagline.',
             'eyebrow' => 'The Firm',
             'headline_text' => "Power Beneath\nthe Surface.",
@@ -68,7 +68,7 @@ final class NarrativeAdminControllerTest extends TestCase
                 ['label' => 'Capabilities', 'href' => '#capabilities'],
                 ['label' => '', 'href' => ''],
             ],
-            'copyright' => '© 2026 Underground. All rights reserved.',
+            'copyright' => '© 2026 FECAPME. All rights reserved.',
         ];
     }
 

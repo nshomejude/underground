@@ -1,7 +1,7 @@
 <x-layout title="Insights">
     <section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
         <x-section-heading tag="h1" eyebrow="Insights">
-            Thinking From the Underground
+            Thinking From FECAPME
         </x-section-heading>
 
         <p class="mt-6 max-w-2xl text-base leading-relaxed text-body">
@@ -58,5 +58,5 @@
         ]"
     />
 
-    <x-cta-band tone="ink" heading="Want to contribute or be featured?" text="We welcome pitches and perspectives from practitioners and institutions with something new to say." primary-label="Contact Our Media Team" primary-href="mailto:media@un-der.com" />
+    <x-cta-band tone="ink" heading="Want to contribute or be featured?" text="We welcome pitches and perspectives from practitioners and institutions with something new to say." primary-label="Contact Our Media Team" primary-href="mailto:media@fecapme.example" />
 </x-layout>

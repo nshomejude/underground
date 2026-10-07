@@ -1,4 +1,4 @@
-/* Underground member app service worker: caches the built assets and shows an
+/* FECAPME member app service worker: caches the built assets and shows an
    offline page instead of the browser error. It never caches account pages. */
 const VERSION = 'ug-app-v1';
 const OFFLINE_URL = '/offline.html';

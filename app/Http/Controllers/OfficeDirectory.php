@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 /**
- * Underground's office network and departmental mailboxes, shared by the
+ * FECAPME's office network and departmental mailboxes, shared by the
  * Contact and Global Reach pages.
  */
 final class OfficeDirectory
@@ -21,7 +21,7 @@ final class OfficeDirectory
                 'city' => 'Washington, D.C.',
                 'region' => 'United States',
                 'address' => "200 Massachusetts Ave NW\nWashington, DC 20001, USA",
-                'email' => 'info@un-der.com',
+                'email' => 'info@fecapme.example',
                 'phone' => '+1-571-508-9170',
                 'note' => 'Headquarters',
                 'lat' => 38.9072,
@@ -85,12 +85,12 @@ final class OfficeDirectory
     public static function departments(): array
     {
         return [
-            'Partnerships' => 'partnerships@un-der.com',
-            'Proposals' => 'proposals@un-der.com',
-            'Projects' => 'projects@un-der.com',
-            'Media' => 'media@un-der.com',
-            'Policy' => 'policy@un-der.com',
-            'Business' => 'business@un-der.com',
+            'Partnerships' => 'partnerships@fecapme.example',
+            'Proposals' => 'proposals@fecapme.example',
+            'Projects' => 'projects@fecapme.example',
+            'Media' => 'media@fecapme.example',
+            'Policy' => 'policy@fecapme.example',
+            'Business' => 'business@fecapme.example',
         ];
     }
 }

@@ -5,7 +5,7 @@
         </x-section-heading>
 
         <p class="max-w-2xl text-base leading-relaxed text-body">
-            Every application that clears review is issued a permanent Underground membership
+            Every application that clears review is issued a permanent FECAPME membership
             card &mdash; carried, never advertised. Shown below is one illustrative card per
             vetted tier. Select "View Back" on a card to see its verification face.
         </p>

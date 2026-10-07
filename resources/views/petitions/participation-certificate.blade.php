@@ -14,7 +14,7 @@
 </style>
 </head>
 <body>
-    <div class="eyebrow">FECAPME · Certificate of participation</div>
+    <div class="eyebrow">{{ config('app.legal_name') }} · Certificate of participation</div>
     <h1>{{ $petition->title }}</h1>
     <p>This certifies that</p>
     <div class="name">{{ $signature->signer_name }}</div>

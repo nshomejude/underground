@@ -11,7 +11,7 @@ use Illuminate\Routing\Controller;
 use Shared\Api\ProblemDetails;
 
 /**
- * The public contract for browsing the disciplines Underground sells.
+ * The public contract for browsing the disciplines FECAPME sells.
  */
 final class CapabilityController extends Controller
 {

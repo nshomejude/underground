@@ -51,7 +51,7 @@ final class MembershipApiTest extends TestCase
             ]);
 
         $this->assertMatchesRegularExpression(
-            '/^UGM-\d{4}-[A-Z0-9]{6}$/',
+            '/^FCP-\d{4}-[A-Z0-9]{6}$/',
             $response->json('data.reference'),
         );
     }
@@ -99,7 +99,7 @@ final class MembershipApiTest extends TestCase
 
     public function test_show_endpoint_returns_404_for_an_unknown_reference(): void
     {
-        $response = $this->getJson('/api/v1/membership/applications/UGM-2026-ZZZZZZ');
+        $response = $this->getJson('/api/v1/membership/applications/FCP-2026-ZZZZZZ');
 
         $response->assertStatus(404);
     }

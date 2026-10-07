@@ -43,7 +43,7 @@ class DatabaseSeeder extends Seeder
         // Engagement context: confidential inquiries are user-generated and
         // are never seeded.
 
-        // Membership context: the vetted tiers Underground extends.
+        // Membership context: the vetted tiers FECAPME extends.
         // Applications are user-generated and are never seeded, except for
         // the two demo accounts below that exercise the member account area.
         $this->call(MembershipTierSeeder::class);

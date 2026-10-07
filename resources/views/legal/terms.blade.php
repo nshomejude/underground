@@ -8,7 +8,7 @@
         </div>
 
         <p class="text-base leading-relaxed text-body">
-            These Terms of Service ("Terms") govern access to and use of the Underground Network
+            These Terms of Service ("Terms") govern access to and use of the FECAPME
             website and the submission of any inquiry or application through it (together, the
             "Services"). By using the Services you agree to these Terms on behalf of yourself and, if
             applicable, the organisation you represent.
@@ -27,11 +27,11 @@
         <div class="flex flex-col gap-4">
             <x-section-heading>Description of Services</x-section-heading>
             <p class="text-sm leading-relaxed text-body">
-                This website describes Underground Network's strategic advisory practice and provides
+                This website describes FECAPME's strategic advisory practice and provides
                 a means for prospective clients to initiate a confidential inquiry or apply for
                 membership. It does not itself constitute the provision of advisory services. Any
                 engagement for advisory, strategic, or related services is governed exclusively by a
-                separate, signed engagement letter or agreement between Underground Network and the
+                separate, signed engagement letter or agreement between FECAPME and the
                 client, the terms of which take precedence over this website in every respect.
             </p>
         </div>
@@ -61,8 +61,8 @@
         <div class="flex flex-col gap-4">
             <x-section-heading>Intellectual Property</x-section-heading>
             <p class="text-sm leading-relaxed text-body">
-                All content on this website &mdash; including text, graphics, and the Underground
-                Network name and marks &mdash; is the property of Underground Network or its licensors
+                All content on this website &mdash; including text, graphics, and the FECAPME
+                Network name and marks &mdash; is the property of FECAPME or its licensors
                 and is protected by applicable intellectual property laws. Nothing in these Terms
                 grants you a license to use it other than to view the website in the ordinary course of
                 browsing.
@@ -73,7 +73,7 @@
             <x-section-heading>Limitation of Liability</x-section-heading>
             <p class="text-sm leading-relaxed text-body">
                 The Services and the content of this website are provided on an "as is" basis, without
-                warranties of any kind. To the fullest extent permitted by law, Underground Network
+                warranties of any kind. To the fullest extent permitted by law, FECAPME
                 shall not be liable for any indirect, incidental, or consequential damages arising from
                 use of the Services. Nothing in these Terms limits liability that cannot be limited or
                 excluded under applicable law, or liability arising under a separate signed engagement
@@ -105,7 +105,7 @@
             <x-section-heading>Contact</x-section-heading>
             <p class="text-sm leading-relaxed text-body">
                 Questions about these Terms can be directed to
-                <a href="mailto:legal@underground-network.example" class="text-gold hover:text-gold-bright">legal@underground-network.example</a>.
+                <a href="mailto:legal@fecapme.example" class="text-gold hover:text-gold-bright">legal@fecapme.example</a>.
             </p>
         </div>
     </section>

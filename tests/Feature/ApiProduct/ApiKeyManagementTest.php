@@ -224,7 +224,7 @@ final class ApiKeyManagementTest extends ApiProductTestCase
             ->assertSee('getVerificationStatus', false)
             ->assertSee('verification:read')
             ->assertSee('Retry-After')
-            ->assertSee('X-Underground-Signature')
+            ->assertSee('X-FECAPME-Signature')
             ->assertSee('verification.identity.verified.v1');
     }
 

@@ -8,7 +8,7 @@ use Application\Content\Queries\ListPartnerCategories;
 use Illuminate\Contracts\View\View;
 
 /**
- * The categories of organisations Underground works alongside. Types,
+ * The categories of organisations FECAPME works alongside. Types,
  * never names — the firm's partner relationships are as discreet as
  * its client mandates. Content is admin-editable — see
  * Admin\PartnerCategoryAdminController.

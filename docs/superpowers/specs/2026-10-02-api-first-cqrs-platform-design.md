@@ -4,7 +4,7 @@ Date: 2026-10-02. Status: draft for review.
 
 ## Goal
 
-Make the Underground Network platform API-first, domain-driven, event-driven and CQRS, and offer the
+Make the FECAPME platform API-first, domain-driven, event-driven and CQRS, and offer the
 API as a product to members for integration with their own systems.
 
 ## Decisions (agreed)

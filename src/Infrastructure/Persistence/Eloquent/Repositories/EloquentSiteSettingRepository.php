@@ -29,13 +29,13 @@ final class EloquentSiteSettingRepository implements SiteSettingRepository
         // handle a missing-settings case.
         if ($record === null) {
             return new SiteSetting(
-                siteName: config('app.name', 'Underground Network'),
+                siteName: config('app.name', 'FECAPME'),
                 siteTagline: 'Power Beneath The Surface',
-                contactEmail: 'office@underground-network.example',
+                contactEmail: 'office@fecapme.example',
                 contactPhone: null,
                 socialLinks: [],
                 footerNote: null,
-                metaTitle: config('app.name', 'Underground Network'),
+                metaTitle: config('app.name', 'FECAPME'),
                 metaDescription: 'A global network delivering discreet, high-conviction execution across sectors and borders.',
                 ogImageUrl: null,
                 twitterHandle: null,

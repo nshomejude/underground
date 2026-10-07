@@ -84,7 +84,7 @@
             <section class="ac-panel ac-wm ac-span ac-hero" style="--i:0" id="card" aria-labelledby="h-card">
                 <p class="ac-eyebrow">Credential</p>
                 <h2 id="h-card">Membership credential</h2>
-                <p class="ac-lead">Your permanent Underground membership card &mdash; carried, never advertised. Select "View Back" to see its verification face.</p>
+                <p class="ac-lead">Your permanent FECAPME membership card &mdash; carried, never advertised. Select "View Back" to see its verification face.</p>
                 <div class="ac-card-box">
                     <x-membership-card
                         :variant="$variant"
@@ -124,7 +124,7 @@
                 <p class="ac-eyebrow">Membership</p>
                 <h2 id="h-card">You're not yet a member</h2>
                 <p class="ac-lead">
-                    Underground extends three vetted tiers to governments, principals, and corporate
+                    FECAPME extends three vetted tiers to governments, principals, and corporate
                     institutions. There is no public checkout &mdash; every application is reviewed by a
                     partner before a tier is granted. Once approved, your permanent membership card will
                     appear here.

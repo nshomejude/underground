@@ -19,7 +19,7 @@ final class EventSeeder extends Seeder
     {
         $events = [
             [
-                'name' => 'Underground Winter Roundtable',
+                'name' => 'FECAPME Winter Roundtable',
                 'date' => '2026-02-12',
                 'location' => 'Geneva, Switzerland',
                 'description' => 'A closed-door session for sovereign principals on the year ahead in capital flows and political risk.',
@@ -37,7 +37,7 @@ final class EventSeeder extends Seeder
                 'description' => 'A working summit for operators, lenders, and regulators aligning on financing the next decade of infrastructure and energy transition.',
             ],
             [
-                'name' => 'Underground Autumn Briefing',
+                'name' => 'FECAPME Autumn Briefing',
                 'date' => '2026-10-21',
                 'location' => 'Washington, D.C., United States',
                 'description' => 'An invitation-only briefing on the political and regulatory currents shaping the coming year.',

@@ -70,16 +70,16 @@ use Shared\Bus\CommandBus;
  * produced exactly as in production. Idempotent: a second run detects the demo owner and stops.
  * NEVER run against production (it uses the fake payment gateway and known passwords).
  *
- *   Finance admin   admin@underground.example / admin-password (is_finance)
- *   Company owner   demo.owner@underground.example / member-password
- *   Investor        demo.investor@underground.example / member-password
- *   Member          demo.member@underground.example / member-password
- *   Opesware        demo.operator@underground.example / member-password
- *   Benefit partner demo.partner@underground.example / member-password
+ *   Finance admin   admin@fecapme.example / admin-password (is_finance)
+ *   Company owner   demo.owner@fecapme.example / member-password
+ *   Investor        demo.investor@fecapme.example / member-password
+ *   Member          demo.member@fecapme.example / member-password
+ *   Opesware        demo.operator@fecapme.example / member-password
+ *   Benefit partner demo.partner@fecapme.example / member-password
  */
 final class DemoDataSeeder extends Seeder
 {
-    public const OWNER_EMAIL = 'demo.owner@underground.example';
+    public const OWNER_EMAIL = 'demo.owner@fecapme.example';
 
     private const PASSWORD = 'member-password';
 
@@ -111,7 +111,7 @@ final class DemoDataSeeder extends Seeder
             Auth::guard()->forgetUser();
         }
 
-        $this->command?->info('Demo data seeded. Log in as '.self::OWNER_EMAIL.' / '.self::PASSWORD.' or admin@underground.example.');
+        $this->command?->info('Demo data seeded. Log in as '.self::OWNER_EMAIL.' / '.self::PASSWORD.' or admin@fecapme.example.');
     }
 
     private function seedAll(CommandBus $bus): void
@@ -120,13 +120,13 @@ final class DemoDataSeeder extends Seeder
         $this->baseline();
         config(['payments.default' => 'fake', 'payments.channels' => ['mtn_momo' => null, 'orange_money' => null]]);
 
-        $admin = User::query()->where('email', 'admin@underground.example')->firstOrFail();
+        $admin = User::query()->where('email', 'admin@fecapme.example')->firstOrFail();
         $admin->forceFill(['is_admin' => true, 'is_finance' => true])->save();
 
         $owner = $this->member('Amina Nkodo', self::OWNER_EMAIL, 'corporate-affiliate', 'Douala');
-        $investor = $this->member('Paul Ekane', 'demo.investor@underground.example', 'principal-circle', 'Yaounde');
-        $member = $this->member('Clarisse Mbarga', 'demo.member@underground.example', 'corporate-affiliate', 'Bafoussam');
-        $operator = $this->user('Opesware Operator', 'demo.operator@underground.example');
+        $investor = $this->member('Paul Ekane', 'demo.investor@fecapme.example', 'principal-circle', 'Yaounde');
+        $member = $this->member('Clarisse Mbarga', 'demo.member@fecapme.example', 'corporate-affiliate', 'Bafoussam');
+        $operator = $this->user('Opesware Operator', 'demo.operator@fecapme.example');
 
         $companyId = $this->companies($owner, $member);
         $this->investment($owner, $investor, $admin);
@@ -314,7 +314,7 @@ final class DemoDataSeeder extends Seeder
     private function benefits(User $member, User $admin): void
     {
         // The partner's counter clerk logs in to /partner/vouchers/redeem.
-        $clerk = $this->user('Transit Counter', 'demo.partner@underground.example');
+        $clerk = $this->user('Transit Counter', 'demo.partner@fecapme.example');
         $partner = BenefitPartner::query()->firstOrCreate(['slug' => 'demo-transit'], ['name' => 'Douala Transit Services', 'is_active' => true, 'user_id' => $clerk->id]);
         $benefit = Benefit::query()->firstOrCreate(['slug' => 'demo-freight-discount'], [
             'partner_id' => $partner->id, 'title' => '5 000 FCFA off your next container clearance', 'category' => 'logistics',

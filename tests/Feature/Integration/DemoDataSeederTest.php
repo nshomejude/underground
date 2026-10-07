@@ -18,7 +18,7 @@ final class DemoDataSeederTest extends TestCase
     {
         $this->seed(DemoDataSeeder::class);
 
-        $admin = User::query()->where('email', 'admin@underground.example')->firstOrFail();
+        $admin = User::query()->where('email', 'admin@fecapme.example')->firstOrFail();
         $this->assertTrue((bool) $admin->is_finance);
 
         foreach ([

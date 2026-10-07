@@ -37,7 +37,7 @@ final class VerifyPageTest extends TestCase
             email: EmailAddress::fromString('private.person@example.com'),
             phone: '+33 6 12 34 56 78',
             country: 'France',
-            statement: 'Requesting consideration for a principal-level advisory relationship with Underground.',
+            statement: 'Requesting consideration for a principal-level advisory relationship with FECAPME.',
         ));
         $application->transitionTo(MembershipApplicationStatus::UnderReview);
         $application = ($this->app->make(ApproveMembershipApplication::class))($application);

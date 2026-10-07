@@ -1,11 +1,11 @@
-<x-layout title="Developers" description="Connect your own systems to the Underground Network member API: authentication, scopes, endpoints, limits and webhooks.">
+<x-layout title="Developers" description="Connect your own systems to the FECAPME member API: authentication, scopes, endpoints, limits and webhooks.">
     <section class="mx-auto flex max-w-4xl flex-col gap-12 px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
         <div class="flex flex-col gap-3">
             <x-section-heading tag="h1" eyebrow="Developers">
                 Member API
             </x-section-heading>
             <p class="text-base leading-relaxed text-body">
-                The Underground Network API lets approved members integrate their own systems. It is versioned in the URL
+                The FECAPME API lets approved members integrate their own systems. It is versioned in the URL
                 (<span class="text-cream">/api/v1</span>), returns JSON, and reports errors as <span class="text-cream">application/problem+json</span>.
                 The machine-readable <a class="text-gold hover:text-gold-bright" href="{{ url('/api/v1/openapi.json') }}">OpenAPI 3.1 spec</a> is the source of this page.
             </p>
@@ -99,10 +99,10 @@
                 @endforeach
             </ul>
             <p class="text-sm leading-relaxed text-body">Headers sent with every delivery:</p>
-            <pre class="dv-pre">X-Underground-Event: verification.identity.verified.v1
-X-Underground-Event-Id: 6f1c2f0e-...            # deduplicate on this
-X-Underground-Delivery: 1042
-X-Underground-Signature: t=1760000000,v1=9f2b...  # HMAC-SHA256("{t}.{raw body}", secret)</pre>
+            <pre class="dv-pre">X-FECAPME-Event: verification.identity.verified.v1
+X-FECAPME-Event-Id: 6f1c2f0e-...            # deduplicate on this
+X-FECAPME-Delivery: 1042
+X-FECAPME-Signature: t=1760000000,v1=9f2b...  # HMAC-SHA256("{t}.{raw body}", secret)</pre>
             <p class="text-sm leading-relaxed text-body">Verify a delivery (PHP):</p>
             <pre class="dv-pre">$expected = hash_hmac('sha256', $t.'.'.$rawBody, $secret);
 $valid = hash_equals($expected, $v1) &amp;&amp; abs(time() - $t) &lt;= 300;</pre>

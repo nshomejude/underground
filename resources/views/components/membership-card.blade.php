@@ -1,5 +1,5 @@
 {{--
-    The Underground membership card: an ID-1 (1.586:1) credential with a pure-CSS
+    The FECAPME membership card: an ID-1 (1.586:1) credential with a pure-CSS
     flip and a pure-CSS UV-light inspection mode (hidden checkboxes + labels).
     Styles live in resources/css/membership-card.css; the card scales as one
     piece using container-query units.
@@ -8,7 +8,7 @@
     FRONT  animated foil edge · engine-turned guilloché · microprint strip
            (bottom edge) · registrar SEAL with moving hologram sheen (bottom
            right) · tier finish (platinum / gold / bronze)
-           UV: fluorescing UNDERGROUND field, UV monogram ring registered over
+           UV: fluorescing FECAPME field, UV monogram ring registered over
            the seal, UV code (bottom left)
     BACK   microprint strip (top edge) · magnetic-stripe band · signature
            panel + authentication code · scannable QR code (right) · Code 128
@@ -67,7 +67,7 @@
         $waves[] = 'M'.implode(' L', $pts);
     }
 
-    $microtext = strtoupper(str_repeat('Underground Network · Authentic · ', 16));
+    $microtext = strtoupper(str_repeat(config('app.legal_name').' · Authentic · ', 16));
 
     // Scalloped rosette outline for the registrar seal.
     $scallop = '';
@@ -127,7 +127,7 @@
                         <x-icon :name="$tier->icon" />
                         <span class="truncate">{{ $tier->name }}</span>
                     </span>
-                    <span class="mc-mono" aria-hidden="true">U</span>
+                    <span class="mc-mono" aria-hidden="true">F</span>
                 </div>
 
                 <div class="flex min-h-0 flex-col justify-end pb-[1cqw]">
@@ -158,18 +158,18 @@
                 <path d="{{ $scallop }}" fill="url(#{{ $sealId }}-g)" stroke="var(--mc-foil-b)" stroke-opacity=".6" stroke-width=".6" />
                 <circle cx="50" cy="50" r="38" fill="none" stroke="#1c1608" stroke-opacity=".55" stroke-width=".8" />
                 <circle cx="50" cy="50" r="23" fill="none" stroke="#1c1608" stroke-opacity=".5" stroke-width=".7" />
-                <text font-size="6.4" letter-spacing="1.4" fill="#1c1608" style="font-family:ui-sans-serif,system-ui,sans-serif;font-weight:700"><textPath href="#{{ $sealId }}-p">UNDERGROUND NETWORK · REGISTRAR · AUTHENTIC ·</textPath></text>
-                <text x="50" y="59" text-anchor="middle" font-size="26" fill="#1c1608" style="font-family:Georgia,serif;font-weight:700">U</text>
+                <text font-size="6.4" letter-spacing="1.4" fill="#1c1608" style="font-family:ui-sans-serif,system-ui,sans-serif;font-weight:700"><textPath href="#{{ $sealId }}-p">FECAPME · REGISTRAR · AUTHENTIC ·</textPath></text>
+                <text x="50" y="59" text-anchor="middle" font-size="26" fill="#1c1608" style="font-family:Georgia,serif;font-weight:700">F</text>
             </svg>
 
             <div class="mc-micro" style="bottom:0"><span>{{ $microtext }}</span></div>
 
             {{-- UV (front) --}}
             <div class="mc-uv-wash"></div>
-            <div class="mc-uv mc-uv-field"><div>@for ($i = 0; $i < 9; $i++)<span>Underground</span>@endfor</div></div>
+            <div class="mc-uv mc-uv-field"><div>@for ($i = 0; $i < 9; $i++)<span>FECAPME</span>@endfor</div></div>
             <svg class="mc-uv mc-seal" style="z-index:7;filter:none;animation:uv-glow-pulse 2.6s ease-in-out infinite" viewBox="0 0 100 100" fill="none" stroke="currentColor" aria-hidden="true">
                 <circle cx="50" cy="50" r="46" stroke-width="2.4" /><circle cx="50" cy="50" r="36" stroke-width="1" stroke-dasharray="2 3" />
-                <text x="50" y="62" text-anchor="middle" font-size="34" fill="currentColor" stroke="none" style="font-family:Georgia,serif;font-weight:700">U</text>
+                <text x="50" y="62" text-anchor="middle" font-size="34" fill="currentColor" stroke="none" style="font-family:Georgia,serif;font-weight:700">F</text>
             </svg>
             <span class="mc-uv" style="left:6cqw;bottom:5.8cqw;color:var(--mc-accent);font:600 clamp(9.5px,2.2cqw,12px) ui-monospace,Consolas,monospace;letter-spacing:.2em">{{ $uvCode }}</span>
         </div>

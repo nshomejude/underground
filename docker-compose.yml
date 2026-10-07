@@ -1,4 +1,4 @@
-name: underground
+name: fecapme
 
 # Shared PHP service definition (app/php-fpm, horizon, outbox, scheduler, migrate).
 x-php: &php
@@ -6,9 +6,9 @@ x-php: &php
     context: .
     dockerfile: Dockerfile
     target: app
-  image: underground-app:latest
+  image: fecapme-app:latest
   environment: &php-env
-    APP_NAME: "Underground Network"
+    APP_NAME: "FECAPME"
     APP_ENV: "${APP_ENV:-production}"
     APP_KEY: "${APP_KEY:?set APP_KEY — generate one with: php artisan key:generate --show}"
     APP_DEBUG: "${APP_DEBUG:-false}"
@@ -22,8 +22,8 @@ x-php: &php
     DB_PORT: 6432
     DB_PGBOUNCER: "true"
     DB_READ_HOSTS: "${DB_READ_HOSTS:-}"
-    DB_DATABASE: "${DB_DATABASE:-underground}"
-    DB_USERNAME: "${DB_USERNAME:-underground}"
+    DB_DATABASE: "${DB_DATABASE:-fecapme}"
+    DB_USERNAME: "${DB_USERNAME:-fecapme}"
     DB_PASSWORD: "${DB_PASSWORD:?set DB_PASSWORD to match the postgres service}"
     REDIS_CLIENT: phpredis
     REDIS_HOST: redis
@@ -131,7 +131,7 @@ services:
     image: redis:7-alpine
     command: ["redis-server", "--appendonly", "yes"]
     volumes:
-      - underground-redis-data:/data
+      - fecapme-redis-data:/data
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -144,8 +144,8 @@ services:
     environment:
       DB_HOST: postgres
       DB_PORT: 5432
-      DB_NAME: "${DB_DATABASE:-underground}"
-      DB_USER: "${DB_USERNAME:-underground}"
+      DB_NAME: "${DB_DATABASE:-fecapme}"
+      DB_USER: "${DB_USERNAME:-fecapme}"
       DB_PASSWORD: "${DB_PASSWORD:?set DB_PASSWORD to match the postgres service}"
       AUTH_TYPE: scram-sha-256
       LISTEN_PORT: 6432
@@ -160,11 +160,11 @@ services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_DB: "${DB_DATABASE:-underground}"
-      POSTGRES_USER: "${DB_USERNAME:-underground}"
+      POSTGRES_DB: "${DB_DATABASE:-fecapme}"
+      POSTGRES_USER: "${DB_USERNAME:-fecapme}"
       POSTGRES_PASSWORD: "${DB_PASSWORD:?set DB_PASSWORD to match the app service}"
     volumes:
-      - underground-pg-data:/var/lib/postgresql/data
+      - fecapme-pg-data:/var/lib/postgresql/data
       - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
@@ -174,6 +174,6 @@ services:
     restart: unless-stopped
 
 volumes:
-  underground-pg-data:
-  underground-redis-data:
+  fecapme-pg-data:
+  fecapme-redis-data:
   storage-app:

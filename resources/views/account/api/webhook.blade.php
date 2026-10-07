@@ -73,7 +73,7 @@
 
         <section class="ac-panel ac-stack" aria-labelledby="ap-wh-verify">
             <h2 id="ap-wh-verify" class="ac-h3">Verifying signatures</h2>
-            <p class="ac-lead">Each request carries <code>X-Underground-Signature: t=&lt;unix time&gt;,v1=&lt;hex&gt;</code>, where v1 is the HMAC-SHA256 of <code>&lt;t&gt;.&lt;raw body&gt;</code> with your signing secret. Reject timestamps older than five minutes and deduplicate on the event id (<code>X-Underground-Event-Id</code>).</p>
+            <p class="ac-lead">Each request carries <code>X-FECAPME-Signature: t=&lt;unix time&gt;,v1=&lt;hex&gt;</code>, where v1 is the HMAC-SHA256 of <code>&lt;t&gt;.&lt;raw body&gt;</code> with your signing secret. Reject timestamps older than five minutes and deduplicate on the event id (<code>X-FECAPME-Event-Id</code>).</p>
         </section>
     </div>
 </x-account.shell>

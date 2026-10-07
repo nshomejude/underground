@@ -1,4 +1,4 @@
-UNDERGROUND — Power beneath the surface
+FECAPME — Power beneath the surface
 
 {{ strtoupper($heading.(! empty($headingEm) ? ' '.$headingEm : '')) }}
 
@@ -36,6 +36,6 @@ The {{ $appName }} team
 @endif
 
 --
-Questions? Write to info@un-der.com
+Questions? Write to info@fecapme.example
 200 Massachusetts Ave NW, Washington, DC 20001
 (c) {{ now()->year }} {{ $appName }} Inc. | Powered by opesware.com

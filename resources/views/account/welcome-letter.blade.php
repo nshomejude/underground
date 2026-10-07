@@ -21,7 +21,7 @@
                     <div class="ltr-brand">
                         <x-seal :size="76" />
                         <div>
-                            <b>UNDERGROUND</b>
+                            <b>FECAPME</b>
                             <small>Power beneath the surface</small>
                         </div>
                     </div>
@@ -31,7 +31,7 @@
                 <div class="ltr-date">{{ $issuedAt->format('j F Y') }}</div>
                 <div class="ltr-to"><b>{{ $holder }}</b><br>{{ $tierName }} {{ $isOrganisation ? 'affiliate' : 'member' }}</div>
 
-                <h1 class="ltr-h1">Welcome to Underground, <em>{{ $first }}.</em></h1>
+                <h1 class="ltr-h1">Welcome to FECAPME, <em>{{ $first }}.</em></h1>
                 <p>Dear {{ $first }},</p>
 
                 <div class="ltr-cols">
@@ -68,7 +68,7 @@
 
                 <footer class="ltr-foot">
                     <x-seal :size="52" variant="ink" />
-                    <span>Underground Network Inc. &middot; 200 Massachusetts Ave NW, Washington, DC 20001<br>info@un-der.com &middot; +1-571-508-9170 &middot; un-der.com</span>
+                    <span>{{ config('app.legal_name') }} &middot; 200 Massachusetts Ave NW, Washington, DC 20001<br>info@fecapme.example &middot; +1-571-508-9170 &middot; fecapme.example</span>
                 </footer>
             </div>
         </article>

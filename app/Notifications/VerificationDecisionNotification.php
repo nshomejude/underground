@@ -94,7 +94,7 @@ final class VerificationDecisionNotification extends Notification implements Sho
                 'body' => 'Our reviewer has asked a question about your '.$what.'.',
                 'intro' => ['Our reviewer has a question about your '.$what.':', '"'.($this->context['message'] ?? '').'"'],
                 'summary' => [],
-                'outro' => ['Reply to this email or write to info@un-der.com and we will pick the review back up.'],
+                'outro' => ['Reply to this email or write to info@fecapme.example and we will pick the review back up.'],
                 'actionText' => 'View Verification',
                 'url' => $url,
             ],

@@ -13,7 +13,7 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 
 /**
- * Welcome message sent from welcome@un-der.com when a new account registers.
+ * Welcome message sent from welcome@fecapme.example when a new account registers.
  * Rendered through the shared on-brand email layout, with a plain-text
  * alternative for clients that block or strip HTML.
  */
@@ -29,8 +29,8 @@ final class WelcomeMail extends Mailable implements ShouldQueue
     public function envelope(): Envelope
     {
         return new Envelope(
-            from: new Address((string) config('mail.welcome_address', 'welcome@un-der.com'), config('app.name')),
-            replyTo: [new Address((string) config('mail.welcome_address', 'welcome@un-der.com'), config('app.name'))],
+            from: new Address((string) config('mail.welcome_address', 'welcome@fecapme.example'), config('app.name')),
+            replyTo: [new Address((string) config('mail.welcome_address', 'welcome@fecapme.example'), config('app.name'))],
             subject: 'Welcome to '.config('app.name'),
         );
     }

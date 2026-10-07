@@ -7,7 +7,7 @@ namespace Domain\Membership\Entities;
 use Domain\Shared\ValueObjects\Slug;
 
 /**
- * One of the vetted tiers Underground extends to governments, principals,
+ * One of the vetted tiers FECAPME extends to governments, principals,
  * and corporate institutions: "Sovereign Partner", "Principal Circle",
  * "Corporate Affiliate". There is no public checkout — see
  * MembershipApplication for the review flow.

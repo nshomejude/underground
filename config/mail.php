@@ -110,7 +110,7 @@ return [
     |
     */
 
-    'welcome_address' => env('MAIL_WELCOME_ADDRESS', 'welcome@un-der.com'),
+    'welcome_address' => env('MAIL_WELCOME_ADDRESS', 'welcome@fecapme.example'),
 
     'from' => [
         'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),

@@ -40,7 +40,7 @@ final class ApplicationReviewControllerTest extends TestCase
             email: EmailAddress::fromString($email),
             phone: null,
             country: null,
-            statement: 'Requesting consideration for a principal-level advisory relationship with Underground.',
+            statement: 'Requesting consideration for a principal-level advisory relationship with FECAPME.',
         ));
     }
 

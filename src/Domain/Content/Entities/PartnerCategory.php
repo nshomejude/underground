@@ -7,7 +7,7 @@ namespace Domain\Content\Entities;
 use Domain\Shared\ValueObjects\Slug;
 
 /**
- * A category of organisation Underground works alongside, shown on
+ * A category of organisation FECAPME works alongside, shown on
  * /partners. Types, never names.
  */
 final readonly class PartnerCategory

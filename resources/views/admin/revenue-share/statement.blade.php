@@ -20,7 +20,7 @@
 <body>
     <div class="bar"><a href="{{ $back }}">← Retour</a> · <a href="#" onclick="window.print();return false;">Imprimer / PDF</a></div>
     <h1>Relevé de quote-part — {{ $statement['beneficiary']['name'] }}</h1>
-    <p class="muted">FECAPME · période du {{ $statement['period']['from'] }} au {{ $statement['period']['to'] }} · montants en FCFA · édité le {{ now()->format('d/m/Y H:i') }}</p>
+    <p class="muted">{{ config('app.legal_name') }} · période du {{ $statement['period']['from'] }} au {{ $statement['period']['to'] }} · montants en FCFA · édité le {{ now()->format('d/m/Y H:i') }}</p>
 
     <table>
         <thead>

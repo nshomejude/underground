@@ -49,8 +49,8 @@
     $sides = [
         ['h', 7, 19.2, 277.8], ['h', 203, 19.2, 277.8], ['v', 7, 19.2, 190.8], ['v', 290, 19.2, 190.8],
     ];
-    $watermarkLine = str_repeat('UNDERGROUND · ', 16);
-    $micro = str_repeat('UNDERGROUND NETWORK · AUTHENTIC · '.$certificate->serial.' · ', 6);
+    $watermarkLine = str_repeat('FECAPME · ', 16);
+    $micro = str_repeat('FECAPME · AUTHENTIC · '.$certificate->serial.' · ', 6);
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -58,7 +58,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <x-seo-head title="Certificate of Membership" description="Your Underground Network certificate of membership." :site-setting="app(\Domain\Content\Repositories\SiteSettingRepository::class)->current()" />
+    <x-seo-head title="Certificate of Membership" description="Your FECAPME certificate of membership." :site-setting="app(\Domain\Content\Repositories\SiteSettingRepository::class)->current()" />
 
     @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
         @fonts
@@ -158,7 +158,7 @@
                             <text x="-40" y="{{ $row * 5 - 40 }}" textLength="420">{{ $watermarkLine }}</text>
                         @endfor
                     </g>
-                    <text class="mono" x="148.5" y="158" text-anchor="middle">U</text>
+                    <text class="mono" x="148.5" y="158" text-anchor="middle">F</text>
                     <g class="draw">
                         <rect x="4.5" y="4.5" width="288" height="201" fill="none" class="gold" stroke-width="0.5"/>
                         <rect x="4" y="4" width="289" height="202" fill="none" class="gold" stroke-width="0.15"/>
@@ -179,12 +179,12 @@
                 </svg>
 
                 <div class="content">
-                    <p class="brand"><b>Underground</b> Network</p>
+                    <p class="brand"><b>FECAPME</b></p>
                     <h1 class="foil">Certificate of Membership</h1>
                     <div class="orn"><i></i><s></s><i></i></div>
                     <p class="lead">This certifies that</p>
                     <div class="name{{ $longName ? ' long' : '' }}">{{ $holder }}</div>
-                    <p class="body">is a duly admitted member of the Underground Network, holding membership in the <strong>{{ $tierName }}</strong>, with all the privileges, access and obligations conferred by the Network's charter.</p>
+                    <p class="body">is a duly admitted member of {{ config('app.legal_name') }}, holding membership in the <strong>{{ $tierName }}</strong>, with all the privileges, access and obligations conferred by the Network's charter.</p>
                     <div class="meta">
                         <div><span class="k">Tier</span><span class="v">{{ $tierName }}</span></div>
                         <div><span class="k">Member ID</span><span class="v id">{{ $memberId }}</span></div>
@@ -200,7 +200,7 @@
                 </div>
 
                 <div class="sealwrap">
-                    <img src="{{ asset('images/seal/seal-gold@2x.png') }}" width="480" height="480" alt="Underground Network seal">
+                    <img src="{{ asset('images/seal/seal-gold@2x.png') }}" width="480" height="480" alt="FECAPME seal">
                 </div>
 
                 <div class="qrbox">

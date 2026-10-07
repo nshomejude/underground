@@ -161,10 +161,10 @@
                 } else { done('Copy is not available. Select the codes manually.'); }
             });
             if (dl) dl.addEventListener('click', function () {
-                var blob = new Blob(['Underground Network recovery codes\n\n' + dl.getAttribute('data-codes') + '\n\nEach code works once. Keep this file private.\n'], { type: 'text/plain' });
+                var blob = new Blob(['FECAPME recovery codes\n\n' + dl.getAttribute('data-codes') + '\n\nEach code works once. Keep this file private.\n'], { type: 'text/plain' });
                 var a = document.createElement('a');
                 a.href = URL.createObjectURL(blob);
-                a.download = 'underground-recovery-codes.txt';
+                a.download = 'fecapme-recovery-codes.txt';
                 document.body.appendChild(a); a.click(); a.remove();
                 setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
                 status.textContent = 'Recovery codes downloaded.';

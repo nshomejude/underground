@@ -20,7 +20,7 @@
 </head>
 <body>
 <div class="card">
-    <div class="band"><b>FECAPME</b><span>MEMBERSHIP CARD</span></div>
+    <div class="band"><b>{{ config('app.legal_name') }}</b><span>MEMBERSHIP CARD</span></div>
     <div class="body">
         <p class="name">{{ $name }}</p>
         @if ($company !== '')<div class="k">Company</div><div class="v">{{ $company }}</div>@endif

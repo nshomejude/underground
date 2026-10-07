@@ -8,7 +8,7 @@ use Illuminate\Database\Seeder;
 use Infrastructure\Persistence\Eloquent\Models\MembershipTierRecord;
 
 /**
- * Seeds the three vetted membership tiers Underground extends to
+ * Seeds the three vetted membership tiers FECAPME extends to
  * governments, principals, and corporate institutions.
  */
 final class MembershipTierSeeder extends Seeder

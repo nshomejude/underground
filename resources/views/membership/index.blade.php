@@ -5,7 +5,7 @@
         </x-section-heading>
 
         <p class="max-w-2xl text-base leading-relaxed text-body">
-            Underground extends three vetted tiers to governments, principals, and corporate
+            FECAPME extends three vetted tiers to governments, principals, and corporate
             institutions. There is no public checkout &mdash; every application is reviewed by a partner
             before a tier is granted.
         </p>

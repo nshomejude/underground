@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Hash;
  *
  * This is a well-known placeholder credential, not a real secret:
  *
- *   Staff admin   admin@underground.example / admin-password
+ *   Staff admin   admin@fecapme.example / admin-password
  */
 final class AdminUserSeeder extends Seeder
 {
@@ -23,9 +23,9 @@ final class AdminUserSeeder extends Seeder
     public function run(): void
     {
         $user = User::query()->firstOrCreate(
-            ['email' => 'admin@underground.example'],
+            ['email' => 'admin@fecapme.example'],
             [
-                'name' => 'Underground Staff Admin',
+                'name' => 'FECAPME Staff Admin',
                 'password' => Hash::make(self::DEMO_PASSWORD),
                 'email_verified_at' => now(),
             ],

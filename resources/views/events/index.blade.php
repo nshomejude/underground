@@ -53,5 +53,5 @@
         ]"
     />
 
-    <x-cta-band tone="ink" heading="Request an invitation." text="Tell us who you are and which forum interests you." primary-label="Request an Invitation" primary-href="mailto:business@un-der.com?subject=Event%20invitation%20request" />
+    <x-cta-band tone="ink" heading="Request an invitation." text="Tell us who you are and which forum interests you." primary-label="Request an Invitation" primary-href="mailto:business@fecapme.example?subject=Event%20invitation%20request" />
 </x-layout>

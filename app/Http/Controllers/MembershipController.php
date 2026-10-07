@@ -92,7 +92,7 @@ final class MembershipController extends Controller
         $membershipTier = $this->tiers->bySlug($tier);
 
         if ($membershipTier === null) {
-            throw new NotFoundHttpException(sprintf('"%s" is not a membership tier Underground extends.', $tier));
+            throw new NotFoundHttpException(sprintf('"%s" is not a membership tier FECAPME extends.', $tier));
         }
 
         return view('membership.apply', [
@@ -103,7 +103,7 @@ final class MembershipController extends Controller
     public function store(string $tier, StoreMembershipApplicationRequest $request): RedirectResponse
     {
         if ($this->tiers->bySlug($tier) === null) {
-            throw new NotFoundHttpException(sprintf('"%s" is not a membership tier Underground extends.', $tier));
+            throw new NotFoundHttpException(sprintf('"%s" is not a membership tier FECAPME extends.', $tier));
         }
 
         $validated = $request->validated();

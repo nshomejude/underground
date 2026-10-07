@@ -43,7 +43,7 @@ final class TwoFactorChangedNotification extends Notification implements ShouldQ
             intro: [$line],
             actionText: 'Review Security Settings',
             actionUrl: route('account.security'),
-            outro: ['If this was you, no action is needed. If it was not, reset your password now and write to info@un-der.com so we can secure your account.'],
+            outro: ['If this was you, no action is needed. If it was not, reset your password now and write to info@fecapme.example so we can secure your account.'],
             eyebrow: 'Security notice',
             preheader: $line,
         );

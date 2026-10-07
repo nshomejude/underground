@@ -8,7 +8,7 @@
         </div>
 
         <p class="text-base leading-relaxed text-body">
-            This Privacy Policy explains what information Underground Network collects through this
+            This Privacy Policy explains what information FECAPME collects through this
             website, how we use it, and the choices you have. We collect no more than is necessary to
             evaluate and respond to a confidential inquiry or membership application.
         </p>
@@ -79,7 +79,7 @@
             <x-section-heading>Contact</x-section-heading>
             <p class="text-sm leading-relaxed text-body">
                 Data requests and privacy questions can be directed to
-                <a href="mailto:privacy@underground-network.example" class="text-gold hover:text-gold-bright">privacy@underground-network.example</a>.
+                <a href="mailto:privacy@fecapme.example" class="text-gold hover:text-gold-bright">privacy@fecapme.example</a>.
             </p>
         </div>
     </section>

@@ -13,7 +13,7 @@ return new class extends Migration
      *
      * A MembershipApplication mirrors ConfidentialInquiry's aggregate shape:
      * submitted -> under_review -> approved / declined. References carry the
-     * "UGM-" prefix (e.g. UGM-2026-7KQ4XB) to distinguish them from
+     * "FCP-" prefix (e.g. FCP-2026-7KQ4XB) to distinguish them from
      * confidential-inquiry references ("UG-").
      */
     public function up(): void

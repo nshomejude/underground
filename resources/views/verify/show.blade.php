@@ -12,7 +12,7 @@
     $states = [
         'valid' => [
             'col' => '#8FCB9B', 'title' => 'Credential verified', 'pill' => 'Valid', 'pillIcon' => 'badge-check',
-            'text' => 'This credential was issued by Underground Network and is in good standing.',
+            'text' => 'This credential was issued by FECAPME and is in good standing.',
             'guideTitle' => 'You can rely on this credential', 'guideIcon' => 'shield-check',
             'guide' => ['Compare the name and serial above with the card or certificate you were shown.', 'If they match, no further action is needed.'],
             'kinds' => ['done', 'done', 'done', 'done', 'done'],
@@ -24,7 +24,7 @@
             'col' => '#E3A857', 'title' => 'Credential expired', 'pill' => 'Expired', 'pillIcon' => 'clock',
             'text' => 'This credential is genuine, but its validity period has ended.',
             'guideTitle' => 'Do not treat it as current', 'guideIcon' => 'triangle-alert',
-            'guide' => ['Ask the holder for their renewed card or certificate.', 'You may confirm renewal with Underground Network using the Report a problem link below.'],
+            'guide' => ['Ask the holder for their renewed card or certificate.', 'You may confirm renewal with FECAPME using the Report a problem link below.'],
             'kinds' => ['done', 'done', 'done', 'warn', 'done'],
             'detail' => ['Token parsed', 'Serial found', 'Fingerprint '.$fp, 'Past valid-through date', 'Not listed'],
             'stat' => ['Done', 'Found', 'Valid', 'Expired', 'Clear'],
@@ -32,7 +32,7 @@
         ],
         'revoked' => [
             'col' => '#E57A6E', 'title' => 'Credential revoked', 'pill' => 'Revoked', 'pillIcon' => 'ban',
-            'text' => 'Underground Network has withdrawn this credential. It must not be accepted.',
+            'text' => 'FECAPME has withdrawn this credential. It must not be accepted.',
             'guideTitle' => 'Do not accept this credential', 'guideIcon' => 'ban',
             'guide' => ['Decline any benefit, access or recognition tied to it.', 'Do not confront the holder. Tell us through Report a problem so we can follow up.'],
             'kinds' => ['done', 'done', 'done', 'done', 'fail'],
@@ -42,9 +42,9 @@
         ],
         'not_found' => [
             'col' => '#E57A6E', 'title' => 'No matching credential', 'pill' => 'Not found', 'pillIcon' => 'search-x',
-            'text' => 'We could not find this credential in the Underground registry. It may be mistyped, damaged or not genuine.',
+            'text' => 'We could not find this credential in the FECAPME registry. It may be mistyped, damaged or not genuine.',
             'guideTitle' => 'Treat it as unverified', 'guideIcon' => 'circle-x',
-            'guide' => ['Check the address bar reads un-der.com, then scan the code again.', 'If it still fails, do not accept the credential and report it.'],
+            'guide' => ['Check the address bar reads fecapme.example, then scan the code again.', 'If it still fails, do not accept the credential and report it.'],
             'kinds' => ['done', 'fail', 'skip', 'skip', 'skip'],
             'detail' => ['Token parsed', 'No record for token', 'Not checked', 'Not checked', 'Not checked'],
             'stat' => ['Done', 'Not found', 'Skipped', 'Skipped', 'Skipped'],
@@ -58,7 +58,7 @@
     $liveText = $s['title'].'. '.$s['text'].' '.$s['guideTitle'].'.';
 @endphp
 
-<x-layout title="Verify a Credential" description="Verify an Underground membership credential.">
+<x-layout title="Verify a Credential" description="Verify an FECAPME membership credential.">
     @include('verify._sprite')
 
     <style>
@@ -156,7 +156,7 @@
         <div class="intro">
             <div class="eyebrow">Credential verification</div>
             <h1 id="vf-h1">{{ $s['title'] }}</h1>
-            <p>Every Underground membership card and certificate carries a seal that can be checked against our registry.</p>
+            <p>Every FECAPME membership card and certificate carries a seal that can be checked against our registry.</p>
             <div class="chips">
                 <span class="chip"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><span>{{ $host }}/verify/{{ $maskedToken }}</span></span>
                 <span class="chip"><svg class="ic" aria-hidden="true"><use href="#i-qr-code"/></svg><span>Token {{ $maskedToken }}</span></span>
@@ -242,7 +242,7 @@
         </section>
 
         <div class="notes">
-            <div class="note phish"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg><p><strong>Always confirm the address bar reads un-der.com.</strong> We never ask for passwords, payments or personal details on a verification page.</p></div>
+            <div class="note phish"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg><p><strong>Always confirm the address bar reads fecapme.example.</strong> We never ask for passwords, payments or personal details on a verification page.</p></div>
             <div class="note"><svg class="ic" aria-hidden="true"><use href="#i-lock"/></svg><p>We show the minimum needed to verify. No contact details are ever displayed.</p></div>
         </div>
     </section>

@@ -38,7 +38,7 @@ final class PasswordChangedNotification extends Notification implements ShouldQu
             intro: ['The password for your '.config('app.name').' account was just changed.'],
             actionText: 'Reset Password',
             actionUrl: route('password.request'),
-            outro: ['If this was you, no action is needed. If it was not, reset your password now and write to info@un-der.com so we can secure your account.'],
+            outro: ['If this was you, no action is needed. If it was not, reset your password now and write to info@fecapme.example so we can secure your account.'],
             eyebrow: 'Security notice',
             preheader: 'Your account password was changed.',
         );

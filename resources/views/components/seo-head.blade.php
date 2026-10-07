@@ -14,7 +14,7 @@
     $isError = $routeName === null && ! $isHome;
 
     $fullTitle = $isHome
-        ? ($siteSetting->metaTitle && $siteSetting->metaTitle !== 'Underground Network' ? $siteSetting->metaTitle : config('seo.default_title'))
+        ? ($siteSetting->metaTitle && $siteSetting->metaTitle !== 'FECAPME' ? $siteSetting->metaTitle : config('seo.default_title'))
         : ($title ? $title.' — '.$siteName : $siteName);
 
     $metaDescription = $description

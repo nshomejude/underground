@@ -46,13 +46,23 @@ final class WebhookSender
                 $options['curl'] = [CURLOPT_RESOLVE => [$target['host'].':'.$target['port'].':'.implode(',', $target['ips'])]];
             }
 
-            $response = Http::withHeaders([
-                'User-Agent' => 'Underground-Webhooks/1.0',
-                'X-Underground-Event' => $delivery->event_type,
-                'X-Underground-Event-Id' => $delivery->event_uuid,
-                'X-Underground-Delivery' => (string) $delivery->id,
-                'X-Underground-Signature' => WebhookSignature::header($endpoint->secret, $timestamp, $body),
-            ])->withBody($body, 'application/json')
+            $headers = [
+                'User-Agent' => 'FECAPME-Webhooks/1.0',
+                'X-FECAPME-Event' => $delivery->event_type,
+                'X-FECAPME-Event-Id' => $delivery->event_uuid,
+                'X-FECAPME-Delivery' => (string) $delivery->id,
+                'X-FECAPME-Signature' => WebhookSignature::header($endpoint->secret, $timestamp, $body),
+            ];
+            if ((bool) config('api.webhooks.legacy_headers', true)) {
+                // Deprecated: receivers built before the platform was renamed to FECAPME verify
+                // the old X-Underground-* names. They carry identical values and will be dropped
+                // once api.webhooks.legacy_headers is switched off (see docs/api/webhooks.md).
+                foreach (['Event', 'Event-Id', 'Delivery', 'Signature'] as $suffix) {
+                    $headers['X-Underground-'.$suffix] = $headers['X-FECAPME-'.$suffix];
+                }
+            }
+
+            $response = Http::withHeaders($headers)->withBody($body, 'application/json')
                 ->timeout((int) config('api.webhooks.timeout_seconds', 10))
                 ->withOptions($options)
                 ->post($endpoint->url);

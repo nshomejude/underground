@@ -36,7 +36,7 @@ final class MembershipNotificationsTest extends TestCase
             email: EmailAddress::fromString($email),
             phone: null,
             country: 'Nigeria',
-            statement: 'Requesting consideration for a principal-level advisory relationship with Underground.',
+            statement: 'Requesting consideration for a principal-level advisory relationship with FECAPME.',
         ));
     }
 
@@ -48,7 +48,7 @@ final class MembershipNotificationsTest extends TestCase
             'applicant_name' => 'Amara Diallo',
             'email' => 'amara@example.com',
             'country' => 'Nigeria',
-            'statement' => 'Requesting consideration for a principal-level advisory relationship with Underground.',
+            'statement' => 'Requesting consideration for a principal-level advisory relationship with FECAPME.',
         ])->assertRedirect();
 
         Notification::assertSentOnDemand(MembershipStatusNotification::class, function ($notification, $channels, $notifiable) {

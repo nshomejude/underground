@@ -11,7 +11,7 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
-        <title>{{ $title ? $title . ' — Admin — ' . config('app.name', 'Underground Network') : 'Admin — ' . config('app.name', 'Underground Network') }}</title>
+        <title>{{ $title ? $title . ' — Admin — ' . config('app.name', 'FECAPME') : 'Admin — ' . config('app.name', 'FECAPME') }}</title>
 
         {{-- Blocking, pre-paint: apply a previously-saved theme choice
              before first render so switching themes never flashes the

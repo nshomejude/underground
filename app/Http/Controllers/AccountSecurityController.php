@@ -22,7 +22,7 @@ final class AccountSecurityController extends Controller
         $setup = null;
 
         if ($user->hasPendingTwoFactorSetup() && ($secret = $user->twoFactorSecret()) !== null) {
-            $issuer = (string) config('app.name', 'Underground Network');
+            $issuer = (string) config('app.name', 'FECAPME');
             $setup = [
                 'key' => trim(chunk_split($secret, 4, ' ')),
                 'qr' => Qr::svg(Totp::uri($user->email, $secret, $issuer)),

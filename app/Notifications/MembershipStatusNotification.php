@@ -110,7 +110,7 @@ final class MembershipStatusNotification extends Notification implements ShouldQ
                     "Thank you for applying for {$tier} membership. After careful review, we are unable to offer membership at this time.",
                     'This is not a reflection on your standing. Our tiers are extended to a deliberately small number of applicants.',
                 ],
-                'outro' => ['You are welcome to write to info@un-der.com if you would like to discuss the decision, and you may apply again in future.'],
+                'outro' => ['You are welcome to write to info@fecapme.example if you would like to discuss the decision, and you may apply again in future.'],
                 'actionText' => 'Review Your Application',
                 'actionUrl' => $trackUrl,
             ],

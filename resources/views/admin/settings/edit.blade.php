@@ -55,7 +55,7 @@
             <x-admin.field name="meta_title" label="Default Meta Title" :value="$setting->metaTitle" />
             <x-admin.textarea-field name="meta_description" label="Default Meta Description" rows="3" :value="$setting->metaDescription" />
             <x-admin.field name="og_image_url" label="Social Share Image URL" :value="$setting->ogImageUrl" :required="false" placeholder="https://.../share-card.jpg" />
-            <x-admin.field name="twitter_handle" label="X / Twitter Handle" :value="$setting->twitterHandle" :required="false" placeholder="@underground" />
+            <x-admin.field name="twitter_handle" label="X / Twitter Handle" :value="$setting->twitterHandle" :required="false" placeholder="@fecapme" />
         </fieldset>
 
         <fieldset class="flex flex-col gap-4 rounded-adm border border-hairline bg-surface px-5 py-6 shadow-adm-xs sm:px-8 sm:py-8">

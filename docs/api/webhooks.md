@@ -22,17 +22,20 @@ are not followed, and the connection is pinned to the validated IP (DNS-rebindin
 ```
 POST <your url>
 Content-Type: application/json
-User-Agent: Underground-Webhooks/1.0
-X-Underground-Event: dues.invoice.paid.v1
-X-Underground-Event-Id: 9b2f...            (stable across retries: use it to deduplicate)
-X-Underground-Delivery: 1842
-X-Underground-Signature: t=1791360000,v1=5d41402abc4b2a76b9719d911017c592...
+User-Agent: FECAPME-Webhooks/1.0
+X-FECAPME-Event: dues.invoice.paid.v1
+X-FECAPME-Event-Id: 9b2f...            (stable across retries: use it to deduplicate)
+X-FECAPME-Delivery: 1842
+X-FECAPME-Signature: t=1791360000,v1=5d41402abc4b2a76b9719d911017c592...
 
 {"id":"9b2f...","type":"dues.invoice.paid.v1","created_at":"2026-10-07T09:12:44+01:00","data":{...}}
 ```
 
-> The header prefix is still `X-Underground-*` (inherited platform name); it will be renamed only in a
-> new major version.
+> **Legacy headers (deprecated).** Before the platform was renamed to FECAPME the headers were named
+> `X-Underground-Event`, `X-Underground-Event-Id`, `X-Underground-Delivery` and `X-Underground-Signature`.
+> They are still sent alongside the `X-FECAPME-*` headers, with identical values, while the
+> `api.webhooks.legacy_headers` setting (env `WEBHOOKS_LEGACY_HEADERS`, default `true`) is on. Move your
+> receiver to the `X-FECAPME-*` names; the legacy copies will be switched off in a later release.
 
 ## Verifying the signature
 
@@ -45,7 +48,7 @@ function fecapme_verify(string $secret, string $header, string $body, int $toler
     if (abs(time() - (int) $m[1]) > $tolerance) return false;
     return hash_equals(hash_hmac('sha256', $m[1].'.'.$body, $secret), $m[2]);
 }
-$ok = fecapme_verify(getenv('WEBHOOK_SECRET'), $_SERVER['HTTP_X_UNDERGROUND_SIGNATURE'] ?? '', file_get_contents('php://input'));
+$ok = fecapme_verify(getenv('WEBHOOK_SECRET'), $_SERVER['HTTP_X_FECAPME_SIGNATURE'] ?? '', file_get_contents('php://input'));
 ```
 
 ```js
@@ -62,7 +65,7 @@ export function verify(secret, header, rawBody, tolerance = 300) {
 
 Answer any `2xx` within 10 seconds. Otherwise the delivery is retried up to 6 attempts in total, waiting
 1 min, 5 min, 30 min, 2 h, then 6 h. Unsafe URLs are not retried. Delivery is at-least-once and not
-ordered: deduplicate on `X-Underground-Event-Id` and use the payload timestamps.
+ordered: deduplicate on `X-FECAPME-Event-Id` and use the payload timestamps.
 
 ## Event catalogue
 
@@ -109,7 +112,7 @@ offered as webhooks.
 
 ```js
 app.post('/hooks/fecapme', express.raw({ type: 'application/json' }), (req, res) => {
-  if (!verify(process.env.WEBHOOK_SECRET, req.get('X-Underground-Signature'), req.body.toString())) return res.sendStatus(400);
+  if (!verify(process.env.WEBHOOK_SECRET, req.get('X-FECAPME-Signature'), req.body.toString())) return res.sendStatus(400);
   const evt = JSON.parse(req.body);
   if (seen(evt.id)) return res.sendStatus(200);
   if (evt.type === 'dues.invoice.paid.v1') markPaid(evt.data.invoice_id, evt.data.amount_minor);

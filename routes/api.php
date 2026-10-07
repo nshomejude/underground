@@ -40,7 +40,7 @@ use Interfaces\Http\Api\V1\Controllers\SectorController;
 Route::prefix('v1')->name('api.v1.')->group(function (): void {
     Route::get('/', fn () => response()->json([
         'data' => [
-            'service' => 'underground-network',
+            'service' => 'fecapme',
             'version' => 'v1',
             'status' => 'in-development',
         ],

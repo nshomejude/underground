@@ -14,14 +14,14 @@ final class MembershipReferenceTest extends TestCase
     {
         $reference = MembershipReference::generate(2026);
 
-        $this->assertMatchesRegularExpression('/^UGM-2026-[A-HJ-NP-Z2-9]{6}$/', $reference->value);
+        $this->assertMatchesRegularExpression('/^FCP-2026-[A-HJ-NP-Z2-9]{6}$/', $reference->value);
     }
 
     public function test_from_string_normalises_case_and_whitespace(): void
     {
-        $reference = MembershipReference::fromString('  ugm-2026-7kq4xb  ');
+        $reference = MembershipReference::fromString('  fcp-2026-7kq4xb  ');
 
-        $this->assertSame('UGM-2026-7KQ4XB', $reference->value);
+        $this->assertSame('FCP-2026-7KQ4XB', $reference->value);
     }
 
     public function test_from_string_rejects_an_invalid_value(): void
@@ -29,5 +29,12 @@ final class MembershipReferenceTest extends TestCase
         $this->expectException(DomainException::class);
 
         MembershipReference::fromString('UG-2026-7KQ4XB');
+    }
+
+    public function test_legacy_ugm_references_still_parse(): void
+    {
+        $reference = MembershipReference::fromString('ugm-2026-7kq4xb');
+
+        $this->assertSame('UGM-2026-7KQ4XB', $reference->value);
     }
 }

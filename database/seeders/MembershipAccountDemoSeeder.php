@@ -22,8 +22,8 @@ use Illuminate\Support\Facades\Hash;
  *
  * These are well-known placeholder credentials, not real secrets:
  *
- *   Approved member  approved.member@underground.example / member-password
- *   Pending member   pending.member@underground.example  / member-password
+ *   Approved member  approved.member@fecapme.example / member-password
+ *   Pending member   pending.member@fecapme.example  / member-password
  */
 final class MembershipAccountDemoSeeder extends Seeder
 {
@@ -38,7 +38,7 @@ final class MembershipAccountDemoSeeder extends Seeder
     /** Demonstrates the "approved, shows the real card" /account state. */
     private function seedApprovedMember(ApplyForMembership $apply, ApproveMembershipApplication $approve): void
     {
-        $email = 'approved.member@underground.example';
+        $email = 'approved.member@fecapme.example';
 
         User::query()->create([
             'name' => 'Isabelle Fontaine-Whitmore',
@@ -65,7 +65,7 @@ final class MembershipAccountDemoSeeder extends Seeder
     /** Demonstrates the "still under review" /account state. */
     private function seedPendingMember(ApplyForMembership $apply): void
     {
-        $email = 'pending.member@underground.example';
+        $email = 'pending.member@fecapme.example';
 
         User::query()->create([
             'name' => 'Marcus Reyes',

@@ -7,7 +7,7 @@ namespace Domain\Content\Entities;
 use Domain\Shared\ValueObjects\Slug;
 
 /**
- * A vertical Underground operates in. Rendered as an image tile in the
+ * A vertical FECAPME operates in. Rendered as an image tile in the
  * "Sectors we serve" rail.
  */
 final readonly class Sector

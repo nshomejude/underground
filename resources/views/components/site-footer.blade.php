@@ -41,7 +41,7 @@
                     A global network delivering discreet, high-conviction execution across sectors and borders.
                 </p>
                 <ul class="flex flex-col gap-1.5 text-sm text-body">
-                    <li><a href="mailto:info@un-der.com" class="transition-colors hover:text-gold">info@un-der.com</a></li>
+                    <li><a href="mailto:info@fecapme.example" class="transition-colors hover:text-gold">info@fecapme.example</a></li>
                     <li><a href="tel:+15715089170" class="transition-colors hover:text-gold">+1-571-508-9170</a></li>
                     <li class="text-muted">Washington, DC &middot; Douala &middot; Abidjan &middot; Lagos &middot; Paris</li>
                 </ul>
@@ -73,7 +73,7 @@
 
         <div class="mt-12 flex flex-col items-center gap-2 border-t border-border pt-6 text-center sm:flex-row sm:justify-between sm:text-left">
             <p class="text-[11px] uppercase tracking-widest text-muted">
-                &copy; {{ now()->year }} {{ $siteSetting->siteName }} Inc. All rights reserved.
+                &copy; {{ now()->year }} {{ config('app.legal_name') }}. All rights reserved.
             </p>
             <div class="flex flex-col items-center gap-1 sm:items-end">
                 @if ($siteSetting->footerNote)

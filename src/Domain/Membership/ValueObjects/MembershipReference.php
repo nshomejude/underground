@@ -11,13 +11,14 @@ use Stringable;
  * The only handle an applicant is given for a membership application.
  * Deliberately opaque and non-sequential — nothing about it reveals volume.
  *
- * Shape: UGM-2026-7KQ4XB
+ * Shape: FCP-2026-7KQ4XB. References issued before the FECAPME rename use the
+ * legacy "UGM-" prefix; they are still accepted so existing applicants can track them.
  */
 final readonly class MembershipReference implements Stringable
 {
     private const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
-    private const PATTERN = '/^UGM-\d{4}-[A-HJ-NP-Z2-9]{6}$/';
+    private const PATTERN = '/^(FCP|UGM)-\d{4}-[A-HJ-NP-Z2-9]{6}$/';
 
     private function __construct(public string $value) {}
 
@@ -41,7 +42,7 @@ final readonly class MembershipReference implements Stringable
             $suffix .= self::ALPHABET[random_int(0, $max)];
         }
 
-        return new self(sprintf('UGM-%04d-%s', $year, $suffix));
+        return new self(sprintf('FCP-%04d-%s', $year, $suffix));
     }
 
     public function __toString(): string

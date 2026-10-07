@@ -51,7 +51,7 @@ final class MembershipControllerTest extends TestCase
         $response->assertSessionHas('reference');
 
         $reference = $response->getSession()->get('reference');
-        $this->assertMatchesRegularExpression('/^UGM-\d{4}-[A-Z0-9]{6}$/', $reference);
+        $this->assertMatchesRegularExpression('/^FCP-\d{4}-[A-Z0-9]{6}$/', $reference);
 
         $stored = (app(TrackMembershipApplication::class))($reference);
         $this->assertNotNull($stored);

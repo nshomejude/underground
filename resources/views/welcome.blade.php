@@ -48,7 +48,7 @@
                     <div class="pointer-events-none absolute inset-x-6 bottom-0 top-10 rounded-full bg-gold/15 blur-3xl" aria-hidden="true"></div>
                     <img
                         src="{{ $founderPortraitSrc }}"
-                        alt="Portrait of the Underground founder"
+                        alt="Portrait of the FECAPME founder"
                         class="portrait-fade relative z-10 h-auto max-h-[28rem] w-auto max-w-full object-contain object-bottom drop-shadow-[0_24px_40px_rgba(0,0,0,0.55)] sm:max-h-[34rem] lg:max-h-[40rem]"
                         width="1000"
                         height="1402"

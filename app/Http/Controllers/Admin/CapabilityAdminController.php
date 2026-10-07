@@ -14,7 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 /**
- * Staff-facing CRUD over the disciplines Underground sells. There is no
+ * Staff-facing CRUD over the disciplines FECAPME sells. There is no
  * public-facing equivalent — see App\Http\Controllers\CapabilityController
  * for the read-only marketing page this content feeds.
  */

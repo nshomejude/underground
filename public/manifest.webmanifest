@@ -1,7 +1,7 @@
 {
-  "name": "Underground Network — Member Area",
-  "short_name": "Underground",
-  "description": "Your Underground membership card, certificate and member services.",
+  "name": "FECAPME — Member Area",
+  "short_name": "FECAPME",
+  "description": "Your FECAPME membership card, certificate and member services.",
   "id": "/account",
   "start_url": "/account?source=pwa",
   "scope": "/",

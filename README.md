@@ -1,8 +1,8 @@
-# Underground Network Inc.
+# FECAPME
 
 > Power beneath the surface.
 
-The platform behind Underground Network Inc. — a global strategic advisory and
+The platform behind FECAPME — a global strategic advisory and
 influence firm. Built as an **API-first, domain-driven** Laravel application on
 MySQL: the JSON API is the product, and the marketing site is one of its clients.
 
@@ -77,7 +77,7 @@ server-rendered pages — see the `Interfaces\Http\Api\V1` roadmap item).
 
 ## Membership
 
-Underground extends a small number of vetted membership tiers. There is no
+FECAPME extends a small number of vetted membership tiers. There is no
 public checkout — every applicant is reviewed by hand before a tier is
 granted, so the write path is a review queue, not a payment flow.
 
@@ -87,7 +87,7 @@ granted, so the write path is a review queue, not a payment flow.
   `POST /membership/apply/{tier}` form) submits an application against one
   tier. It is rate-limited to 10 requests/minute per client, validated
   through `ApplyForMembershipRequest`, and returns the application's opaque
-  `MembershipReference` (e.g. `UGM-2026-7KQ4XB`) on success.
+  `MembershipReference` (e.g. `FCP-2026-7KQ4XB`) on success.
 - `GET /api/v1/membership/applications/{reference}` tracks an application by
   that reference, returning `404` if it doesn't exist.
 
@@ -110,7 +110,7 @@ php artisan key:generate
 Create the schema, then serve:
 
 ```bash
-mysql -uroot -e "CREATE DATABASE IF NOT EXISTS underground CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+mysql -uroot -e "CREATE DATABASE IF NOT EXISTS fecapme CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 ```
 
 ```bash
@@ -234,4 +234,4 @@ guessing at, plus real secrets no repo can supply:
 
 ---
 
-© 2026 Underground Network Inc. All rights reserved.
+© 2026 FECAPME All rights reserved.

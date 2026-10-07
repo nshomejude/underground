@@ -8,7 +8,7 @@ use Illuminate\Database\Seeder;
 use Infrastructure\Persistence\Eloquent\Models\CapabilityRecord;
 
 /**
- * Seeds the eight disciplines Underground sells, from the content brief.
+ * Seeds the eight disciplines FECAPME sells, from the content brief.
  * The first three are featured on the landing page.
  */
 final class CapabilitySeeder extends Seeder

@@ -20,13 +20,13 @@ final class SiteSettingSeeder extends Seeder
         }
 
         SiteSettingRecord::query()->create([
-            'site_name' => 'Underground Network',
+            'site_name' => 'FECAPME',
             'site_tagline' => 'Power Beneath The Surface',
-            'contact_email' => 'info@un-der.com',
+            'contact_email' => 'contact@fecapme.example',
             'contact_phone' => '+1-571-508-9170',
             'social_links' => [],
             'footer_note' => null,
-            'meta_title' => 'Underground Network | Global Strategic Advisory & Influence Firm',
+            'meta_title' => 'FECAPME | Global Strategic Advisory & Influence Firm',
             'meta_description' => 'A global network delivering discreet, high-conviction execution across sectors and borders.',
             'og_image_url' => null,
             'twitter_handle' => null,

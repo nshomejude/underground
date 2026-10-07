@@ -27,7 +27,7 @@ final class WelcomeEmailTest extends TestCase
         ])->assertRedirect();
 
         Mail::assertQueued(WelcomeMail::class, function (WelcomeMail $mail): bool {
-            return $mail->hasTo('ada@example.com') && $mail->envelope()->from->address === 'welcome@un-der.com';
+            return $mail->hasTo('ada@example.com') && $mail->envelope()->from->address === 'welcome@fecapme.example';
         });
     }
 

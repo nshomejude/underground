@@ -85,7 +85,7 @@
         <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
         <meta name="mobile-web-app-capable" content="yes">
         <meta name="apple-mobile-web-app-capable" content="yes">
-        <meta name="apple-mobile-web-app-title" content="Underground">
+        <meta name="apple-mobile-web-app-title" content="FECAPME">
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
         <style>@view-transition { navigation: auto; }</style>
 
@@ -103,9 +103,9 @@
             <aside class="ac-side" id="ac-side" aria-label="Member menu">
                 <span class="ac-grab" aria-hidden="true"></span>
                 <div class="ac-side-head">
-                    <a href="{{ route('account.show') }}" class="ac-brand" aria-label="Underground member area">
-                        <span class="ac-mono" aria-hidden="true">U</span>
-                        <span><b>Underground</b><small>Member Network</small></span>
+                    <a href="{{ route('account.show') }}" class="ac-brand" aria-label="FECAPME member area">
+                        <span class="ac-mono" aria-hidden="true">F</span>
+                        <span><b>FECAPME</b><small>Member Network</small></span>
                     </a>
                     <button type="button" class="ac-iconbtn ac-close" data-ac-close aria-label="Close menu"><x-icon name="x" /></button>
                 </div>
@@ -144,7 +144,7 @@
 
             <div class="ac-main">
                 <header class="ac-mbar">
-                    <a href="{{ route('account.show') }}" class="ac-mono ac-mono-sm" aria-label="Underground member area">U</a>
+                    <a href="{{ route('account.show') }}" class="ac-mono ac-mono-sm" aria-label="FECAPME member area">F</a>
                     <span class="ac-mbar-title">{{ $title }}</span>
                     <button type="button" class="ac-avatar ac-avatar-btn" data-ac-open aria-controls="ac-side" aria-expanded="false" aria-label="Open account menu">{{ $initials }}</button>
                 </header>

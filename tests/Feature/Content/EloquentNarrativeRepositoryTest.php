@@ -27,7 +27,7 @@ final class EloquentNarrativeRepositoryTest extends TestCase
     public function test_current_maps_the_latest_narrative_row_to_the_entity(): void
     {
         NarrativeRecord::factory()->create([
-            'company' => 'Underground',
+            'company' => 'FECAPME',
             'tagline' => 'Strategic Influence. Real Outcomes.',
             'headline' => ['Power Beneath', 'the Surface.'],
             'navigation' => [
@@ -39,7 +39,7 @@ final class EloquentNarrativeRepositoryTest extends TestCase
 
         $narrative = $repository->current();
 
-        $this->assertSame('Underground', $narrative->company);
+        $this->assertSame('FECAPME', $narrative->company);
         $this->assertSame('Strategic Influence. Real Outcomes.', $narrative->tagline);
         $this->assertSame(['Power Beneath', 'the Surface.'], $narrative->headline);
         $this->assertSame([['label' => 'Capabilities', 'href' => '#capabilities']], $narrative->navigation);
@@ -81,7 +81,7 @@ final class EloquentNarrativeRepositoryTest extends TestCase
     private function narrativeWith(array $overrides): Narrative
     {
         $defaults = [
-            'company' => 'Underground',
+            'company' => 'FECAPME',
             'tagline' => 'Strategic Influence. Real Outcomes.',
             'eyebrow' => 'The Firm',
             'headline' => ['Power Beneath', 'the Surface.'],
@@ -102,7 +102,7 @@ final class EloquentNarrativeRepositoryTest extends TestCase
             'closingSupport' => 'A closing support paragraph.',
             'closingCta' => ['label' => 'Start a confidential conversation', 'href' => '#inquiry'],
             'navigation' => [['label' => 'Capabilities', 'href' => '#capabilities']],
-            'copyright' => '© 2026 Underground. All rights reserved.',
+            'copyright' => '© 2026 FECAPME. All rights reserved.',
         ];
 
         $attributes = array_merge($defaults, $overrides);

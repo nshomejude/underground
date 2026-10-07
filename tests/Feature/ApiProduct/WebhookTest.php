@@ -61,9 +61,9 @@ final class WebhookTest extends ApiProductTestCase
 
             return $request->url() === 'https://hooks.example.com/in'
                 && $request->method() === 'POST'
-                && WebhookSignature::verify($secret->plainText, $request->header('X-Underground-Signature')[0], $request->body())
-                && $request->header('X-Underground-Event-Id')[0] === $event->uuid()
-                && $request->header('X-Underground-Event')[0] === self::EVENT
+                && WebhookSignature::verify($secret->plainText, $request->header('X-FECAPME-Signature')[0], $request->body())
+                && $request->header('X-FECAPME-Event-Id')[0] === $event->uuid()
+                && $request->header('X-FECAPME-Event')[0] === self::EVENT
                 && $body['id'] === $event->uuid()
                 && $body['type'] === self::EVENT
                 && $body['data']['member_id'] === $member->id
@@ -75,6 +75,26 @@ final class WebhookTest extends ApiProductTestCase
         $this->assertSame(1, $delivery->attempts);
         $this->assertSame(200, $delivery->last_status_code);
         $this->assertNotNull($delivery->delivered_at);
+    }
+
+    public function test_legacy_x_underground_headers_are_sent_only_while_enabled(): void
+    {
+        Http::fake(['hooks.example.com/*' => Http::response('ok', 200)]);
+        $member = $this->approved();
+        $this->register($member);
+
+        $this->publish($this->identityVerified($member));
+
+        Http::assertSent(fn (Request $request): bool => $request->hasHeader('X-Underground-Signature')
+            && $request->header('X-Underground-Signature') === $request->header('X-FECAPME-Signature')
+            && $request->header('X-Underground-Event-Id') === $request->header('X-FECAPME-Event-Id'));
+
+        config(['api.webhooks.legacy_headers' => false]);
+        Http::fake(['hooks.example.com/*' => Http::response('ok', 200)]);
+        $this->publish($this->identityVerified($member, 2));
+
+        Http::assertSent(fn (Request $request): bool => $request->hasHeader('X-FECAPME-Signature')
+            && ! $request->hasHeader('X-Underground-Signature'));
     }
 
     public function test_the_secret_is_stored_encrypted_and_never_serialised(): void

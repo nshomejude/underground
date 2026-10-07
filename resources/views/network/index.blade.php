@@ -3,7 +3,7 @@
         <div>
             <p class="ac-eyebrow">Member Network</p>
             <h1>Directory</h1>
-            <p class="ac-sub">Verified members of Underground, ready to do business with.</p>
+            <p class="ac-sub">Verified members of FECAPME, ready to do business with.</p>
         </div>
         <nav class="nw-top-links" aria-label="Network sections">
             <a class="ac-btn" href="{{ route('network.matches') }}"><x-icon name="sparkles" class="ac-bi" /> Recommended</a>
