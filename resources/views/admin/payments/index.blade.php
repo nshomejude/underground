@@ -38,7 +38,7 @@
                         <td class="px-4 py-3 text-body">{{ str_replace('_', ' ', $p['purpose']) }}</td>
                         <td class="px-4 py-3 text-body">{{ $p['payable_type'] }} #{{ $p['payable_id'] }}</td>
                         <td class="px-4 py-3 text-body">{{ $p['member_id'] ?? 'Guest' }}</td>
-                        <td class="px-4 py-3 text-right text-cream">{{ number_format($p['amount_minor'], 0, '.', ' ') }} {{ $p['currency'] }}</td>
+                        <td class="px-4 py-3 text-right text-cream">{{ \Shared\Money\Money::format((int) ($p['amount_minor']), $p['currency']) }}</td>
                         <td class="px-4 py-3 text-body">{{ $p['channel'] }}</td>
                         <td class="px-4 py-3 text-body">{{ ucfirst($p['status']) }}</td>
                         <td class="px-4 py-3 text-right">

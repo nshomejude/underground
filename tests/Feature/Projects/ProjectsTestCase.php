@@ -71,7 +71,7 @@ abstract class ProjectsTestCase extends NetworkTestCase
     protected function admin(string $name = 'Ada Admin'): User
     {
         $user = $this->listed($name);
-        $user->forceFill(['is_admin' => true])->save();
+        $user->forceFill(['is_admin' => true, 'is_finance' => true])->save();
 
         return $user->fresh();
     }

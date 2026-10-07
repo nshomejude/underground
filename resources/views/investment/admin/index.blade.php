@@ -45,7 +45,7 @@
                     <tr class="border-b border-hairline">
                         <td class="px-4 py-2"><a href="{{ route('investments.show', $o['id']) }}" class="text-gold">{{ $o['title'] }}</a><br><span class="text-xs text-muted">{{ $o['interests'] }} interest(s)</span></td>
                         <td class="px-4 py-2">{{ $o['company']['name'] ?? '-' }}</td>
-                        <td class="px-4 py-2">{{ number_format($o['amount_sought_minor'], 0, '.', ' ') }} {{ $o['currency'] }}</td>
+                        <td class="px-4 py-2">{{ \Shared\Money\Money::format((int) ($o['amount_sought_minor']), $o['currency']) }}</td>
                         <td class="px-4 py-2">{{ ucfirst($o['status']) }}{{ $o['is_hidden'] ? ' · hidden' : '' }}</td>
                         <td class="px-4 py-2">
                             <form method="POST" action="{{ route('admin.investments.moderate', $o['id']) }}" class="flex flex-wrap gap-2">@csrf

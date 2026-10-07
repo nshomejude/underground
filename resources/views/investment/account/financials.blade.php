@@ -25,7 +25,7 @@
                     @forelse ($data['reports'] as $r)
                         <tr>
                             <td>{{ $r['fiscal_year'] }}</td>
-                            <td>{{ $r['revenue_minor'] === null ? '-' : number_format($r['revenue_minor'], 0, '.', ' ') }} {{ $r['currency'] }}</td>
+                            <td>{{ $r['revenue_minor'] === null ? '-' : \Shared\Money\Money::format((int) ($r['revenue_minor']), $r['currency']) }}</td>
                             <td>{{ $r['net_profit_minor'] === null ? '-' : number_format($r['net_profit_minor'], 0, '.', ' ') }}</td>
                             <td>{{ ($data['trend']['series'][$r['fiscal_year']]['yoy'] ?? null) === null ? '-' : $data['trend']['series'][$r['fiscal_year']]['yoy'].'%' }}</td>
                             <td>{{ ucfirst($r['status']) }} · rev {{ $r['revision'] }}

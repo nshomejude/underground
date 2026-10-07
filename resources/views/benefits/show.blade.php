@@ -20,7 +20,7 @@
         @endif
         <dl class="ac-list">
             @if ($benefit['value'] !== null)
-                <div class="ac-row"><dt class="ac-label">Value</dt><dd>{{ $benefit['kind'] === 'discount_percent' ? $benefit['value'].'%' : number_format($benefit['value']).' '.$benefit['currency'] }}</dd></div>
+                <div class="ac-row"><dt class="ac-label">Value</dt><dd>{{ $benefit['kind'] === 'discount_percent' ? $benefit['value'].'%' : \Shared\Money\Money::format((int) $benefit['value'], $benefit['currency']) }}</dd></div>
             @endif
             @if ($benefit['per_member_limit'])
                 <div class="ac-row"><dt class="ac-label">Per member</dt><dd>{{ $benefit['per_member_limit'] }}</dd></div>

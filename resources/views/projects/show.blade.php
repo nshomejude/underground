@@ -1,6 +1,6 @@
 @php
     $f = $project['funding'];
-    $money = fn (int $v) => number_format($v, 0, ',', ' ').' '.$f['currency'];
+    $money = fn (int $v) => \Shared\Money\Money::format($v, $f['currency']);
     $statusTone = ['fundraising' => 'info', 'funded' => 'success', 'in_progress' => 'warning', 'completed' => 'success', 'cancelled' => 'danger'][$project['status']] ?? 'neutral';
 @endphp
 <x-layout :title="$project['title']">

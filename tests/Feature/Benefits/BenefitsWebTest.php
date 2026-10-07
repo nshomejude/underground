@@ -75,7 +75,7 @@ final class BenefitsWebTest extends BenefitsTestCase
         $code = Voucher::query()->value('code');
         $this->actingAs($admin)->post('/admin/benefits/redeem', ['code' => $code])->assertSessionHas('status');
 
-        $this->actingAs($admin)->get('/admin/benefits/report')->assertOk()->assertSee($benefit->partner->name)->assertSee('5,000 XAF');
+        $this->actingAs($admin)->get('/admin/benefits/report')->assertOk()->assertSee($benefit->partner->name)->assertSee('5 000 FCFA');
         $csv = $this->actingAs($admin)->get('/admin/benefits/report?format=csv')->assertOk()->streamedContent();
         $this->assertStringContainsString(',"'.$benefit->partner->name.'",1,1,5000,XAF', $csv);
     }

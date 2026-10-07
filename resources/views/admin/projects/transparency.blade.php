@@ -3,7 +3,7 @@
     $r = fn (string $name, array $extra = []) => route('admin.projects.transparency.'.$name, ['project' => $slug] + $extra);
     $input = 'w-full rounded-adm border border-hairline bg-surface-raised px-3 py-2 text-sm text-cream';
     $card = 'flex flex-col gap-4 rounded-adm border border-hairline bg-surface px-5 py-5 shadow-adm-xs';
-    $money = fn ($v) => number_format((int) $v, 0, ',', ' ').' '.$funding['currency'];
+    $money = fn ($v) => \Shared\Money\Money::format((int) $v, $funding['currency']);
 @endphp
 <x-admin.shell :title="'Transparency — '.$project->title">
     <x-slot:actions>
@@ -137,7 +137,7 @@
                     <input type="file" name="receipt" class="col-span-2 text-xs text-body">
                     <x-button variant="primary" type="submit">Record expense</x-button>
                 </form>
-                <p class="text-xs text-muted">Above {{ number_format(config('projects.expense_second_approval_minor'), 0, ',', ' ') }} XAF a second finance admin must approve.</p>
+                <p class="text-xs text-muted">Above {{ \Shared\Money\Money::format((int) config('projects.expense_second_approval_minor')) }} a second finance admin must approve.</p>
             @endif
             @foreach ($expenses as $e)
                 <div class="flex items-center justify-between text-sm text-body">

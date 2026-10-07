@@ -40,7 +40,7 @@
                     <article class="op-deal">
                         <p><strong>{{ $deal->title }}</strong></p>
                         <p class="op-meta">with {{ $other?->profile?->display_name ?: $other?->name }}
-                            @if ($deal->value_minor !== null) · {{ number_format($deal->value_minor) }} {{ $deal->currency }} @endif</p>
+                            @if ($deal->value_minor !== null) · {{ \Shared\Money\Money::format((int) ($deal->value_minor), $deal->currency) }} @endif</p>
                         @if (! in_array($stage, ['won', 'lost'], true))
                             <form method="POST" action="{{ route('deals.stage', $deal->id) }}" class="op-inline">
                                 @csrf

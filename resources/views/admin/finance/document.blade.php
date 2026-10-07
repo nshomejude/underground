@@ -17,7 +17,7 @@
     <p class="muted">Émis le {{ \Illuminate\Support\Carbon::parse($document->issued_at)->format('d/m/Y') }}@if ($document->member_id) · Membre n° {{ $document->member_id }}@endif</p>
     <table>
         <tr><th>Désignation</th><th class="amount">Montant</th></tr>
-        <tr><td>{{ $document->description }}</td><td class="amount">{{ number_format((int) $document->amount_minor, 0, ',', ' ') }} {{ $document->currency === 'XAF' ? 'FCFA' : $document->currency }}</td></tr>
+        <tr><td>{{ $document->description }}</td><td class="amount">{{ \Shared\Money\Money::format((int) $document->amount_minor, $document->currency) }}</td></tr>
     </table>
     <p class="muted">Référence : {{ $document->source_type }} / {{ $document->source_id }}</p>
 </body>

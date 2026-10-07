@@ -1,5 +1,5 @@
 @php
-    $money = fn ($v) => number_format((int) $v, 0, ',', ' ');
+    $money = fn ($v) => \Shared\Money\Money::format((int) $v);
     $byCode = collect($summary['beneficiaries'])->keyBy('beneficiary');
     $fec = $byCode->firstWhere('is_residual', true);
     $ops = $byCode->get('opesware');
@@ -29,7 +29,7 @@
         ] as [$label, $value])
             <div class="rounded-adm border border-hairline bg-surface p-4 shadow-adm-xs">
                 <p class="text-[11px] font-semibold uppercase tracking-wider text-muted">{{ $label }}</p>
-                <p class="mt-1 font-mono text-xl text-cream">{{ $money($value) }} <span class="text-xs text-muted">FCFA</span></p>
+                <p class="mt-1 font-mono text-xl text-cream">{{ $money($value) }}</p>
             </div>
         @endforeach
     </section>

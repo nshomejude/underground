@@ -7,14 +7,14 @@
         <dl class="grid gap-4 text-sm sm:grid-cols-2">
             <div><dt class="text-[13px] text-body">Reference</dt><dd class="font-mono text-cream">{{ $payment['id'] }}</dd></div>
             <div><dt class="text-[13px] text-body">Status</dt><dd class="text-cream">{{ ucfirst($payment['status']) }}{{ $payment['failure_reason'] ? ' ('.$payment['failure_reason'].')' : '' }}</dd></div>
-            <div><dt class="text-[13px] text-body">Amount</dt><dd class="text-cream">{{ number_format($payment['amount_minor'], 0, '.', ' ') }} {{ $payment['currency'] }}</dd></div>
+            <div><dt class="text-[13px] text-body">Amount</dt><dd class="text-cream">{{ \Shared\Money\Money::format((int) ($payment['amount_minor']), $payment['currency']) }}</dd></div>
             <div><dt class="text-[13px] text-body">Purpose</dt><dd class="text-cream">{{ $payment['purpose'] }} &middot; {{ $payment['payable_type'] }} #{{ $payment['payable_id'] }}</dd></div>
             <div><dt class="text-[13px] text-body">Member</dt><dd class="text-cream">{{ $payment['member_id'] ?? 'Guest' }}</dd></div>
             <div><dt class="text-[13px] text-body">Channel / provider</dt><dd class="text-cream">{{ $payment['channel'] }} / {{ $payment['provider'] }}</dd></div>
             <div><dt class="text-[13px] text-body">Number</dt><dd class="text-cream">{{ $payment['msisdn'] ?? 'n/a' }}</dd></div>
             <div><dt class="text-[13px] text-body">Provider transaction</dt><dd class="text-cream">{{ $payment['provider_transaction_id'] ?? 'n/a' }}</dd></div>
             @if ($payment['refunded_amount_minor'])
-                <div><dt class="text-[13px] text-body">Refunded</dt><dd class="text-cream">{{ number_format($payment['refunded_amount_minor'], 0, '.', ' ') }} {{ $payment['currency'] }}</dd></div>
+                <div><dt class="text-[13px] text-body">Refunded</dt><dd class="text-cream">{{ \Shared\Money\Money::format((int) ($payment['refunded_amount_minor']), $payment['currency']) }}</dd></div>
             @endif
             @if ($manual?->manual_reason)
                 <div class="sm:col-span-2"><dt class="text-[13px] text-body">Manual payment</dt><dd class="text-cream">{{ $manual->manual_reason }}

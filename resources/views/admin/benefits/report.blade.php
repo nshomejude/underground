@@ -26,7 +26,7 @@
                         <td class="px-4 py-3 text-cream">{{ $r['partner'] }}</td>
                         <td class="px-4 py-3 tabular-nums text-body">{{ $r['claimed'] }}</td>
                         <td class="px-4 py-3 tabular-nums text-body">{{ $r['redeemed'] }}</td>
-                        <td class="px-4 py-3 tabular-nums text-body">{{ number_format($r['value_minor']) }} {{ $r['currency'] }}</td>
+                        <td class="px-4 py-3 tabular-nums text-body">{{ \Shared\Money\Money::format((int) ($r['value_minor']), $r['currency']) }}</td>
                     </tr>
                 @empty
                     <tr><td colspan="5" class="px-4 py-6 text-center text-muted">No vouchers in this period.</td></tr>

@@ -40,7 +40,7 @@
                         <tr>
                             <td><a href="{{ route('investments.show', $r['id']) }}"><b>{{ $r['title'] }}</b></a><br><span class="co-muted">{{ \Illuminate\Support\Str::limit($r['summary'] ?? '', 120) }}</span></td>
                             <td>{{ $r['company']['name'] }}<br><span class="co-muted">{{ config('companies.regions.'.$r['company']['region']) }} · {{ implode(', ', $r['company']['sectors']) }}</span></td>
-                            <td>{{ number_format($r['amount_sought_minor'], 0, '.', ' ') }} {{ $r['currency'] }}</td>
+                            <td>{{ \Shared\Money\Money::format((int) ($r['amount_sought_minor']), $r['currency']) }}</td>
                             <td>{{ \Domain\Investment\ValueObjects\Instrument::from($r['instrument'])->label() }}</td>
                             <td>{{ $r['deadline'] ?? '-' }}</td>
                         </tr>

@@ -1,4 +1,4 @@
-@php $money = fn ($v) => number_format((int) $v, 0, ',', ' '); @endphp
+@php $money = fn ($v) => \Shared\Money\Money::format((int) $v); @endphp
 <!doctype html>
 <html lang="fr">
 <head>

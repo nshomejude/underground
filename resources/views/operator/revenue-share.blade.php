@@ -1,5 +1,5 @@
 @php
-    $money = fn ($v) => number_format((int) $v, 0, ',', ' ');
+    $money = fn ($v) => \Shared\Money\Money::format((int) $v);
     $mine = $summary['beneficiaries'][0] ?? null;
 @endphp
 <!doctype html>

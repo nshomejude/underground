@@ -16,7 +16,7 @@
                     @forelse ($rounds as $r)
                         <tr>
                             <td><b>{{ $r['title'] }}</b><br><span class="co-muted">{{ \Domain\Investment\ValueObjects\Instrument::from($r['instrument'])->label() }}</span></td>
-                            <td>{{ number_format($r['amount_sought_minor'], 0, '.', ' ') }} {{ $r['currency'] }}</td>
+                            <td>{{ \Shared\Money\Money::format((int) ($r['amount_sought_minor']), $r['currency']) }}</td>
                             <td>{{ ucfirst($r['status']) }}{{ $r['close_reason'] ? ' ('.$r['close_reason'].')' : '' }}{{ $r['is_hidden'] ? ' · hidden by FECAPME' : '' }}</td>
                             <td>{{ $r['interests'] }} @if ($r['pending_requests'])<b>· {{ $r['pending_requests'] }} access request(s)</b>@endif</td>
                             <td><a href="{{ route('account.company.investment.edit', $r['id']) }}">Manage</a></td>

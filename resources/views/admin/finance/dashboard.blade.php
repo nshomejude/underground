@@ -13,9 +13,9 @@
         <section>
             <h2 class="mb-3 text-sm font-semibold uppercase tracking-wider text-muted">Résultat de l'exercice en cours</h2>
             <dl class="grid grid-cols-2 gap-3 text-sm">
-                <dt class="text-muted">Produits</dt><dd class="text-right font-mono text-cream">{{ number_format($income['totals']['revenue_minor'], 0, ',', ' ') }}</dd>
-                <dt class="text-muted">Charges</dt><dd class="text-right font-mono text-cream">{{ number_format($income['totals']['expenses_minor'], 0, ',', ' ') }}</dd>
-                <dt class="text-muted">Résultat</dt><dd class="text-right font-mono text-gold">{{ number_format($income['totals']['result_minor'], 0, ',', ' ') }}</dd>
+                <dt class="text-muted">Produits</dt><dd class="text-right font-mono text-cream">{{ \Shared\Money\Money::format((int) $income['totals']['revenue_minor']) }}</dd>
+                <dt class="text-muted">Charges</dt><dd class="text-right font-mono text-cream">{{ \Shared\Money\Money::format((int) $income['totals']['expenses_minor']) }}</dd>
+                <dt class="text-muted">Résultat</dt><dd class="text-right font-mono text-gold">{{ \Shared\Money\Money::format((int) $income['totals']['result_minor']) }}</dd>
                 <dt class="text-muted">Lignes de relevé non rapprochées</dt><dd class="text-right font-mono text-cream">{{ $unmatched }}</dd>
             </dl>
             <h2 class="mb-3 mt-6 text-sm font-semibold uppercase tracking-wider text-muted">États</h2>

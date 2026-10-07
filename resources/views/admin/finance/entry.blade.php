@@ -6,7 +6,7 @@
         <dt class="text-muted">Date</dt><dd class="text-cream">{{ $entry['date'] }}</dd>
         <dt class="text-muted">Source</dt><dd class="font-mono text-xs text-body">{{ $entry['source_type'] }} / {{ $entry['source_id'] }}</dd>
         <dt class="text-muted">Référence</dt><dd class="text-body">{{ $entry['reference'] ?? '—' }}</dd>
-        <dt class="text-muted">Total</dt><dd class="font-mono text-cream">{{ number_format($entry['total_minor'], 0, ',', ' ') }} {{ $entry['currency'] }}</dd>
+        <dt class="text-muted">Total</dt><dd class="font-mono text-cream">{{ \Shared\Money\Money::format((int) ($entry['total_minor']), $entry['currency']) }}</dd>
         @if ($entry['reversal_of'])
             <dt class="text-muted">Contre-passe</dt><dd><a class="text-gold" href="{{ route('admin.finance.entries.show', $entry['reversal_of']) }}">#{{ $entry['reversal_of'] }}</a></dd>
         @endif

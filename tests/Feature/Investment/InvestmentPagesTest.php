@@ -94,6 +94,7 @@ final class InvestmentPagesTest extends InvestmentTestCase
         $this->bus()->dispatch(new SubmitFinancialReport($owner->id, 2024));
         $applicant = $this->investor('Applicant', 'pending');
         $admin = $this->admin();
+        $admin->forceFill(['is_finance' => true])->save(); // /admin/financials needs the finance gate
 
         $this->actingAs($owner)->get('/admin/investments')->assertForbidden();
         $this->actingAs($owner)->get('/admin/financials')->assertForbidden();

@@ -29,7 +29,7 @@
                 · Looking for: {{ collect($opportunity->wanted_roles)->map(fn ($r) => $roles[$r] ?? $r)->implode(', ') }}
             @endif
             @if ($opportunity->value_min_minor !== null || $opportunity->value_max_minor !== null)
-                · Value: {{ number_format((int) $opportunity->value_min_minor) }} – {{ number_format((int) $opportunity->value_max_minor) }} {{ $opportunity->currency }}
+                · Value: {{ number_format((int) $opportunity->value_min_minor) }} – {{ \Shared\Money\Money::format((int) ((int) $opportunity->value_max_minor), $opportunity->currency) }}
             @endif
         </p>
     </section>

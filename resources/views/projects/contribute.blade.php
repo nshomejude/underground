@@ -3,7 +3,7 @@
         <a href="{{ route('projects.show', $project['slug']) }}" class="text-xs font-semibold uppercase tracking-widest text-gold">&larr; {{ $project['title'] }}</a>
         <x-section-heading tag="h1" eyebrow="Contribute">Support this project</x-section-heading>
         <p class="text-sm text-body">
-            {{ number_format($project['funding']['remaining_minor'], 0, ',', ' ') }} {{ $project['funding']['currency'] }} still needed.
+            {{ \Shared\Money\Money::format((int) ($project['funding']['remaining_minor']), $project['funding']['currency']) }} still needed.
             You will confirm the payment on your phone (MTN MoMo or Orange Money).
         </p>
 
