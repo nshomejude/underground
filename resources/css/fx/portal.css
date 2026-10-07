@@ -1502,3 +1502,9 @@
     background: var(--fxp-green);
     color: #fff;
 }
+
+@media (max-width: 767px) {
+    .fx-portal-pills {
+        flex-wrap: wrap !important;
+    }
+}
