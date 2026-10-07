@@ -165,5 +165,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
+// Public shell: mega menus and condensed sticky header.
+import './shell';
+
 // Realtime messaging (Echo + Reverb); a no-op when Reverb isn't configured.
 import './echo';

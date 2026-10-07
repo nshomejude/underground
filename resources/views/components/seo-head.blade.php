@@ -116,7 +116,11 @@
 <meta name="description" content="{{ $metaDescription }}">
 <meta name="robots" content="{{ $noindex ? 'noindex,nofollow' : 'index,follow,max-image-preview:large,max-snippet:-1' }}">
 <link rel="canonical" href="{{ $canonical }}">
-<meta name="theme-color" content="#0B0B0C">
+<meta name="theme-color" content="#003726">
+<link rel="icon" href="{{ asset('images/brand/favicon.ico') }}" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="{{ asset('images/brand/app-icon-192.png') }}">
+<link rel="apple-touch-icon" href="{{ asset('images/brand/apple-touch-icon.png') }}">
+<link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
 <meta name="author" content="{{ $siteName }}">
 
 <meta property="og:site_name" content="{{ $siteName }}">

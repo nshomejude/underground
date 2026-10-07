@@ -17,13 +17,15 @@
              rather than throwing a Vite manifest exception. --}}
         @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
             @fonts
-            @vite(['resources/css/app.css', 'resources/js/app.js'])
+            @vite(['resources/css/app.css', 'resources/css/fx/base.css', 'resources/css/fx/shell.css', 'resources/js/app.js'])
         @endif
     </head>
     <body class="min-h-screen bg-ink font-sans text-body antialiased">
+        <a href="#main" class="fx-skip">{{ __('shell.skip') }}</a>
+
         <x-site-header />
 
-        <main>
+        <main id="main" tabindex="-1">
             {{ $slot }}
         </main>
 
