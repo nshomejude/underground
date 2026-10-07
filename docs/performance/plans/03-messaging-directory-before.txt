@@ -1,0 +1,340 @@
+Pager usage is off.
+SET
+##### P1 poll new messages (hot conversation 1001, viewer 1005)
+                                                   QUERY PLAN                                                   
+----------------------------------------------------------------------------------------------------------------
+ Limit (actual time=0.049..0.049 rows=0 loops=1)
+   Buffers: shared hit=3 read=3
+   ->  Index Scan using messages_conversation_id_id_index on messages (actual time=0.048..0.048 rows=0 loops=1)
+         Index Cond: ((conversation_id = 1001) AND (id > 4990000))
+         Buffers: shared hit=3 read=3
+ Planning:
+   Buffers: shared hit=168 read=12
+ Planning Time: 4.101 ms
+ Execution Time: 0.074 ms
+(9 rows)
+
+##### P2 poll seenId
+                                               QUERY PLAN                                               
+--------------------------------------------------------------------------------------------------------
+ Aggregate (actual time=6.110..6.110 rows=1 loops=1)
+   Buffers: shared hit=3 read=100
+   ->  Index Scan using messages_unread_lookup on messages (actual time=0.050..6.026 rows=1652 loops=1)
+         Index Cond: ((conversation_id = 1001) AND (sender_id = 1005) AND (read_at IS NOT NULL))
+         Buffers: shared hit=3 read=100
+ Planning:
+   Buffers: shared hit=14 read=3
+ Planning Time: 0.601 ms
+ Execution Time: 6.139 ms
+(9 rows)
+
+##### P3 unread badge (viewer 1005)
+                                                                    QUERY PLAN                                                                    
+--------------------------------------------------------------------------------------------------------------------------------------------------
+ Aggregate (actual time=13.566..13.567 rows=1 loops=1)
+   Buffers: shared hit=95 read=93
+   ->  Nested Loop (actual time=8.926..13.564 rows=1 loops=1)
+         Buffers: shared hit=95 read=93
+         ->  HashAggregate (actual time=7.880..7.887 rows=17 loops=1)
+               Group Key: conversations.id
+               Batches: 1  Memory Usage: 24kB
+               Buffers: shared hit=37 read=54
+               ->  Nested Loop (actual time=0.077..7.863 rows=17 loops=1)
+                     Buffers: shared hit=37 read=54
+                     ->  Bitmap Heap Scan on connections (actual time=0.067..2.537 rows=17 loops=1)
+                           Recheck Cond: ((requester_id = 1005) OR (addressee_id = 1005))
+                           Filter: ((status)::text = 'accepted'::text)
+                           Rows Removed by Filter: 3
+                           Heap Blocks: exact=17
+                           Buffers: shared hit=1 read=22
+                           ->  BitmapOr (actual time=0.061..0.061 rows=0 loops=1)
+                                 Buffers: shared read=6
+                                 ->  Bitmap Index Scan on connections_requester_id_addressee_id_unique (actual time=0.032..0.032 rows=10 loops=1)
+                                       Index Cond: (requester_id = 1005)
+                                       Buffers: shared read=3
+                                 ->  Bitmap Index Scan on connections_addressee_id_index (actual time=0.027..0.027 rows=10 loops=1)
+                                       Index Cond: (addressee_id = 1005)
+                                       Buffers: shared read=3
+                     ->  Index Scan using conversations_connection_id_unique on conversations (actual time=0.312..0.312 rows=1 loops=17)
+                           Index Cond: (connection_id = connections.id)
+                           Buffers: shared hit=36 read=32
+         ->  Index Only Scan using messages_unread_lookup on messages (actual time=0.333..0.333 rows=0 loops=17)
+               Index Cond: ((conversation_id = conversations.id) AND (read_at IS NULL))
+               Filter: (sender_id <> 1005)
+               Rows Removed by Filter: 24
+               Heap Fetches: 55
+               Buffers: shared hit=58 read=39
+ Planning:
+   Buffers: shared hit=236 read=5
+ Planning Time: 4.822 ms
+ Execution Time: 13.644 ms
+(37 rows)
+
+##### P4 markRead
+                                          QUERY PLAN                                           
+-----------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on messages (actual time=0.147..0.147 rows=0 loops=1)
+   Recheck Cond: ((conversation_id = 1001) AND (read_at IS NULL))
+   Filter: (sender_id <> 1005)
+   Rows Removed by Filter: 410
+   Heap Blocks: exact=79
+   Buffers: shared hit=113
+   ->  Bitmap Index Scan on messages_unread_lookup (actual time=0.067..0.067 rows=410 loops=1)
+         Index Cond: ((conversation_id = 1001) AND (read_at IS NULL))
+         Buffers: shared hit=34
+ Planning Time: 0.063 ms
+ Execution Time: 0.159 ms
+(11 rows)
+
+##### P5 conversation list last-message (MAX(id) per conv for 20 convs of viewer)
+                                                                       QUERY PLAN                                                                       
+--------------------------------------------------------------------------------------------------------------------------------------------------------
+ GroupAggregate (actual time=3.265..3.273 rows=16 loops=1)
+   Group Key: messages.conversation_id
+   Buffers: shared hit=175 read=35
+   ->  Sort (actual time=2.946..3.048 rows=4223 loops=1)
+         Sort Key: messages.conversation_id
+         Sort Method: quicksort  Memory: 357kB
+         Buffers: shared hit=175 read=35
+         ->  Nested Loop (actual time=0.332..2.587 rows=4223 loops=1)
+               Buffers: shared hit=172 read=35
+               ->  HashAggregate (actual time=0.060..0.067 rows=17 loops=1)
+                     Group Key: conversations.id
+                     Batches: 1  Memory Usage: 24kB
+                     Buffers: shared hit=91
+                     ->  Nested Loop (actual time=0.017..0.057 rows=17 loops=1)
+                           Buffers: shared hit=91
+                           ->  Bitmap Heap Scan on connections (actual time=0.013..0.024 rows=17 loops=1)
+                                 Recheck Cond: ((requester_id = 1005) OR (addressee_id = 1005))
+                                 Filter: ((status)::text = 'accepted'::text)
+                                 Rows Removed by Filter: 3
+                                 Heap Blocks: exact=17
+                                 Buffers: shared hit=23
+                                 ->  BitmapOr (actual time=0.010..0.010 rows=0 loops=1)
+                                       Buffers: shared hit=6
+                                       ->  Bitmap Index Scan on connections_requester_id_addressee_id_unique (actual time=0.007..0.007 rows=10 loops=1)
+                                             Index Cond: (requester_id = 1005)
+                                             Buffers: shared hit=3
+                                       ->  Bitmap Index Scan on connections_addressee_id_index (actual time=0.003..0.003 rows=10 loops=1)
+                                             Index Cond: (addressee_id = 1005)
+                                             Buffers: shared hit=3
+                           ->  Index Scan using conversations_connection_id_unique on conversations (actual time=0.002..0.002 rows=1 loops=17)
+                                 Index Cond: (connection_id = connections.id)
+                                 Buffers: shared hit=68
+               ->  Index Only Scan using messages_conversation_id_id_index on messages (actual time=0.113..0.135 rows=248 loops=17)
+                     Index Cond: (conversation_id = conversations.id)
+                     Heap Fetches: 603
+                     Buffers: shared hit=81 read=35
+ Planning:
+   Buffers: shared hit=32
+ Planning Time: 0.229 ms
+ Execution Time: 3.354 ms
+(40 rows)
+
+##### P6 anti-spam countIdentical
+                                             QUERY PLAN                                              
+-----------------------------------------------------------------------------------------------------
+ Aggregate (actual time=0.251..0.251 rows=1 loops=1)
+   Buffers: shared hit=182
+   ->  Index Scan using messages_unread_lookup on messages (actual time=0.250..0.250 rows=0 loops=1)
+         Index Cond: ((conversation_id = 1001) AND (sender_id = 1005))
+         Filter: ((body = 'x'::text) AND (created_at >= (now() - '00:01:00'::interval)))
+         Rows Removed by Filter: 2062
+         Buffers: shared hit=182
+ Planning:
+   Buffers: shared hit=7
+ Planning Time: 0.091 ms
+ Execution Time: 0.264 ms
+(11 rows)
+
+##### D1 directory search realistic term (logist)
+                                                                                                                                         QUERY PLAN                                                                                                                                          
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=800.675..1081.277 rows=12 loops=1)
+   Buffers: shared hit=462 read=20239, temp read=1222 written=525
+   ->  Nested Loop Semi Join (actual time=800.674..1081.271 rows=12 loops=1)
+         Join Filter: (member_profiles.user_id = iv.user_id)
+         Rows Removed by Join Filter: 935171
+         Buffers: shared hit=462 read=20239, temp read=1222 written=525
+         ->  Index Scan Backward using member_profiles_pkey on member_profiles (actual time=313.663..314.439 rows=13 loops=1)
+               Filter: ((slug IS NOT NULL) AND ((visibility)::text <> 'hidden'::text) AND (user_id <> 2005) AND (((display_name)::text ~~* '%mbarga 77%'::text) OR ((headline)::text ~~* '%mbarga 77%'::text) OR ((organisation_name)::text ~~* '%mbarga 77%'::text) OR (hashed SubPlan 2)))
+               Rows Removed by Filter: 122231
+               Buffers: shared hit=344 read=5946
+               SubPlan 2
+                 ->  Bitmap Heap Scan on users users_1 (actual time=8.704..10.676 rows=57 loops=1)
+                       Recheck Cond: ((name)::text ~~* '%mbarga 77%'::text)
+                       Heap Blocks: exact=29
+                       Buffers: shared hit=10 read=52
+                       ->  Bitmap Index Scan on users_name_trgm (actual time=8.430..8.430 rows=57 loops=1)
+                             Index Cond: ((name)::text ~~* '%mbarga 77%'::text)
+                             Buffers: shared hit=10 read=23
+         ->  Materialize (actual time=26.530..55.893 rows=71937 loops=13)
+               Buffers: shared hit=118 read=14293, temp read=1222 written=525
+               ->  Gather (actual time=344.850..676.600 rows=165329 loops=1)
+                     Workers Planned: 2
+                     Workers Launched: 2
+                     Buffers: shared hit=118 read=14293
+                     ->  Parallel Hash Semi Join (actual time=321.966..664.798 rows=55110 loops=3)
+                           Hash Cond: (users.email = ma.email)
+                           Buffers: shared hit=118 read=14293
+                           ->  Parallel Hash Semi Join (actual time=256.025..492.827 rows=57455 loops=3)
+                                 Hash Cond: (users.id = iv.user_id)
+                                 Buffers: shared hit=53 read=8958
+                                 ->  Parallel Seq Scan on users (actual time=0.323..218.047 rows=65335 loops=3)
+                                       Filter: (email_verified_at IS NOT NULL)
+                                       Rows Removed by Filter: 1333
+                                       Buffers: shared hit=29 read=4747
+                                 ->  Parallel Hash (actual time=255.306..255.306 rows=58627 loops=3)
+                                       Buckets: 262144  Batches: 1  Memory Usage: 8960kB
+                                       Buffers: shared read=4211
+                                       ->  Parallel Seq Scan on identity_verifications iv (actual time=18.135..243.608 rows=58627 loops=3)
+                                             Filter: (((status)::text = 'approved'::text) AND ((expires_at IS NULL) OR (expires_at > now())))
+                                             Rows Removed by Filter: 8039
+                                             Buffers: shared read=4211
+                           ->  Parallel Hash (actual time=65.348..65.348 rows=62667 loops=3)
+                                 Buckets: 262144  Batches: 1  Memory Usage: 13888kB
+                                 Buffers: shared read=5335
+                                 ->  Parallel Seq Scan on membership_applications ma (actual time=0.397..19.747 rows=62667 loops=3)
+                                       Filter: ((status)::text = 'approved'::text)
+                                       Rows Removed by Filter: 4000
+                                       Buffers: shared read=5335
+ Planning:
+   Buffers: shared hit=527 read=65
+ Planning Time: 12.779 ms
+ Execution Time: 1098.995 ms
+(52 rows)
+
+##### D2 directory search rewrite: no correlated users.name OR arm (display_name mirrors users.name)
+                                                                                                                                               QUERY PLAN                                                                                                                                                
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=465.549..472.713 rows=12 loops=1)
+   Buffers: shared hit=6098 read=17537
+   ->  Gather Merge (actual time=465.548..472.710 rows=12 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=6098 read=17537
+         ->  Sort (actual time=407.039..407.593 rows=10 loops=3)
+               Sort Key: member_profiles.id DESC
+               Sort Method: quicksort  Memory: 30kB
+               Buffers: shared hit=6098 read=17537
+               Worker 0:  Sort Method: quicksort  Memory: 36kB
+               Worker 1:  Sort Method: quicksort  Memory: 34kB
+               ->  Parallel Hash Semi Join (actual time=257.954..407.558 rows=17 loops=3)
+                     Hash Cond: (member_profiles.user_id = iv.user_id)
+                     Buffers: shared hit=6084 read=17537
+                     ->  Parallel Seq Scan on member_profiles (actual time=26.565..175.371 rows=19 loops=3)
+                           Filter: ((slug IS NOT NULL) AND ((visibility)::text <> 'hidden'::text) AND (user_id <> 2005) AND (((display_name)::text ~~* '%mbarga 77%'::text) OR ((headline)::text ~~* '%mbarga 77%'::text) OR ((organisation_name)::text ~~* '%mbarga 77%'::text) OR (hashed SubPlan 1)))
+                           Rows Removed by Filter: 66648
+                           Buffers: shared hit=5743 read=3532
+                           SubPlan 1
+                             ->  Bitmap Heap Scan on users users_1 (actual time=0.460..0.556 rows=57 loops=3)
+                                   Recheck Cond: ((name)::text ~~* '%mbarga 77%'::text)
+                                   Heap Blocks: exact=29
+                                   Buffers: shared hit=186
+                                   ->  Bitmap Index Scan on users_name_trgm (actual time=0.451..0.451 rows=57 loops=3)
+                                         Index Cond: ((name)::text ~~* '%mbarga 77%'::text)
+                                         Buffers: shared hit=99
+                     ->  Parallel Hash (actual time=231.026..231.577 rows=55110 loops=3)
+                           Buckets: 262144  Batches: 1  Memory Usage: 9888kB
+                           Buffers: shared hit=341 read=14005
+                           ->  Parallel Hash Semi Join (actual time=82.181..220.064 rows=55110 loops=3)
+                                 Hash Cond: (users.email = ma.email)
+                                 Buffers: shared hit=341 read=14005
+                                 ->  Parallel Hash Semi Join (actual time=26.147..59.432 rows=57455 loops=3)
+                                       Hash Cond: (users.id = iv.user_id)
+                                       Buffers: shared hit=221 read=8766
+                                       ->  Parallel Seq Scan on users (actual time=0.028..15.508 rows=65335 loops=3)
+                                             Filter: (email_verified_at IS NOT NULL)
+                                             Rows Removed by Filter: 1333
+                                             Buffers: shared hit=125 read=4651
+                                       ->  Parallel Hash (actual time=25.863..25.864 rows=58627 loops=3)
+                                             Buckets: 262144  Batches: 1  Memory Usage: 8960kB
+                                             Buffers: shared hit=96 read=4115
+                                             ->  Parallel Seq Scan on identity_verifications iv (actual time=0.517..27.168 rows=87941 loops=2)
+                                                   Filter: (((status)::text = 'approved'::text) AND ((expires_at IS NULL) OR (expires_at > now())))
+                                                   Rows Removed by Filter: 12059
+                                                   Buffers: shared hit=96 read=4115
+                                 ->  Parallel Hash (actual time=55.732..55.733 rows=62667 loops=3)
+                                       Buckets: 262144  Batches: 1  Memory Usage: 13856kB
+                                       Buffers: shared hit=96 read=5239
+                                       ->  Parallel Seq Scan on membership_applications ma (actual time=0.247..23.704 rows=94000 loops=2)
+                                             Filter: ((status)::text = 'approved'::text)
+                                             Rows Removed by Filter: 6000
+                                             Buffers: shared hit=96 read=5239
+ Planning:
+   Buffers: shared hit=44
+ Planning Time: 0.655 ms
+ Execution Time: 472.831 ms
+(58 rows)
+
+##### D3 directory page 1 no filter (latest id)
+                                                                                 QUERY PLAN                                                                                 
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=13011.920..17519.337 rows=12 loops=1)
+   Buffers: shared hit=119923 read=596949
+   ->  Nested Loop Anti Join (actual time=13011.919..17519.328 rows=12 loops=1)
+         Buffers: shared hit=119923 read=596949
+         ->  Gather Merge (actual time=13008.276..17512.618 rows=12 loops=1)
+               Workers Planned: 2
+               Workers Launched: 2
+               Buffers: shared hit=119855 read=596945
+               ->  Nested Loop Semi Join (actual time=243.566..13167.317 rows=43 loops=3)
+                     Buffers: shared hit=119855 read=596945
+                     ->  Parallel Index Scan Backward using member_profiles_pkey on member_profiles (actual time=0.026..0.143 rows=51 loops=3)
+                           Filter: ((slug IS NOT NULL) AND ((visibility)::text <> 'hidden'::text) AND (user_id <> 2005))
+                           Rows Removed by Filter: 3
+                           Buffers: shared hit=16
+                     ->  Nested Loop Semi Join (actual time=259.876..259.876 rows=1 loops=152)
+                           Join Filter: (member_profiles.user_id = iv.user_id)
+                           Buffers: shared hit=119839 read=596945
+                           ->  Nested Loop Semi Join (actual time=259.573..259.573 rows=1 loops=152)
+                                 Join Filter: (users.email = ma.email)
+                                 Rows Removed by Join Filter: 165626
+                                 Buffers: shared hit=119247 read=596943
+                                 ->  Index Scan using users_pkey on users (actual time=0.014..0.014 rows=1 loops=152)
+                                       Index Cond: (id = member_profiles.user_id)
+                                       Filter: (email_verified_at IS NOT NULL)
+                                       Rows Removed by Filter: 0
+                                       Buffers: shared hit=608 read=2
+                                 ->  Seq Scan on membership_applications ma (actual time=0.020..50.726 rows=166724 loops=151)
+                                       Filter: ((status)::text = 'approved'::text)
+                                       Rows Removed by Filter: 10642
+                                       Buffers: shared hit=118639 read=596941
+                           ->  Index Scan using identity_verifications_user_id_index on identity_verifications iv (actual time=0.306..0.306 rows=1 loops=148)
+                                 Index Cond: (user_id = users.id)
+                                 Filter: (((status)::text = 'approved'::text) AND ((expires_at IS NULL) OR (expires_at > now())))
+                                 Rows Removed by Filter: 0
+                                 Buffers: shared hit=592 read=2
+         ->  Bitmap Heap Scan on connections bc (actual time=0.542..0.542 rows=0 loops=12)
+               Recheck Cond: (((requester_id = 2005) AND (addressee_id = member_profiles.user_id)) OR ((requester_id = member_profiles.user_id) AND (addressee_id = 2005)))
+               Filter: ((status)::text = 'blocked'::text)
+               Buffers: shared hit=68 read=4
+               ->  BitmapOr (actual time=0.540..0.540 rows=0 loops=12)
+                     Buffers: shared hit=68 read=4
+                     ->  Bitmap Index Scan on connections_requester_id_addressee_id_unique (actual time=0.233..0.233 rows=0 loops=12)
+                           Index Cond: ((requester_id = 2005) AND (addressee_id = member_profiles.user_id))
+                           Buffers: shared hit=35 read=1
+                     ->  Bitmap Index Scan on connections_requester_id_addressee_id_unique (actual time=0.304..0.304 rows=0 loops=12)
+                           Index Cond: ((requester_id = member_profiles.user_id) AND (addressee_id = 2005))
+                           Buffers: shared hit=33 read=3
+ Planning:
+   Buffers: shared hit=40
+ Planning Time: 0.624 ms
+ Execution Time: 17519.424 ms
+(51 rows)
+
+##### D4 payments admin list by status
+                                                             QUERY PLAN                                                             
+------------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=152.298..153.534 rows=50 loops=1)
+   Buffers: shared hit=4944 read=1453
+   ->  Index Scan Backward using payment_intents_created_at_index on payment_intents (actual time=152.297..153.528 rows=50 loops=1)
+         Filter: ((status)::text = 'succeeded'::text)
+         Rows Removed by Filter: 6349
+         Buffers: shared hit=4944 read=1453
+ Planning:
+   Buffers: shared hit=248 read=18
+ Planning Time: 7.294 ms
+ Execution Time: 153.556 ms
+(10 rows)
+
