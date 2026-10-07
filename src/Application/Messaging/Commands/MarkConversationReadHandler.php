@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Application\Messaging\Commands;
 
+use Application\Messaging\Support\UnreadCountCache;
 use Domain\Messaging\Events\ConversationRead;
 use Domain\Messaging\Exceptions\MessagingRuleViolation;
 use Domain\Messaging\Policies\MessagingPolicy;
@@ -27,6 +28,7 @@ final readonly class MarkConversationReadHandler
         $this->policy->assertCanAccess($conversation, $command->viewerId);
 
         $count = $this->messages->markRead($conversation->id, $command->viewerId);
+        UnreadCountCache::forget($command->viewerId);
 
         if ($count > 0) {
             $this->outbox->record(new ConversationRead(

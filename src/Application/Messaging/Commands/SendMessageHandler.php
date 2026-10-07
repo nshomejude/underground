@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Application\Messaging\Commands;
 
+use Application\Messaging\Support\UnreadCountCache;
 use Domain\Messaging\Events\MessageSent;
 use Domain\Messaging\Exceptions\MessagingRuleViolation;
 use Domain\Messaging\Policies\MessagingPolicy;
@@ -38,6 +39,7 @@ final readonly class SendMessageHandler
 
         $message = $this->messages->add($conversation->id, $command->senderId, $body);
         $this->conversations->recordActivity($conversation->id, $message->createdAt);
+        UnreadCountCache::forget($conversation->otherParty($command->senderId));
 
         $this->outbox->record(new MessageSent(
             messageId: $message->id,

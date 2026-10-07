@@ -6,6 +6,7 @@ namespace Application\Messaging\Queries;
 
 use App\Models\Message;
 use Application\Messaging\Support\OpenConversationIds;
+use Application\Messaging\Support\UnreadCountCache;
 
 final class UnreadMessageCountHandler
 {
@@ -15,10 +16,12 @@ final class UnreadMessageCountHandler
             return 0;
         }
 
-        return Message::query()
+        $userId = $query->userId;
+
+        return UnreadCountCache::remember($userId, fn (): int => Message::query()
             ->whereNull('read_at')
-            ->where('sender_id', '!=', $query->userId)
-            ->whereIn('conversation_id', OpenConversationIds::forUser($query->userId))
-            ->count();
+            ->where('sender_id', '!=', $userId)
+            ->whereIn('conversation_id', OpenConversationIds::forUser($userId))
+            ->count());
     }
 }

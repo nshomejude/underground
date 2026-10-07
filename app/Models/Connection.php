@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Application\Messaging\Support\UnreadCountCache;
 use Database\Factories\ConnectionFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -15,6 +16,17 @@ final class Connection extends Model
 {
     /** @use HasFactory<ConnectionFactory> */
     use HasFactory;
+
+    protected static function booted(): void
+    {
+        // A status change opens or closes the conversation, which changes both unread badges.
+        $forget = function (self $connection): void {
+            UnreadCountCache::forget((int) $connection->requester_id);
+            UnreadCountCache::forget((int) $connection->addressee_id);
+        };
+        self::updated($forget);
+        self::deleted($forget);
+    }
 
     /** @var list<string> */
     protected $fillable = [
