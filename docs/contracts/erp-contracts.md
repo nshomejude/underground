@@ -122,3 +122,14 @@ Base branch: `hardening-scale-postgres`. Every ERP agent branches from it and fo
 - [ ] Migrations reversible; FK indexes present.
 - [ ] No secrets in code; config is read from env with `.env.example` entries.
 - [ ] Commits are small, one per task, each ending with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Never push.
+
+## 6. Shared certificate issuer and verify chain (agent 6, reusable)
+
+- `Shared\Certificates\CertificateIssuer` (singleton):
+  - `newToken(): string` (32 alphanumeric chars) and `static looksLikeToken(string): bool`.
+  - `contentHash(array $canonical): string` - SHA-256 of canonical JSON (keys sorted recursively). Print it on the PDF and store it.
+  - `issue(string $view, array $data, string $directory, ?string $token = null): IssuedCertificate` - renders the Blade view with dompdf (A4), stores it on the private disk at `certificates/{directory}/{token}.pdf` and returns `verifyToken, path, sha256` (of the PDF bytes), `signature` (HMAC-SHA256 of sha256 with `certificates.signing_key`, null when unset) and `bytes`. The view also receives `verifyUrl`, `verifyToken` and `qrSvg` (a data: URI for `<img src>`).
+  - `render(...)` (bytes only), `read(path)`, `isIntact(path, sha256, ?signature)`, `sign(sha256)`, `disk()`.
+  - Config `config/certificates.php`: `CERTIFICATES_DISK` (default `filesystems.documents_disk`), `CERTIFICATE_SIGNING_KEY`.
+- `/verify/{token}` asks every service tagged `VerifiableResolver::TAG` in registration order (membership first). `VerifiedDocument::facts` is an ordered label => string map; keys starting with `_` are meta: `_state` (`valid|expired|revoked`), `_fingerprint`, `_through` (end of validity, labelled by state). A `Status` key renders the state badge in place.
+- Petition events (in addition to section 4): `petitions.petition.submitted.v1`, `petitions.petition.rejected.v1` (`petition_id, member_id, reason`), `petitions.signature.revoked.v1` (`petition_id, member_id`), `petitions.petition.delivered.v1` (`petition_id, delivered_at`), `petitions.certificate.revoked.v1` (`certificate_id, petition_id, reason`). `petitions.certificate.issued.v1` also carries `kind` (`petition_record|signatory`).

@@ -4,62 +4,39 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Services\CertificateService;
-use Application\Membership\Queries\ListMembershipTiers;
-use Application\Membership\Queries\TrackMembershipApplication;
-use Domain\Shared\Exceptions\DomainException;
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Http\Response;
+use Shared\Verification\VerifiableResolver;
+use Shared\Verification\VerifiedDocument;
 
 /**
- * Public credential verification, reached by scanning the QR code on a
- * membership card or certificate. Shows the minimum needed to verify:
- * a display name (first name and last initial for individuals), the tier,
- * serial, status and dates — never contact details or the member id.
+ * Public verification of any issued document, reached by scanning its QR code. Every service
+ * tagged VerifiableResolver::TAG (membership certificates, petition certificates, vouchers...)
+ * is asked in turn; the first that recognises the token wins. Only public, non-sensitive facts
+ * are shown. Facts keys starting with "_" are meta: "_state" (valid|expired|revoked),
+ * "_fingerprint" and "_through" (the end of the validity period).
  */
 final class VerifyController extends Controller
 {
-    public function __construct(
-        private readonly CertificateService $certificates,
-        private readonly TrackMembershipApplication $track,
-        private readonly ListMembershipTiers $tiers,
-    ) {}
+    public function __construct(private readonly Container $container) {}
 
     public function show(string $token): Response
     {
-        $certificate = $this->certificates->findByToken($token);
+        $document = $this->resolve($token);
 
         $state = 'not_found';
         $facts = null;
 
-        if ($certificate !== null) {
-            $application = null;
-
-            try {
-                $application = ($this->track)($certificate->application_reference);
-            } catch (DomainException) {
-                $application = null;
-            }
-
-            if ($application !== null) {
-                $state = $certificate->status();
-                $tier = $this->tiers->bySlug($application->tier->value);
-
-                $facts = [
-                    'name' => self::displayName($application->name, $application->organisation),
-                    'isOrganisation' => $application->organisation !== null,
-                    'tier' => $tier?->name ?? 'Member',
-                    'serial' => $certificate->serial,
-                    'issuedAt' => $certificate->issued_at,
-                    'validThrough' => $certificate->valid_through,
-                    'revokedAt' => $certificate->revoked_at,
-                    'fingerprint' => substr(hash('sha256', $certificate->serial.'|'.$certificate->verify_token), 0, 12),
-                ];
-            }
+        if ($document !== null) {
+            $state = (string) ($document->facts['_state'] ?? ($document->valid ? 'valid' : 'revoked'));
+            $state = in_array($state, ['valid', 'expired', 'revoked'], true) ? $state : 'revoked';
+            $facts = $document->facts;
         }
 
         $response = response()->view('verify.show', [
             'state' => $state,
             'facts' => $facts,
+            'document' => $document,
             'checkedAt' => now(),
             'token' => $token,
         ], $state === 'not_found' ? 404 : 200);
@@ -71,19 +48,16 @@ final class VerifyController extends Controller
         ]);
     }
 
-    /** Organisations show their name; individuals show first name and last initial. */
-    private static function displayName(string $name, ?string $organisation): string
+    private function resolve(string $token): ?VerifiedDocument
     {
-        if ($organisation !== null) {
-            return $organisation;
+        foreach ($this->container->tagged(VerifiableResolver::TAG) as $resolver) {
+            $document = $resolver instanceof VerifiableResolver ? $resolver->resolve($token) : null;
+
+            if ($document !== null) {
+                return $document;
+            }
         }
 
-        $parts = preg_split('/\s+/', trim($name)) ?: [];
-
-        if (count($parts) < 2) {
-            return $parts[0] ?? 'Member';
-        }
-
-        return $parts[0].' '.mb_strtoupper(mb_substr(end($parts), 0, 1)).'.';
+        return null;
     }
 }

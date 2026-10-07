@@ -7,7 +7,7 @@
         ['label' => 'Cross-checking revocation list', 'icon' => 'link', 'work' => 'Checking list'],
     ];
 
-    $fp = $facts['fingerprint'] ?? null;
+    $fp = $facts['_fingerprint'] ?? null;
 
     $states = [
         'valid' => [
@@ -199,12 +199,18 @@
 
                 <dl class="facts">
                     @if ($facts)
-                        <div><dt>Holder</dt><dd>{{ $facts['name'] }}</dd></div>
-                        <div><dt>Tier</dt><dd>{{ $facts['tier'] }}</dd></div>
-                        <div><dt>Credential serial</dt><dd class="mono">{{ $facts['serial'] }}</dd></div>
-                        <div><dt>Status</dt><dd><svg class="ic" aria-hidden="true"><use href="#i-{{ $s['pillIcon'] }}"/></svg>{{ $s['status'] }}</dd></div>
-                        <div><dt>Issued</dt><dd>{{ $facts['issuedAt']->format('j M Y') }}</dd></div>
-                        <div><dt>{{ $s['through'] }}</dt><dd>{{ $facts['validThrough']->format('j M Y') }}</dd></div>
+                        @if ($document?->title)
+                            <div class="wide"><dt>Document</dt><dd>{{ $document->title }}</dd></div>
+                        @endif
+                        @foreach ($facts as $label => $value)
+                            @if ($label === 'Status')
+                                <div><dt>Status</dt><dd><svg class="ic" aria-hidden="true"><use href="#i-{{ $s['pillIcon'] }}"/></svg>{{ $s['status'] }}</dd></div>
+                            @elseif ($label === '_through')
+                                <div><dt>{{ $s['through'] }}</dt><dd>{{ $value }}</dd></div>
+                            @elseif (! str_starts_with((string) $label, '_'))
+                                <div @class(['wide' => mb_strlen((string) $value) > 40])><dt>{{ $label }}</dt><dd @class(['mono' => str_contains((string) $label, 'serial') || str_contains((string) $label, 'hash')])>{{ $value }}</dd></div>
+                            @endif
+                        @endforeach
                     @else
                         <div class="wide"><dt>Submitted token</dt><dd class="mono">{{ $maskedToken }}</dd></div>
                         <div class="wide"><dt>Result</dt><dd><svg class="ic" aria-hidden="true"><use href="#i-search-x"/></svg>No holder, tier or serial is shown because no record matched.</dd></div>
