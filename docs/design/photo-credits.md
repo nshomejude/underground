@@ -1,0 +1,2 @@
+- `public/images/fx/portal/hero-monument.webp`: cropped from mockup Member_Portal_Dashboard.png (Monument de la Réunification, Yaoundé). INTERIM — replace with licensed photography.
+- `public/images/fx/portal/side-monument.webp`: cropped from mockup Member_Portal_Dashboard.png (sidebar monument art). INTERIM — replace with licensed photography.

@@ -19,7 +19,7 @@ final class DashboardLayoutTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_benefits_panel_precedes_the_card_panel_in_the_approved_state(): void
+    public function test_membership_status_panel_precedes_the_card_panel_in_the_approved_state(): void
     {
         $this->seed(MembershipTierSeeder::class);
         $user = User::factory()->create(['email' => 'layout@example.com']);
@@ -38,7 +38,7 @@ final class DashboardLayoutTest extends TestCase
 
         $html = $this->actingAs($user)->get(route('account.show'))->assertOk()->getContent();
 
-        $benefits = strpos($html, 'id="h-ben"');
+        $benefits = strpos($html, 'id="h-status"');
         $card = strpos($html, 'id="card"');
 
         $this->assertNotFalse($benefits);
