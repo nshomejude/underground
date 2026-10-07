@@ -14,6 +14,7 @@ use Domain\Shared\Exceptions\RuleViolation;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
+use Infrastructure\Fees\RegistrationAwareCompanyStanding;
 use Infrastructure\Notifications\Dues\DuesReminderNotification;
 use Infrastructure\Persistence\Eloquent\Dues\DuesAwareCompanyStanding;
 use Infrastructure\Persistence\Eloquent\Dues\DuesInvoiceRecord;
@@ -134,7 +135,8 @@ final class DuesInvoicesTest extends DuesTestCase
     {
         $this->app->bind(CompanyStanding::class, DuesAwareCompanyStanding::class);
         $standing = $this->app->make(CompanyStanding::class);
-        $this->assertInstanceOf(DuesAwareCompanyStanding::class, $standing);
+        // The fees context decorates it with the registration-fee gate.
+        $this->assertInstanceOf(DuesAwareCompanyStanding::class, $standing instanceof RegistrationAwareCompanyStanding ? $standing->inner() : $standing);
 
         $this->schedule(due: '2026-03-31', grace: 30);
         $alice = $this->listed('Alice', 'corporate-affiliate');
@@ -155,7 +157,8 @@ final class DuesInvoicesTest extends DuesTestCase
 
     public function test_the_provider_binds_the_dues_aware_standing(): void
     {
-        $this->assertInstanceOf(DuesAwareCompanyStanding::class, $this->app->make(CompanyStanding::class));
+        $standing = $this->app->make(CompanyStanding::class);
+        $this->assertInstanceOf(DuesAwareCompanyStanding::class, $standing instanceof RegistrationAwareCompanyStanding ? $standing->inner() : $standing);
     }
 
     public function test_reminders_are_queued_for_invoices_due_soon_and_not_repeated_within_a_week(): void

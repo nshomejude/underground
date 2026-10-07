@@ -54,7 +54,7 @@ final class MembershipCardIssuer
     {
         return DB::table('membership_applications as a')
             ->join('membership_tiers as t', 't.id', '=', 'a.tier_id')
-            ->whereRaw('lower(a.email) = ?', [mb_strtolower((string) $user->email)])
+            ->where('a.email', mb_strtolower((string) $user->email))
             ->where('a.status', 'approved')
             ->orderByDesc('a.id')
             ->first(['a.reference', 'a.applicant_name', 'a.organisation', 'a.member_id', 't.name as tier_name'])

@@ -21,6 +21,12 @@ final class RegistrationAwareCompanyStanding implements CompanyStanding
         return $this->inner->isInGoodStanding($userId) && ! self::registrationOutstanding($userId);
     }
 
+    /** The decorated standing (the dues-aware one in production). */
+    public function inner(): CompanyStanding
+    {
+        return $this->inner;
+    }
+
     public static function registrationOutstanding(int $userId): bool
     {
         $email = User::query()->whereKey($userId)->value('email');

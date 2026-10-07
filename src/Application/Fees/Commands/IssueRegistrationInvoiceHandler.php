@@ -46,7 +46,7 @@ final class IssueRegistrationInvoiceHandler
             return null;
         }
 
-        $userId = DB::table('users')->whereRaw('lower(email) = ?', [mb_strtolower((string) $application->email)])->value('id');
+        $userId = DB::table('users')->where('email', mb_strtolower((string) $application->email))->value('id');
         $now = now();
         $invoice = RegistrationInvoiceRecord::query()->create([
             'number' => 'TMP-'.Str::ulid(),
