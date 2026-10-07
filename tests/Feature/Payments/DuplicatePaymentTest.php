@@ -66,7 +66,7 @@ final class DuplicatePaymentTest extends PaymentsTestCase
         $second = $this->initiate($payer, ['idempotencyKey' => 'second']);
         $this->assertNotSame($first, $second);
         FakeGateway::settle('fake-'.$second, ProviderStatus::SUCCEEDED);
-        $this->notify($second, ["event_id" => "evt-2"])->assertOk();
+        $this->notify($second, ['event_id' => 'evt-2'])->assertOk();
 
         $this->assertSame('succeeded', $this->intentRow($second)->status);
         $this->assertSame($first, $this->intentRow($second)->duplicate_of);

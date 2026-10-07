@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Projects;
 
+use App\Models\User;
 use Infrastructure\Projects\Listeners\ConfirmProjectContributionOnPayment;
 use Infrastructure\Projects\Models\ProjectContribution;
 use Shared\Events\OutboxEventPublished;
@@ -47,7 +48,7 @@ final class ContributionFlowTest extends ProjectsTestCase
         $this->assertCount(1, $this->initiated);
 
         // A signed-in member may give more.
-        $this->actingAs(\App\Models\User::factory()->create())->post('/projects/'.$project->slug.'/contribute', ['amount_minor' => 30_000, 'msisdn' => '677000000', 'anonymous' => '1'])
+        $this->actingAs(User::factory()->create())->post('/projects/'.$project->slug.'/contribute', ['amount_minor' => 30_000, 'msisdn' => '677000000', 'anonymous' => '1'])
             ->assertRedirect();
         $this->assertCount(2, $this->initiated);
     }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Projects;
 
 use App\Models\User;
+use Application\Projects\Commands\RecordProjectExpense;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Infrastructure\Projects\Models\ProjectExpense;
@@ -12,6 +13,7 @@ use Infrastructure\Projects\Models\ProjectHistory;
 use Infrastructure\Projects\Models\ProjectKpi;
 use Infrastructure\Projects\Models\ProjectMilestone;
 use Infrastructure\Projects\Models\ProjectUpdate;
+use Shared\Bus\CommandBus;
 
 final class ProjectAdminTest extends ProjectsTestCase
 {
@@ -139,8 +141,8 @@ final class ProjectAdminTest extends ProjectsTestCase
         config(['projects.expense_second_approval_minor' => 100_000, 'projects.expense_split_window_days' => 30]);
         $project = $this->project();
         $maker = $this->admin('Maker');
-        $record = fn (int $amount, ?string $supplier) => $this->app->make(\Shared\Bus\CommandBus::class)->dispatch(
-            new \Application\Projects\Commands\RecordProjectExpense($maker->id, $project->id, $amount, 'equipment', $supplier, 'Part', '2026-10-01', null),
+        $record = fn (int $amount, ?string $supplier) => $this->app->make(CommandBus::class)->dispatch(
+            new RecordProjectExpense($maker->id, $project->id, $amount, 'equipment', $supplier, 'Part', '2026-10-01', null),
         );
 
         $a = $record(60_000, 'Froid Plus SARL');

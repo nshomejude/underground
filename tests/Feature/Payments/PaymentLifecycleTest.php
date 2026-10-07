@@ -14,6 +14,7 @@ use Domain\Payments\Gateway\ProviderNotification;
 use Domain\Payments\Gateway\ProviderStatus;
 use Domain\Shared\Exceptions\RuleViolation;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Infrastructure\Payments\FakeGateway;
 use RuntimeException;
@@ -226,7 +227,7 @@ final class PaymentLifecycleTest extends PaymentsTestCase
         FakeGateway::settle('fake-'.$id, ProviderStatus::SUCCEEDED);
         // Simulate MTN omitting amount/currency in its status body.
         $key = 'payments:fake:fake-'.$id;
-        \Illuminate\Support\Facades\Cache::put($key, ['amount' => null, 'currency' => null] + \Illuminate\Support\Facades\Cache::get($key), now()->addDay());
+        Cache::put($key, ['amount' => null, 'currency' => null] + Cache::get($key), now()->addDay());
 
         $this->notify($id)->assertOk();
 

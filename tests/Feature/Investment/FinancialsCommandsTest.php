@@ -11,6 +11,7 @@ use Application\Investment\Commands\ReviewFinancialReport;
 use Application\Investment\Commands\SaveFinancialReport;
 use Application\Investment\Commands\SaveOpportunity;
 use Application\Investment\Commands\SubmitFinancialReport;
+use Application\Investment\Queries\AdminListFinancials;
 use Application\Investment\Queries\CompanyGrowth;
 use Application\Investment\Queries\GetOpportunity;
 use Application\Investment\Queries\ListMyFinancials;
@@ -145,11 +146,11 @@ final class FinancialsCommandsTest extends InvestmentTestCase
 
         $plainAdmin = $this->admin();
         $this->assertViolation(403, fn () => $this->bus()->dispatch(new ReviewFinancialReport($report->id, $plainAdmin->id, true)));
-        $this->assertViolation(403, fn () => $this->ask(new \Application\Investment\Queries\AdminListFinancials($plainAdmin->id)));
+        $this->assertViolation(403, fn () => $this->ask(new AdminListFinancials($plainAdmin->id)));
 
         $finance = $this->admin();
         $finance->forceFill(['is_finance' => true])->save();
-        $this->assertCount(1, $this->ask(new \Application\Investment\Queries\AdminListFinancials($finance->id)));
+        $this->assertCount(1, $this->ask(new AdminListFinancials($finance->id)));
     }
 
     public function test_growth_trend_and_aggregates_with_small_bucket_suppression(): void

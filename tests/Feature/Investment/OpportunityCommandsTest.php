@@ -16,6 +16,7 @@ use Application\Investment\Commands\ModerateOpportunity;
 use Application\Investment\Commands\OpenDataRoomDocument;
 use Application\Investment\Commands\ReviewInvestor;
 use Application\Investment\Commands\SaveOpportunity;
+use Application\Investment\Commands\SetDocumentStaffVisibility;
 use Application\Investment\Commands\UploadOpportunityDocument;
 use Application\Investment\Queries\GetOpportunity;
 use Application\Investment\Queries\ListInterests;
@@ -173,9 +174,9 @@ final class OpportunityCommandsTest extends InvestmentTestCase
         $this->assertSame('audited.pdf', $this->bus()->dispatch(new OpenDataRoomDocument($confidential, $owner->id))['name']);
 
         // The owner/admin can change the flag per document.
-        $this->bus()->dispatch(new \Application\Investment\Commands\SetDocumentStaffVisibility($confidential, $owner->id, true));
+        $this->bus()->dispatch(new SetDocumentStaffVisibility($confidential, $owner->id, true));
         $this->assertSame('audited.pdf', $this->bus()->dispatch(new OpenDataRoomDocument($confidential, $staff->id))['name']);
-        $this->assertViolation(403, fn () => $this->bus()->dispatch(new \Application\Investment\Commands\SetDocumentStaffVisibility($shared, $staff->id, false)));
+        $this->assertViolation(403, fn () => $this->bus()->dispatch(new SetDocumentStaffVisibility($shared, $staff->id, false)));
     }
 
     public function test_interest_access_request_grant_and_logged_data_room(): void
