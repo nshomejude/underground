@@ -124,3 +124,37 @@ php artisan perf:seed --users=200000
 psql -f docs/performance/plans/hot-queries.sql            # \set v = a perf user id (base + i)
 php artisan migrate --force                                # applies the performance indexes
 ```
+
+## 8. Code fixes applied (branch `perf-fixes-2`)
+
+Measured on `fecapme_perf` (200k users) as `perf1001` / the admin, in-process with `DB::listen`, best of 3 renders,
+CACHE_STORE=array (so the cached countries/total are warm after the first render, as they would be in Redis).
+"Before" is `2ae7ba5` with the section 4 indexes; "after" adds the migrations below.
+
+| Page / job | Before: queries / DB ms / wall ms | After | Change |
+|---|---|---|---|
+| `/account/dues` | 47 / 17.9 / 45 | **13** / 9.3 / 45 | NavMenu memo (item 1), identity memo (5) |
+| `/network` | 85 / 554 / 775 | **49 / 170** / 521 | + cached countries and total (4) |
+| `/network?q=mbarga` | 82 / 654 / 809 | 46 / **191** / 503 | + `search_text` trigram (3) |
+| `/network?page=3` | 82 / 542 / 676 | 46 / 122 / 424 | |
+| `/account/votes` | 56 / 507 / 681 | **18 / 14** / 257 | `votes_count` column, no `CloseDueMotions` on GET (8, 9) |
+| `/network/matches` | 106 / 139 / 338 | 71 / 101 / 511 | wall is noisy; impressions are queued (inline here: QUEUE=sync) |
+| poll | 14 / 9.8 / 21 | 14 / 14 / 40 | poll marks the thread read, which forgets the badge; without new messages the badge is a cache hit (test-guarded) |
+| `/admin/companies` | 7 / 372 / 422 | 7 / 411 / 524 | not targeted |
+| Search SQL `search_text ILIKE '%mbarga 77%'` | 497 ms | **11 ms** | Bitmap Index Scan on `member_profiles_search_trgm` |
+| `analytics:rollup` (1 day) | 32.0 s, 466 q, 636 MB | **7.3 s, 90 q, 9 MB** | SQL GROUP BY, turnout from `votes_count` (11) |
+| `messages:notify-unread` (333k unnotified) | killed after > 40 min, 2.3 GB | **24 s, 30 MB**, 1,846 digests | keyset batches of 500 pairs, 4 queries per batch, 48 h horizon (7) |
+| `votes:close-due` | 4.9 s on every `/account/votes` GET | scheduler only (every minute) | |
+
+What changed:
+1. `Shared\Support\RequestMemo` (WeakMap keyed by the routed request, so nothing leaks across requests or queue jobs). `NavMenu::routeAllows` memoizes `canUseNetwork` per user; `User::isIdentityVerified()` is memoized and forgotten by `IdentityVerification` saved/deleted. `MemberAccess` itself is untouched.
+2. `member_profiles.search_text` (display name, user name, headline, organisation, newline-separated so a term never spans fields) maintained by `MemberProfile::saving` and `User::updated` (rename), backfilled by migration; `member_profiles_search_trgm` GIN index built CONCURRENTLY (pgsql only). SQLite uses the same column with LIKE.
+3. `directory.countries` cached 10 min; the directory total cached 60 s per viewer and filter set (the view and API keep the exact "N members").
+4. `UnreadCountCache` (60 s TTL) used by the badge and the poll; forgotten on send, mark-read, any `Message` write and any `Connection` status change.
+5. `motions.votes_count` (backfilled) kept by `Vote` created/deleted; tally cached 10 s, forgotten on every vote write.
+6. API key `last_used_at` written at most once per 60 s; match impressions go through the `InsertMatchImpressions` job.
+7. Retention: `audit:prune` (daily, `AUDIT_RETENTION_DAYS`, default 400, batched); `api_usage` raw pruning now batched. Partitioning is documented as an ops procedure in `docs/runbooks/audit-and-usage-retention.md` (not automated: it needs a maintenance window).
+8. Production defaults: `.env.production.example` and `docker-compose.yml` already use redis for session, cache and queue; the rate limiter now has its own `cache.limiter` (`CACHE_LIMITER=redis`).
+
+Not done: item 12 (`CompanyGrowthHandler`, investment context, owned by another change) and item 13's "skip audit for read-only commands".
+Behaviour changes to note: unread digests skip messages older than `messaging.digest_max_age_hours` (48 h); the votes list no longer closes motions itself.
