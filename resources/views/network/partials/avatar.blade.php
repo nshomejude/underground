@@ -5,7 +5,7 @@
     if (method_exists($profile, 'avatarUrl')) {
         $src = $profile->avatarUrl();
     } elseif ($profile->avatar_path) {
-        $src = str_starts_with($profile->avatar_path, 'http') ? $profile->avatar_path : \Illuminate\Support\Facades\Storage::disk('public')->url($profile->avatar_path);
+        $src = str_starts_with($profile->avatar_path, 'http') ? $profile->avatar_path : \Illuminate\Support\Facades\Storage::disk((string) config('filesystems.avatars_disk', 'public'))->url($profile->avatar_path);
     }
 @endphp
 <span class="nw-avatar {{ $size ?? '' }}" aria-hidden="true">

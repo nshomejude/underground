@@ -45,7 +45,7 @@ final class VerificationStatesTest extends TestCase
     /** @return array<string, mixed> */
     private function file(string $path): array
     {
-        Storage::disk(config('network.verification_disk'))->put($path, 'x');
+        Storage::disk(config('filesystems.documents_disk'))->put($path, 'x');
 
         return ['path' => $path, 'name' => 'scan.pdf', 'mime' => 'application/pdf', 'size' => 1000, 'width' => null, 'height' => null];
     }
@@ -59,7 +59,7 @@ final class VerificationStatesTest extends TestCase
     #[DataProvider('states')]
     public function test_pages_render_in_every_state(string $state): void
     {
-        Storage::fake(config('network.verification_disk'));
+        Storage::fake(config('filesystems.documents_disk'));
         $user = $this->member();
         $idf = IdentityVerification::factory()->for($user);
         $cof = CompanyVerification::factory()->for($user);

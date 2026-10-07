@@ -101,8 +101,7 @@ return [
         'licence' => 'Operating licence or permit',
     ],
 
-    // Private (non-public) disk folder for verification uploads.
-    'verification_disk' => 'local',
+    // Folder for verification uploads on the private filesystems.documents_disk.
     'verification_path' => 'verification',
 
     // How long an approved verification stays valid before it must be renewed.

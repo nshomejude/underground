@@ -236,6 +236,22 @@ final class ProfileTest extends TestCase
         Storage::disk('public')->assertMissing($old);
     }
 
+    public function test_avatars_go_to_the_configured_disk(): void
+    {
+        config(['filesystems.avatars_disk' => 's3']);
+        Storage::fake('s3');
+        Storage::fake('public');
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->post(route('account.profile.avatar'), ['avatar' => UploadedFile::fake()->image('me.png', 600, 600)])
+            ->assertSessionHasNoErrors();
+
+        $profile = MemberProfile::query()->where('user_id', $user->id)->first();
+        Storage::disk('s3')->assertExists($profile->avatar_path);
+        Storage::disk('public')->assertMissing($profile->avatar_path);
+        $this->assertSame(Storage::disk('s3')->url($profile->avatar_path), $profile->avatarUrl());
+    }
+
     public function test_public_payload_never_leaks_private_data_and_card_renders(): void
     {
         $user = User::factory()->create(['email' => 'secret-login@example.com']);

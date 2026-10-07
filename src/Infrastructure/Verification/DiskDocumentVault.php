@@ -22,7 +22,7 @@ final class DiskDocumentVault implements DocumentVault
 
     private function disk(): Filesystem
     {
-        return Storage::disk((string) config('network.verification_disk', 'local'));
+        return Storage::disk((string) config('filesystems.documents_disk', 'local'));
     }
 
     public function store(int $ownerId, UploadedFile $file, string $slot): array
