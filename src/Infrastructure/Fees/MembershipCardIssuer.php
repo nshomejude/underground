@@ -6,9 +6,9 @@ namespace Infrastructure\Fees;
 
 use App\Models\MembershipCertificate;
 use App\Models\User;
-use Domain\Shared\Exceptions\RuleViolation;
-use Carbon\CarbonInterface;
+use DateTimeInterface;
 use Domain\Content\Repositories\SiteSettingRepository;
+use Domain\Shared\Exceptions\RuleViolation;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Shared\Certificates\CertificateIssuer;
@@ -55,7 +55,7 @@ final class MembershipCardIssuer
             'tier' => (string) $application->tier_name,
             'validThrough' => $through->format('d/m/Y'),
             'joinedOn' => self::frenchDate($joined),
-            'validity' => self::frenchDate($joined).' – '.self::frenchDate($through),
+            'validity' => self::frenchDate($joined).' ï¿½ '.self::frenchDate($through),
             'publicVerifyUrl' => rtrim((string) config('app.url'), '/').'/verify',
             'contact' => [
                 'website' => (string) preg_replace('#^https?://#', '', rtrim((string) config('app.url'), '/')),
@@ -66,8 +66,8 @@ final class MembershipCardIssuer
         ];
     }
 
-    /** "06 Octobre 2026" — the card is printed in French first. */
-    public static function frenchDate(CarbonInterface $date): string
+    /** "06 Octobre 2026" ï¿½ the card is printed in French first. */
+    public static function frenchDate(DateTimeInterface $date): string
     {
         return ucwords(Carbon::instance($date)->locale('fr')->translatedFormat('d F Y'));
     }

@@ -97,6 +97,8 @@
                         :valid-through="$validThrough"
                         :verify-url="$verifyUrl ?? null"
                         :serial="$serial ?? null"
+                        :download-url="Route::has('account.card.pdf') ? route('account.card.pdf') : null"
+                        :fullscreen-url="Route::has('account.card') ? route('account.card') : null"
                     />
                 </div>
                 <p class="ac-note">Application reference {{ $application->reference->value }} &middot; approved {{ $issuedOn->format('j F Y') }}.</p>

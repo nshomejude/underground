@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AboutController;
 use App\Http\Controllers\AccountApplicationsController;
+use App\Http\Controllers\AccountCardController;
 use App\Http\Controllers\AccountCertificateController;
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AccountDocumentsController;
@@ -210,6 +211,8 @@ Route::prefix('admin')->middleware(['auth', 'admin', 'two-factor.admin'])->name(
 
 Route::middleware('auth')->group(function (): void {
     Route::get('/account/certificate', [AccountCertificateController::class, 'show'])->name('account.certificate');
+    Route::get('/account/card', [AccountCardController::class, 'show'])->name('account.card');
+    Route::get('/account/card.pdf', [AccountCardController::class, 'pdf'])->middleware('throttle:20,1')->name('account.card.pdf');
     Route::get('/account/welcome-letter', AccountWelcomeLetterController::class)->name('account.welcome-letter');
     Route::get('/account/applications', AccountApplicationsController::class)->name('account.applications');
     Route::get('/account/documents', AccountDocumentsController::class)->name('account.documents');
