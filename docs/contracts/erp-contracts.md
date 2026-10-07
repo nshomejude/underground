@@ -96,7 +96,13 @@ Base branch: `hardening-scale-postgres`. Every ERP agent branches from it and fo
 
 **Governance and petitions (agents 5, 6):**
 - `governance.proposal.submitted.v1`: `proposal_id, member_id`
-- `governance.proposal.promoted.v1`: `proposal_id, motion_id`
+- `governance.proposal.promoted.v1`: `proposal_id, motion_id` (plus additive `member_id`, the author, for webhook ownership)
+- Additional proposal events (agent 5; `member_id` is the proposal author unless noted):
+  - `governance.proposal.supported.v1`: `proposal_id, member_id, supporter_id (int), supporters_count (int)`
+  - `governance.proposal.review_requested.v1`: `proposal_id, member_id, supporters_count (int)` (support threshold reached)
+  - `governance.proposal.reviewed.v1`: `proposal_id, member_id, decision (start_review|needs_changes|reject|accept), status, reviewer_id (int), reason|null`
+  - `governance.proposal.comment_hidden.v1`: `proposal_id, comment_id, member_id (comment author), moderator_id (int), reason`
+  - API scopes `proposals:read`, `proposals:write` (tier 1). Webhooks: submitted, reviewed, promoted (scope `proposals:read`).
 - `petitions.petition.opened.v1`: `petition_id, member_id`
 - `petitions.petition.signed.v1`: `petition_id, member_id`
 - `petitions.petition.closed.v1`: `petition_id, signatures (int), outcome`
