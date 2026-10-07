@@ -23,7 +23,7 @@ trait AccountingTestHelpers
 
     protected function financeAdmin(): User
     {
-        return User::factory()->create(['is_admin' => true]);
+        return User::factory()->create(['is_admin' => true, 'is_finance' => true])->fresh();
     }
 
     protected function payment(string $intent = 'I1', int $amount = 25000, string $provider = 'mtn_momo', string $at = '2026-03-02T10:00:00Z'): array
