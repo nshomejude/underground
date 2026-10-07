@@ -100,7 +100,7 @@ Route::post('/confidential-inquiry', [InquiryController::class, 'store'])
     ->name('inquiries.store');
 
 // Public, no-login status lookup by reference — see InquiryTrackController.
-Route::get('/confidential-inquiry/track', [InquiryTrackController::class, 'show'])->name('inquiries.track');
+Route::get('/confidential-inquiry/track', [InquiryTrackController::class, 'show'])->middleware('throttle:10,1')->name('inquiries.track');
 
 Route::get('/membership', [MembershipController::class, 'index'])->name('membership.index');
 Route::get('/membership/cards', [MembershipController::class, 'cards'])->name('membership.cards');
@@ -110,7 +110,7 @@ Route::post('/membership/apply/{tier}', [MembershipController::class, 'store'])
     ->name('membership.store');
 
 // Public, no-login status lookup by reference — see MembershipTrackController.
-Route::get('/membership/track', [MembershipTrackController::class, 'show'])->name('membership.track');
+Route::get('/membership/track', [MembershipTrackController::class, 'show'])->middleware('throttle:10,1')->name('membership.track');
 
 // Member account area: standard Laravel session auth, hand-rolled on core
 // framework primitives (Auth/Hash facades, session) — no Breeze/Fortify/
@@ -120,7 +120,7 @@ Route::middleware('guest')->group(function (): void {
     Route::post('/register', [RegisterController::class, 'store'])->middleware('throttle:10,1');
 
     Route::get('/login', [LoginController::class, 'create'])->name('login');
-    Route::post('/login', [LoginController::class, 'store']);
+    Route::post('/login', [LoginController::class, 'store'])->middleware('throttle:10,1');
 
     Route::get('/forgot-password', [ForgotPasswordController::class, 'create'])->name('password.request');
     Route::post('/forgot-password', [ForgotPasswordController::class, 'store'])
@@ -128,13 +128,13 @@ Route::middleware('guest')->group(function (): void {
         ->name('password.email');
 
     Route::get('/reset-password/{token}', [ResetPasswordController::class, 'create'])->name('password.reset');
-    Route::post('/reset-password', [ResetPasswordController::class, 'store'])->name('password.update');
+    Route::post('/reset-password', [ResetPasswordController::class, 'store'])->middleware('throttle:10,1')->name('password.update');
 });
 
 // --- Two-factor authentication (TOTP) -------------------------------------
 Route::middleware('guest')->group(function (): void {
     Route::get('/two-factor-challenge', [TwoFactorChallengeController::class, 'create'])->name('two-factor.challenge');
-    Route::post('/two-factor-challenge', [TwoFactorChallengeController::class, 'store'])->name('two-factor.login');
+    Route::post('/two-factor-challenge', [TwoFactorChallengeController::class, 'store'])->middleware('throttle:10,1')->name('two-factor.login');
 });
 Route::middleware('auth')->prefix('account/two-factor')->name('account.two-factor.')->group(function (): void {
     Route::post('/start', [TwoFactorController::class, 'start'])->middleware('throttle:10,1')->name('start');

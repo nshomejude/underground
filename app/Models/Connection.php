@@ -16,7 +16,19 @@ final class Connection extends Model
     /** @use HasFactory<ConnectionFactory> */
     use HasFactory;
 
-    protected $guarded = [];
+    /** @var list<string> */
+    protected $fillable = [
+        'requester_id',
+        'addressee_id',
+        'kind',
+        'status',
+        'message',
+        'topic',
+        'shared_sectors',
+        'match_score',
+        'responded_at',
+        'blocked_by',
+    ];
 
     protected function casts(): array
     {

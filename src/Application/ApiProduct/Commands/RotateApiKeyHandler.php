@@ -27,7 +27,7 @@ final class RotateApiKeyHandler
         }
 
         return DB::transaction(function () use ($user, $old, $abilities): IssuedSecret {
-            $new = $this->keys->issue($user, $old->name, $abilities, $old->expires_at);
+            $new = $this->keys->issue($user, $old->name, $abilities); // fresh default TTL
             $old->delete();
 
             return new IssuedSecret((int) $new->accessToken->getKey(), $new->plainTextToken);

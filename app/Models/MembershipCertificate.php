@@ -13,7 +13,17 @@ use Illuminate\Database\Eloquent\Model;
  */
 final class MembershipCertificate extends Model
 {
-    protected $guarded = [];
+    /** @var list<string> */
+    protected $fillable = [
+        'application_reference',
+        'member_id',
+        'serial',
+        'verify_token',
+        'issued_at',
+        'valid_through',
+        'revoked_at',
+        'revoked_reason',
+    ];
 
     protected function casts(): array
     {

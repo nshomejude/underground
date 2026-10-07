@@ -25,11 +25,13 @@ final class LoginController extends Controller
     public function store(LoginRequest $request): RedirectResponse
     {
         $throttleKey = Str::transliterate(Str::lower($request->string('email')->value()).'|'.$request->ip());
+        // Per-account key ignores the IP so rotating addresses can't bypass the lockout.
+        $accountKey = 'login-account|'.Str::transliterate(Str::lower($request->string('email')->value()));
 
-        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+        if (RateLimiter::tooManyAttempts($throttleKey, 5) || RateLimiter::tooManyAttempts($accountKey, 10)) {
             event(new Lockout($request));
 
-            $seconds = RateLimiter::availableIn($throttleKey);
+            $seconds = max(RateLimiter::availableIn($throttleKey), RateLimiter::availableIn($accountKey));
 
             throw ValidationException::withMessages([
                 'email' => 'Too many sign-in attempts. Please try again in '.max(1, (int) ceil($seconds / 60)).' minute(s).',
@@ -46,6 +48,7 @@ final class LoginController extends Controller
 
         if ($candidate instanceof User && $candidate->hasTwoFactorEnabled() && $provider->validateCredentials($candidate, $credentials)) {
             RateLimiter::clear($throttleKey);
+            RateLimiter::clear($accountKey);
 
             $request->session()->regenerate();
             $request->session()->put(TwoFactorChallengeController::SESSION_KEY, [
@@ -59,6 +62,7 @@ final class LoginController extends Controller
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
             RateLimiter::hit($throttleKey, 60);
+            RateLimiter::hit($accountKey, 900);
 
             throw ValidationException::withMessages([
                 'email' => 'Those credentials do not match a member account.',
@@ -66,6 +70,7 @@ final class LoginController extends Controller
         }
 
         RateLimiter::clear($throttleKey);
+        RateLimiter::clear($accountKey);
 
         $request->session()->regenerate();
 

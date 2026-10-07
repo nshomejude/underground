@@ -15,7 +15,38 @@ final class MemberProfile extends Model
     /** @use HasFactory<MemberProfileFactory> */
     use HasFactory;
 
-    protected $guarded = [];
+    /** @var list<string> */
+    protected $fillable = [
+        'user_id',
+        'slug',
+        'display_name',
+        'headline',
+        'bio',
+        'avatar_path',
+        'cover_path',
+        'city',
+        'country',
+        'timezone',
+        'languages',
+        'sectors',
+        'supply_chain_roles',
+        'seeking_kinds',
+        'seeking_summary',
+        'offering_summary',
+        'services',
+        'portfolio',
+        'website',
+        'linkedin_url',
+        'public_email',
+        'organisation_name',
+        'organisation_role',
+        'organisation_size',
+        'organisation_website',
+        'visibility',
+        'open_to_collaboration',
+        'completeness',
+        'completed_at',
+    ];
 
     protected function casts(): array
     {

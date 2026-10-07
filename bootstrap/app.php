@@ -4,6 +4,7 @@ use App\Http\Middleware\CheckMaintenanceMode;
 use App\Http\Middleware\EnsureAdminHasTwoFactor;
 use App\Http\Middleware\EnsureApprovedMember;
 use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -28,9 +29,16 @@ return Application::configure(basePath: dirname(__DIR__))
         GovernanceMessagingServiceProvider::class,
     ])
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->trustProxies(at: '*');
+        // Only trust explicitly configured load balancers; empty = trust none,
+        // so X-Forwarded-For can't be spoofed to dodge per-IP rate limits.
+        $proxies = array_values(array_filter(array_map('trim', explode(',', (string) env('TRUSTED_PROXIES', '')))));
+        if ($proxies !== []) {
+            $middleware->trustProxies(at: $proxies);
+        }
+        // Reject forged Host headers (Laravel skips this in local and tests).
+        $middleware->trustHosts(at: fn (): array => array_filter([parse_url((string) config('app.url'), PHP_URL_HOST)]), subdomains: false);
         $middleware->redirectGuestsTo('/login');
-        $middleware->appendToGroup('web', [CheckMaintenanceMode::class]);
+        $middleware->appendToGroup('web', [CheckMaintenanceMode::class, SecurityHeaders::class]);
 
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,

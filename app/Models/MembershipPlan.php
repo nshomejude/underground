@@ -20,7 +20,22 @@ final class MembershipPlan extends Model
         'one_time' => 'one-time',
     ];
 
-    protected $guarded = [];
+    /** @var list<string> */
+    protected $fillable = [
+        'tier_slug',
+        'slug',
+        'name',
+        'tagline',
+        'price_cents',
+        'currency',
+        'billing_interval',
+        'features',
+        'limits',
+        'is_featured',
+        'is_active',
+        'position',
+        'cta_label',
+    ];
 
     protected function casts(): array
     {

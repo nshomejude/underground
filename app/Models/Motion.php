@@ -35,7 +35,34 @@ final class Motion extends Model
 
     public const DEFAULT_CHOICES = ['For', 'Against', 'Abstain'];
 
-    protected $guarded = [];
+    /** @var list<string> */
+    protected $fillable = [
+        'title',
+        'summary',
+        'body',
+        'kind',
+        'min_tier_rank',
+        'created_by',
+        'status',
+        'choices',
+        'quorum',
+        'pass_threshold',
+        'anonymous',
+        'opens_at',
+        'closes_at',
+        'closed_at',
+        'outcome',
+        'result',
+        'weighted',
+        'allow_change',
+        'show_results',
+        'published_at',
+        'notified_at',
+        'reminder_sent_at',
+        'closed_notified_at',
+        'cancelled_at',
+        'cancel_reason',
+    ];
 
     protected function casts(): array
     {

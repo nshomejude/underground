@@ -16,7 +16,30 @@ final class IdentityVerification extends Model
 
     public const KIND = 'identity';
 
-    protected $guarded = [];
+    /** @var list<string> */
+    protected $fillable = [
+        'user_id',
+        'status',
+        'document_type',
+        'document_country',
+        'document_number_last4',
+        'full_name_on_document',
+        'date_of_birth_encrypted',
+        'document_expiry',
+        'files',
+        'consent_at',
+        'consent_version',
+        'submitted_at',
+        'reviewed_by',
+        'reviewed_at',
+        'rejection_reason',
+        'reviewer_notes',
+        'expires_at',
+        'last_step',
+        'info_request',
+        'in_review_at',
+        'files_purged_at',
+    ];
 
     protected $hidden = ['date_of_birth_encrypted'];
 

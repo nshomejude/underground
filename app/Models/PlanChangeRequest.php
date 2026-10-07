@@ -14,7 +14,19 @@ final class PlanChangeRequest extends Model
     /** @use HasFactory<PlanChangeRequestFactory> */
     use HasFactory;
 
-    protected $guarded = [];
+    /** @var list<string> */
+    protected $fillable = [
+        'user_id',
+        'from_plan_id',
+        'to_plan_id',
+        'status',
+        'note',
+        'reviewed_by',
+        'reviewed_at',
+        'response_note',
+        'amount_cents',
+        'applied_at',
+    ];
 
     protected function casts(): array
     {

@@ -19,7 +19,14 @@ final class Vote extends Model
     /** @use HasFactory<VoteFactory> */
     use HasFactory;
 
-    protected $guarded = [];
+    /** @var list<string> */
+    protected $fillable = [
+        'motion_id',
+        'user_id',
+        'choice',
+        'weight',
+        'comment',
+    ];
 
     public function motion(): BelongsTo
     {
