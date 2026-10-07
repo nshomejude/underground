@@ -77,7 +77,10 @@ final class SharedServiceProvider extends ServiceProvider
         }
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
-            $schedule->command('outbox:relay')->everyMinute()->withoutOverlapping();
+            // Off when a dedicated `outbox:relay --loop` worker runs (Docker `outbox` service).
+            if (config('outbox.schedule', true)) {
+                $schedule->command('outbox:relay')->everyMinute()->withoutOverlapping();
+            }
         });
     }
 }

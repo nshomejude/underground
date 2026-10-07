@@ -1,34 +1,112 @@
 name: underground
 
+# Shared PHP service definition (app/php-fpm, horizon, outbox, scheduler, migrate).
+x-php: &php
+  build:
+    context: .
+    dockerfile: Dockerfile
+    target: app
+  image: underground-app:latest
+  environment: &php-env
+    APP_NAME: "Underground Network"
+    APP_ENV: "${APP_ENV:-production}"
+    APP_KEY: "${APP_KEY:?set APP_KEY — generate one with: php artisan key:generate --show}"
+    APP_DEBUG: "${APP_DEBUG:-false}"
+    APP_URL: "${APP_URL:-http://localhost:8080}"
+    LOG_CHANNEL: stderr
+    LOG_LEVEL: "${LOG_LEVEL:-info}"
+    DB_CONNECTION: mysql
+    DB_HOST: mysql
+    DB_PORT: 3306
+    DB_DATABASE: "${DB_DATABASE:-underground}"
+    DB_USERNAME: "${DB_USERNAME:-underground}"
+    DB_PASSWORD: "${DB_PASSWORD:?set DB_PASSWORD to match the mysql service}"
+    REDIS_CLIENT: phpredis
+    REDIS_HOST: redis
+    REDIS_PORT: 6379
+    SESSION_DRIVER: redis
+    SESSION_SECURE_COOKIE: "${SESSION_SECURE_COOKIE:-true}"
+    CACHE_STORE: redis
+    QUEUE_CONNECTION: redis
+    # The `outbox` service relays continuously; don't also schedule it.
+    OUTBOX_SCHEDULE: "false"
+    AVATARS_DISK: "${AVATARS_DISK:-public}"
+    DOCUMENTS_DISK: "${DOCUMENTS_DISK:-local}"
+    AWS_ACCESS_KEY_ID: "${AWS_ACCESS_KEY_ID:-}"
+    AWS_SECRET_ACCESS_KEY: "${AWS_SECRET_ACCESS_KEY:-}"
+    AWS_DEFAULT_REGION: "${AWS_DEFAULT_REGION:-us-east-1}"
+    AWS_BUCKET: "${AWS_BUCKET:-}"
+    AWS_URL: "${AWS_URL:-}"
+    AWS_ENDPOINT: "${AWS_ENDPOINT:-}"
+    AWS_USE_PATH_STYLE_ENDPOINT: "${AWS_USE_PATH_STYLE_ENDPOINT:-false}"
+    MAIL_MAILER: "${MAIL_MAILER:-log}"
+  volumes:
+    - storage-app:/var/www/html/storage/app
+  depends_on: &php-deps
+    mysql:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+    migrate:
+      condition: service_completed_successfully
+  restart: unless-stopped
+
 services:
-  app:
+  nginx:
     build:
       context: .
       dockerfile: Dockerfile
+      target: web
     ports:
-      - "${APP_PORT:-8000}:8000"
-    environment:
-      APP_NAME: "Underground Network"
-      APP_ENV: "${APP_ENV:-production}"
-      APP_KEY: "${APP_KEY:?set APP_KEY — generate one with: php artisan key:generate --show}"
-      APP_DEBUG: "${APP_DEBUG:-false}"
-      APP_URL: "${APP_URL:-http://localhost:8000}"
-      LOG_CHANNEL: stack
-      LOG_LEVEL: "${LOG_LEVEL:-info}"
-      DB_CONNECTION: mysql
-      DB_HOST: mysql
-      DB_PORT: 3306
-      DB_DATABASE: "${DB_DATABASE:-underground}"
-      DB_USERNAME: "${DB_USERNAME:-underground}"
-      DB_PASSWORD: "${DB_PASSWORD:?set DB_PASSWORD to match the mysql service}"
-      SESSION_DRIVER: database
-      SESSION_SECURE_COOKIE: "${SESSION_SECURE_COOKIE:-true}"
-      CACHE_STORE: database
-      QUEUE_CONNECTION: database
-      MAIL_MAILER: "${MAIL_MAILER:-log}"
+      - "${APP_PORT:-8080}:8080"
+    volumes:
+      # The `public` disk (avatars) when AVATARS_DISK=public; volume subpaths need Compose >= 2.26.
+      - type: volume
+        source: storage-app
+        target: /var/www/html/public/storage
+        read_only: true
+        volume:
+          subpath: public
+    depends_on:
+      - app
+    restart: unless-stopped
+
+  app:
+    <<: *php
+    command: ["php-fpm"]
+
+  horizon:
+    <<: *php
+    command: ["php", "artisan", "horizon"]
+    stop_grace_period: 60s
+
+  outbox:
+    <<: *php
+    # `--loop` keeps relaying in-process; the shell loop restarts it after a crash or exit.
+    command: ["sh", "-c", "while true; do php artisan outbox:relay --loop || sleep 5; done"]
+
+  scheduler:
+    <<: *php
+    command: ["php", "artisan", "schedule:work"]
+
+  migrate:
+    <<: *php
+    command: ["php", "artisan", "migrate", "--force"]
+    restart: "no"
     depends_on:
       mysql:
         condition: service_healthy
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - underground-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     restart: unless-stopped
 
   mysql:
@@ -52,3 +130,5 @@ services:
 
 volumes:
   underground-mysql-data:
+  underground-redis-data:
+  storage-app:

@@ -1,24 +1,31 @@
 #!/bin/sh
-# Production container entrypoint: wait for the database, make sure the app
-# has a key, run pending migrations, then hand off to the given CMD (by
-# default `php artisan serve`).
+# Container entrypoint for every PHP service (app/php-fpm, horizon, outbox,
+# scheduler, migrate): wait for the configured database, require APP_KEY,
+# build the environment-dependent caches, then hand off to the given CMD.
+# Migrations are NOT run here — the one-shot `migrate` service does that.
 set -eu
 
-DB_HOST="${DB_HOST:-mysql}"
-DB_PORT="${DB_PORT:-3306}"
+case "${DB_CONNECTION:-mysql}" in
+    pgsql) DEFAULT_HOST=postgres; DEFAULT_PORT=5432 ;;
+    mysql|mariadb) DEFAULT_HOST=mysql; DEFAULT_PORT=3306 ;;
+    *) DEFAULT_HOST=""; DEFAULT_PORT="" ;;
+esac
 
-if [ "${DB_CONNECTION:-mysql}" = "mysql" ]; then
-    echo "Waiting for MySQL at ${DB_HOST}:${DB_PORT}..."
+DB_HOST="${DB_HOST:-$DEFAULT_HOST}"
+DB_PORT="${DB_PORT:-$DEFAULT_PORT}"
+
+if [ -n "$DB_HOST" ] && [ -n "$DB_PORT" ]; then
+    echo "Waiting for ${DB_CONNECTION:-mysql} at ${DB_HOST}:${DB_PORT}..."
     tries=0
     until nc -z "$DB_HOST" "$DB_PORT" 2>/dev/null; do
         tries=$((tries + 1))
         if [ "$tries" -ge 60 ]; then
-            echo "MySQL did not become reachable in time, giving up." >&2
+            echo "Database did not become reachable in time, giving up." >&2
             exit 1
         fi
         sleep 1
     done
-    echo "MySQL is reachable."
+    echo "Database is reachable."
 fi
 
 # APP_KEY is a real production secret and must be supplied by the
@@ -31,6 +38,9 @@ if [ -z "${APP_KEY:-}" ]; then
     exit 1
 fi
 
-php artisan migrate --force
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+php artisan event:cache
 
 exec "$@"

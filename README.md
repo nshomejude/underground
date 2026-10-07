@@ -133,25 +133,42 @@ vendor/bin/pint --test
 
 ## Running with Docker
 
-A production-shaped multi-stage `Dockerfile` (Node stage builds the Vite
-assets, a Composer stage installs PHP dependencies, a slim `php:8.3-cli-alpine`
-stage runs the app with `php artisan serve`) and a `docker-compose.yml` wiring
-the app to MySQL 8 are provided at the repo root.
+A production-shaped multi-stage `Dockerfile` builds two images: `app`
+(`php:8.3-fpm-alpine` with opcache, redis, pdo_pgsql/pdo_mysql, pcntl) and
+`web` (`nginx:alpine` serving `public/` and the Vite build, proxying the front
+controller to `app:9000`). `docker-compose.yml` runs:
+
+| Service     | What it does                                                        |
+|-------------|---------------------------------------------------------------------|
+| `nginx`     | HTTP on `:8080` (override with `APP_PORT`)                          |
+| `app`       | php-fpm (`PHP_FPM_MAX_CHILDREN`, default 32)                        |
+| `horizon`   | queue workers (`default`, `outbox`, `webhooks` supervisors)         |
+| `outbox`    | `php artisan outbox:relay --loop`, restarted by a shell loop        |
+| `scheduler` | `php artisan schedule:work`                                         |
+| `migrate`   | one-shot `php artisan migrate --force`; the others wait for it      |
+| `redis`     | cache, sessions, rate limiter and queues                            |
+| `mysql`     | database (PostgreSQL replaces it in a later phase)                  |
 
 ```bash
 export APP_KEY="$(php artisan key:generate --show)"
 export DB_PASSWORD=changeme
 export DB_ROOT_PASSWORD=changeme-too
 
-docker compose up --build
+docker compose up --build -d
+curl -fsS localhost:8080/up
 ```
 
-The `app` service refuses to start without `APP_KEY`, `DB_PASSWORD` and
+The PHP services refuse to start without `APP_KEY`, `DB_PASSWORD` and
 `DB_ROOT_PASSWORD` set — these are real secrets and the compose file
 deliberately has no baked-in default for them (see
-[Known gaps](#known-gaps)). The container's entrypoint waits for MySQL, then
-runs `php artisan migrate --force` before serving on `:8000`
-(`http://localhost:8000` by default; override with `APP_PORT`).
+[Known gaps](#known-gaps)). The entrypoint waits for the configured database
+(`DB_CONNECTION` mysql → 3306, pgsql → 5432) and builds the config, route,
+view and event caches at start (they depend on the environment). Migrations
+run only in the `migrate` service. Because the `outbox` service relays
+continuously, compose sets `OUTBOX_SCHEDULE=false`; without it the scheduler
+relays every minute. Uploads go to the `storage-app` volume by default; set
+`AVATARS_DISK=s3` / `DOCUMENTS_DISK=s3-private` and the `AWS_*` variables to
+use object storage instead.
 
 ---
 
