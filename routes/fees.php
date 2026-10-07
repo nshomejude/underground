@@ -15,6 +15,7 @@ use Interfaces\Http\Web\Fees\PrintRequestAdminController;
 
 Route::middleware(['auth'])->group(function (): void {
     Route::get('/account/registration-fee', [AccountFeesController::class, 'registration'])->name('account.registration-fee.index');
+    Route::get('/account/registration-fee/{invoice}/print', [AccountFeesController::class, 'printRegistration'])->whereNumber('invoice')->name('account.registration-fee.print');
     Route::post('/account/registration-fee/{invoice}/pay', [AccountFeesController::class, 'payRegistration'])
         ->whereNumber('invoice')->middleware('throttle:10,60')->name('account.registration-fee.pay');
 

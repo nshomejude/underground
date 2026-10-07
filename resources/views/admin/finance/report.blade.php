@@ -1,6 +1,7 @@
 <x-admin.shell :title="$report['title']" eyebrow="Finance · États">
     <x-slot:actions>
         <x-button href="{{ route('admin.finance.reports.show', [$report['report']] + array_filter($input) + ['format' => 'csv']) }}">CSV</x-button>
+        <x-button href="{{ route('admin.finance.reports.show', [$report['report']] + array_filter($input) + ['format' => 'print']) }}">{{ __('documents.print') }}</x-button>
     </x-slot:actions>
 
     @include('admin.finance._nav')

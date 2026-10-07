@@ -28,7 +28,7 @@
             <section class="ac-panel" style="--i:{{ $loop->iteration }}" aria-labelledby="inv-{{ $invoice->id }}">
                 <p class="ac-eyebrow">{{ $invoice->number }}</p>
                 <h2 id="inv-{{ $invoice->id }}">{{ $invoice->year }} dues: {{ \Shared\Money\Money::format($invoice->amount_minor, $invoice->currency) }}</h2>
-                <p><span class="pl-status pl-status-{{ $status }}">{{ ucfirst($status) }}</span></p>
+                <p><span class="pl-status pl-status-{{ $status }}">{{ ucfirst($status) }}</span> &middot; <a href="{{ route('account.dues.print', $invoice->id) }}" target="_blank" rel="noopener">{{ $invoice->status === 'paid' ? __('documents.invoice.receipt') : __('documents.invoice.invoice') }}: {{ __('documents.invoice.view') }}</a></p>
                 <p class="ac-lead">
                     Due {{ $invoice->due_date->format('j M Y') }}
                     @if ($status === 'overdue') &middot; grace until {{ $invoice->grace_until->format('j M Y') }} @endif

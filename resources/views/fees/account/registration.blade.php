@@ -16,7 +16,7 @@
             <section class="ac-panel" style="--i:{{ $loop->iteration }}" aria-labelledby="reg-{{ $invoice->id }}">
                 <p class="ac-eyebrow">{{ $invoice->number }}</p>
                 <h2 id="reg-{{ $invoice->id }}">Registration fee: {{ \Shared\Money\Money::format($invoice->amount_minor, $invoice->currency) }}</h2>
-                <p><span class="pl-status pl-status-{{ $invoice->status }}">{{ ucfirst($invoice->status) }}</span></p>
+                <p><span class="pl-status pl-status-{{ $invoice->status }}">{{ ucfirst($invoice->status) }}</span> &middot; <a href="{{ route('account.registration-fee.print', $invoice->id) }}" target="_blank" rel="noopener">{{ $invoice->status === 'paid' ? __('documents.invoice.receipt') : __('documents.invoice.invoice') }}: {{ __('documents.invoice.view') }}</a></p>
                 @if ($invoice->status === 'issued')
                     <form method="POST" action="{{ route('account.registration-fee.pay', $invoice->id) }}" class="ac-form">
                         @csrf

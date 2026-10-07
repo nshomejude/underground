@@ -10,6 +10,7 @@ use Domain\Shared\Contracts\CompanyStanding;
 use Domain\Shared\Exceptions\RuleViolation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 use Interfaces\Http\Api\V1\Dues\DuesResources;
 use Interfaces\Http\Api\V1\Dues\PayRequest;
@@ -31,6 +32,31 @@ final class AccountDuesController extends Controller
         return view('account.dues', [
             'invoices' => $page['data'],
             'inGoodStanding' => $standing->isInGoodStanding($request->user()->id),
+        ]);
+    }
+
+    /** Printable invoice (or receipt once paid) for one of my dues invoices, on FECAPME letterhead. */
+    public function print(Request $request, int $invoice): View
+    {
+        $page = $this->queries->ask(new ListMyDuesInvoices($request->user()->id, null, 100));
+        $record = collect($page['data'])->firstWhere('id', $invoice) ?? abort(404);
+        $paid = $record->status === 'paid';
+
+        return view('documents.invoice', [
+            'kind' => $paid ? __('documents.invoice.receipt') : __('documents.invoice.invoice'),
+            'isReceipt' => $paid,
+            'number' => $record->number,
+            'issuedAt' => Carbon::parse($record->issued_at ?? $record->created_at),
+            'billedTo' => $request->user()->name,
+            'memberId' => null,
+            'lines' => [[__('documents.invoice.dues_line', ['year' => $record->year]), (int) $record->amount_minor]],
+            'currency' => (string) $record->currency,
+            'meta' => array_filter([
+                __('documents.invoice.status') => ucfirst((string) $record->displayStatus()),
+                __('documents.invoice.due_date') => $record->due_date?->format('d/m/Y'),
+                __('documents.invoice.paid_on') => $record->paid_at?->format('d/m/Y'),
+            ]),
+            'back' => route('account.dues.index'),
         ]);
     }
 
