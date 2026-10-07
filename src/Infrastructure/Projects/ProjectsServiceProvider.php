@@ -9,6 +9,7 @@ use Illuminate\Support\ServiceProvider;
 use Infrastructure\Projects\Listeners\ConfirmProjectContributionOnPayment;
 use Interfaces\Http\Projects\OpenApiOperations;
 use Shared\Api\OpenApi\Registry;
+use Shared\Api\StaffApiGuard;
 use Shared\Events\OutboxEventPublished;
 
 /**
@@ -30,11 +31,11 @@ final class ProjectsServiceProvider extends ServiceProvider
         config(['api.scopes' => (array) config('api.scopes') + [
             'projects:read' => 'Read public projects, funding, KPIs, beneficiaries, updates and spending',
             'projects:contribute' => 'Contribute to a project (starts a mobile-money payment)',
-            'projects:write' => 'Manage projects (administrators only)',
         ]]);
         config(['api.tier_scopes.1' => array_values(array_unique(array_merge(
-            (array) config('api.tier_scopes.1', []), ['projects:read', 'projects:contribute', 'projects:write'],
+            (array) config('api.tier_scopes.1', []), ['projects:read', 'projects:contribute'],
         )))]);
+        StaffApiGuard::register(['projects:write' => 'Manage projects (staff administrators only)']);
         config(['api.webhooks.events' => (array) config('api.webhooks.events') + [
             'projects.contribution.confirmed.v1' => 'projects:read',
         ]]);

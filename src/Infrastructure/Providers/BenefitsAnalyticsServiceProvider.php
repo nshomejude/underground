@@ -19,6 +19,7 @@ use Infrastructure\Benefits\VoucherResolver;
 use Interfaces\Http\Api\V1\Analytics\OpenApiOperations as AnalyticsOperations;
 use Interfaces\Http\Api\V1\Benefits\OpenApiOperations as BenefitOperations;
 use Shared\Api\OpenApi\Registry;
+use Shared\Api\StaffApiGuard;
 use Shared\Events\OutboxEventPublished;
 use Shared\Verification\VerifiableResolver;
 
@@ -68,10 +69,11 @@ final class BenefitsAnalyticsServiceProvider extends ServiceProvider
         config(['api.scopes' => config('api.scopes', []) + [
             'benefits:read' => 'Read member benefits and your vouchers',
             'benefits:write' => 'Claim benefit vouchers',
-            'benefits:redeem' => "Redeem vouchers for your partner organisation's benefits",
             'analytics:read' => 'Read aggregated FECAPME analytics',
         ]]);
-        config(['api.tier_scopes.1' => array_merge(config('api.tier_scopes.1', []), ['benefits:read', 'benefits:write', 'benefits:redeem'])]);
+        config(['api.tier_scopes.1' => array_merge(config('api.tier_scopes.1', []), ['benefits:read', 'benefits:write'])]);
+        // Benefit-partner operators and staff only.
+        StaffApiGuard::register(['benefits:redeem' => "Redeem vouchers for your partner organisation's benefits"], ['staff', 'gate:benefits.partner']);
         config(['api.tier_scopes.3' => array_merge(config('api.tier_scopes.3', []), ['analytics:read'])]);
         config(['api.webhooks.events' => config('api.webhooks.events', []) + [
             'benefits.voucher.claimed.v1' => 'benefits:read',

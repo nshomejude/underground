@@ -24,8 +24,11 @@ final class BenefitsApiTest extends BenefitsTestCase
         $this->assertCount(5, $routes);
         foreach ($routes as $route) {
             $mw = $route->gatherMiddleware();
-            $this->assertContains('api.key', $mw);
             $this->assertContains('throttle:api-tier', $mw);
+            if (in_array('api.staff:benefits:redeem', $mw, true)) {
+                continue; // partner operators and staff hold benefits:redeem (a staff scope)
+            }
+            $this->assertContains('api.key', $mw);
             $this->assertNotEmpty(preg_grep('/^api\.scope:benefits:/', $mw));
         }
         $this->getJson('/api/v1/benefits')->assertStatus(401);

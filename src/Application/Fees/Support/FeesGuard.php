@@ -8,6 +8,7 @@ use App\Models\User;
 use Domain\Shared\Exceptions\RuleViolation;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Shared\Api\StaffApiGuard;
 
 /** Authorisation and the audit trail for the fees context. */
 final class FeesGuard
@@ -15,8 +16,8 @@ final class FeesGuard
     public function assertAdmin(int $actorId): User
     {
         $user = User::query()->find($actorId);
-        if ($user === null || ! $user->is_admin) {
-            throw RuleViolation::forbidden('Only staff may do this.');
+        if (! StaffApiGuard::isStaff($user)) {
+            throw RuleViolation::forbidden('Only staff (with two-factor authentication) may do this.');
         }
 
         return $user;
@@ -26,7 +27,7 @@ final class FeesGuard
     public function assertFinance(int $actorId): User
     {
         $user = $this->assertAdmin($actorId);
-        if (! Gate::forUser($user)->allows('finance')) {
+        if (! StaffApiGuard::isFinance($user)) {
             throw RuleViolation::forbidden('Only finance staff may refund.');
         }
 

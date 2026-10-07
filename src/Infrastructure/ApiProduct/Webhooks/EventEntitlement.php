@@ -9,7 +9,9 @@ use Shared\Api\ScopePolicy;
 
 /**
  * Which events a member may receive: the event must be in the webhook catalogue, the member's tier must
- * allow the scope that unlocks it, and member-scoped events (payload `member_id`) go only to that member.
+ * allow the scope that unlocks it, and the event goes only to the member it belongs to (payload `member_id`).
+ * Fail closed: an event without an owner reaches nobody unless its type is in `api.webhooks.public_events`
+ * (genuinely public facts, such as a petition opening).
  */
 final class EventEntitlement
 {
@@ -36,8 +38,12 @@ final class EventEntitlement
             return false;
         }
 
+        if (in_array($event->type, (array) config('api.webhooks.public_events', []), true)) {
+            return true;
+        }
+
         $owner = $event->payload['member_id'] ?? null;
 
-        return $owner === null || (int) $owner === (int) $user->getKey();
+        return $owner !== null && (int) $owner === (int) $user->getKey();
     }
 }

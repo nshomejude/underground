@@ -40,7 +40,13 @@ final class PetitionsServiceProvider extends ServiceProvider
         config(['api.webhooks.events' => config('api.webhooks.events', []) + [
             'petitions.petition.opened.v1' => 'petitions:read',
             'petitions.petition.signed.v1' => 'petitions:read',
+            'petitions.petition.closed.v1' => 'petitions:read',
+            'petitions.certificate.issued.v1' => 'petitions:read',
         ]]);
+        // Public facts any petitions:read subscriber may receive (they carry no member_id).
+        config(['api.webhooks.public_events' => array_values(array_unique(array_merge(
+            (array) config('api.webhooks.public_events', []), ['petitions.petition.closed.v1'],
+        )))]);
 
         $this->app->make(Registry::class)
             ->schema('Petition', OpenApiOperations::petitionSchema())

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\ApiProduct;
 
+use Application\Payments\Commands\InitiatePayment;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
@@ -51,5 +52,11 @@ final class OpenApiCompletenessTest extends TestCase
         }
 
         $this->assertSame([], $missing, "Undocumented API operations:\n".implode("\n", $missing));
+
+        // The payment purpose enum is generated from InitiatePayment::PURPOSES, never hard-coded.
+        $json = (string) json_encode($doc);
+        foreach (InitiatePayment::PURPOSES as $purpose) {
+            $this->assertStringContainsString('"'.$purpose.'"', $json, $purpose);
+        }
     }
 }

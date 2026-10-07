@@ -20,7 +20,8 @@ Route::middleware(['api.key', 'throttle:api-tier', 'api.meter'])->group(function
 
     Route::post('/benefits/{benefit}/claim', [BenefitController::class, 'claim'])
         ->whereNumber('benefit')->middleware('api.scope:benefits:write')->name('benefits.claim');
-
-    Route::post('/vouchers/redeem', [BenefitController::class, 'redeem'])
-        ->middleware('api.scope:benefits:redeem')->name('vouchers.redeem');
 });
+
+// Partner operators and staff: a benefits:redeem key (staff scope, checked at request time).
+Route::post('/vouchers/redeem', [BenefitController::class, 'redeem'])
+    ->middleware(['api.staff:benefits:redeem', 'throttle:api-tier'])->name('vouchers.redeem');

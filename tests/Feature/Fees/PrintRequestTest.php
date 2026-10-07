@@ -200,15 +200,16 @@ final class PrintRequestTest extends FeesTestCase
         $this->assertSame(6000, (int) DB::table('fee_prices')->where('code', 'card_print')->value('amount_minor'));
 
         $this->putJson('/api/v1/admin/fees/tiers/corporate-affiliate', ['registration_fee_minor' => 30000, 'membership_fee_minor' => 90000, 'year' => 2026], $this->keyFor($admin, ['fees:write']))->assertOk();
-        $this->getJson('/api/v1/admin/fees', $this->keyFor($admin, ['fees:read']))->assertOk()->assertJsonPath('data.printing.2.amount_minor', 6000);
+        $this->getJson('/api/v1/admin/fees', $this->keyFor($admin, ['fees:read']))->assertForbidden(); // staff routes need the staff scope
+        $this->getJson('/api/v1/admin/fees', $this->keyFor($admin, ['fees:write']))->assertOk()->assertJsonPath('data.printing.2.amount_minor', 6000);
 
         $this->actingAs($alice)->post(route('account.print-requests.store'), $this->order(['document' => 'membership_card', 'fee_code' => 'card_print']));
-        $this->getJson('/api/v1/admin/print-requests?status=pending_payment', $this->keyFor($alice, ['printing:read']))->assertForbidden();
-        $this->getJson('/api/v1/admin/print-requests?status=pending_payment', $this->keyFor($admin, ['printing:read']))->assertOk()
+        $this->getJson('/api/v1/admin/print-requests?status=pending_payment', $this->keyFor($alice, ['fees:write']))->assertForbidden();
+        $this->getJson('/api/v1/admin/print-requests?status=pending_payment', $this->keyFor($admin, ['fees:write']))->assertOk()
             ->assertJsonCount(1, 'data')->assertJsonPath('data.0.amount_minor', 6000)->assertJsonPath('data.0.member_id', $alice->id);
         $id = PrintRequestRecord::query()->value('id');
-        $this->postJson('/api/v1/admin/print-requests/'.$id.'/status', ['status' => 'printing'], $this->keyFor($admin, ['printing:write']))->assertStatus(409);
-        $this->postJson('/api/v1/admin/print-requests/'.$id.'/status', ['status' => 'cancelled'], $this->keyFor($admin, ['printing:write']))->assertOk()->assertJsonPath('data.status', 'cancelled');
+        $this->postJson('/api/v1/admin/print-requests/'.$id.'/status', ['status' => 'printing'], $this->keyFor($admin, ['fees:write']))->assertStatus(409);
+        $this->postJson('/api/v1/admin/print-requests/'.$id.'/status', ['status' => 'cancelled'], $this->keyFor($admin, ['fees:write']))->assertOk()->assertJsonPath('data.status', 'cancelled');
 
         $paths = collect($this->app->make(Registry::class)->operations())->map(fn ($op) => $op->method.' '.$op->path)->all();
         foreach (['GET /fees', 'GET /print-requests/options', 'GET /print-requests', 'POST /print-requests', 'GET /print-requests/{id}', 'POST /print-requests/{id}/cancel', 'PUT /admin/fees/prices/{code}', 'GET /admin/print-requests'] as $op) {

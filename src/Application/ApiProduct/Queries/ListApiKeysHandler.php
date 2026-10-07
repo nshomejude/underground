@@ -15,7 +15,7 @@ final class ListApiKeysHandler
     public function __invoke(ListApiKeys $query): array
     {
         $user = User::query()->findOrFail($query->userId);
-        $catalogue = (array) config('api.scopes', []);
+        $catalogue = $this->scopes->describe();
         $allowed = $this->scopes->allowedFor($user);
 
         $keys = $user->tokens()->latest('id')->get()->map(fn ($t) => [

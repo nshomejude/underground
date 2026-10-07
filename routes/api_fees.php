@@ -27,12 +27,13 @@ Route::middleware(['api.key', 'throttle:api-tier', 'api.meter'])->group(function
         Route::post('/print-requests/{id}/cancel', [FeesApiController::class, 'cancel'])->whereNumber('id')->name('print-requests.cancel');
     });
 
-    // Staff only (the key owner must be an admin; checked by the handlers).
-    Route::prefix('admin')->name('admin.')->group(function (): void {
-        Route::get('/fees', [FeesAdminApiController::class, 'fees'])->middleware(['api.scope:fees:read', 'api.etag'])->name('fees.index');
-        Route::put('/fees/tiers/{slug}', [FeesAdminApiController::class, 'saveTier'])->where('slug', '[a-z0-9-]{1,64}')->middleware('api.scope:fees:write')->name('fees.tiers.update');
-        Route::put('/fees/prices/{code}', [FeesAdminApiController::class, 'savePrice'])->where('code', '[a-z_]{1,64}')->middleware('api.scope:fees:write')->name('fees.prices.update');
-        Route::get('/print-requests', [FeesAdminApiController::class, 'queue'])->middleware(['api.scope:printing:read', 'api.etag'])->name('print-requests.index');
-        Route::post('/print-requests/{id}/status', [FeesAdminApiController::class, 'advance'])->whereNumber('id')->middleware('api.scope:printing:write')->name('print-requests.status');
-    });
+});
+
+// Staff only: a staff key (fees:write, admin + 2FA at request time). Handlers check again.
+Route::middleware(['api.staff:fees:write', 'throttle:api-tier'])->prefix('admin')->name('admin.')->group(function (): void {
+    Route::get('/fees', [FeesAdminApiController::class, 'fees'])->middleware('api.etag')->name('fees.index');
+    Route::put('/fees/tiers/{slug}', [FeesAdminApiController::class, 'saveTier'])->where('slug', '[a-z0-9-]{1,64}')->name('fees.tiers.update');
+    Route::put('/fees/prices/{code}', [FeesAdminApiController::class, 'savePrice'])->where('code', '[a-z_]{1,64}')->name('fees.prices.update');
+    Route::get('/print-requests', [FeesAdminApiController::class, 'queue'])->middleware('api.etag')->name('print-requests.index');
+    Route::post('/print-requests/{id}/status', [FeesAdminApiController::class, 'advance'])->whereNumber('id')->name('print-requests.status');
 });

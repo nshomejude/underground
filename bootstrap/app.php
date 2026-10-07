@@ -14,6 +14,7 @@ use Infrastructure\Providers\GovernanceMessagingServiceProvider;
 use Shared\Api\Http\AuthenticateApiKey;
 use Shared\Api\Http\ETag;
 use Shared\Api\Http\RequireScope;
+use Shared\Api\Http\RequireStaffScope;
 use Shared\Api\ProblemRenderer;
 use Shared\Exceptions\DomainRuleViolation;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -49,6 +50,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'api.key' => AuthenticateApiKey::class,
             'api.scope' => RequireScope::class,
             'api.etag' => ETag::class,
+            'api.staff' => RequireStaffScope::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

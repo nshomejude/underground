@@ -8,9 +8,10 @@ use App\Models\User;
 use App\Services\MemberAccess;
 
 /**
- * The most scopes an API key owned by this user may carry: capped by tier rank and
- * verification state. This only ever narrows; the MemberAccess rules still apply
- * unchanged inside each capability.
+ * The most scopes an API key owned by this user may carry: member scopes capped by tier
+ * rank and verification state, plus the staff scopes (api.staff_scopes) this user may hold
+ * right now (StaffApiGuard: admin with 2FA, finance, or the scope's partner/operator gate).
+ * This only ever narrows; the MemberAccess rules still apply unchanged inside each capability.
  */
 final class ScopePolicy
 {
@@ -18,6 +19,14 @@ final class ScopePolicy
 
     /** @return list<string> */
     public function allowedFor(User $user): array
+    {
+        $staff = array_values(array_filter(array_keys(StaffApiGuard::scopes()), fn (string $scope) => StaffApiGuard::mayHold($user, $scope)));
+
+        return array_values(array_unique(array_merge($this->memberScopesFor($user), $staff)));
+    }
+
+    /** @return list<string> */
+    private function memberScopesFor(User $user): array
     {
         if (! $this->access->canUseNetwork($user)) {
             return [];
@@ -36,7 +45,14 @@ final class ScopePolicy
             $scopes = array_diff($scopes, (array) config('api.identity_verified_scopes', []));
         }
 
-        return array_values(array_unique(array_intersect($scopes, array_keys($this->catalogue()))));
+        // Staff scopes never come from a tier, whatever a provider merged into tier_scopes.
+        return array_values(array_diff(array_unique(array_intersect($scopes, array_keys($this->catalogue()))), array_keys(StaffApiGuard::scopes())));
+    }
+
+    /** @return array<string, string> scope => description, member and staff scopes */
+    public function describe(): array
+    {
+        return $this->catalogue() + StaffApiGuard::scopes();
     }
 
     /**

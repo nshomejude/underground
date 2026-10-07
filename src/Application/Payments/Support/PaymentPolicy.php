@@ -8,6 +8,7 @@ use App\Models\User;
 use Domain\Payments\PaymentIntent;
 use Domain\Shared\Exceptions\RuleViolation;
 use Illuminate\Support\Facades\Gate;
+use Shared\Api\StaffApiGuard;
 
 /**
  * Who may do what with payments. Members see and start only their own payments; finance staff
@@ -48,6 +49,7 @@ final class PaymentPolicy
     {
         $user = User::query()->find((int) $actorId);
 
-        return $user instanceof User && Gate::forUser($user)->allows('finance');
+        // Finance staff with admin 2FA (also when reached through an API key).
+        return $user instanceof User && StaffApiGuard::isFinance($user);
     }
 }

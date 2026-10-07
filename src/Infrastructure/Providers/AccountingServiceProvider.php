@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Infrastructure\Providers;
 
-use Application\Accounting\Services\FinanceGate;
 use Domain\Accounting\Posting\PostingRules;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Infrastructure\Listeners\Accounting\PostLedgerEntryFromEvent;
 use Interfaces\Http\Api\V1\Accounting\OpenApiOperations;
-use Interfaces\Http\Api\V1\Accounting\RequireFinanceScope;
+use Shared\Api\Http\RequireStaffScope;
 use Shared\Api\OpenApi\Registry;
+use Shared\Api\StaffApiGuard;
 use Shared\Events\OutboxEventPublished;
 
 /**
@@ -31,18 +31,16 @@ final class AccountingServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        FinanceGate::define();
-
         Event::listen(OutboxEventPublished::class, PostLedgerEntryFromEvent::class);
 
-        $this->app['router']->aliasMiddleware('accounting.key', RequireFinanceScope::class);
+        $this->app['router']->aliasMiddleware('accounting.key', RequireStaffScope::class);
 
         // Staff-only scopes: kept out of the member catalogue (api.scopes / tier_scopes, which the
         // top member tier receives in full) and out of member webhooks. Checked by accounting.key.
-        config(['api.staff_scopes' => (array) config('api.staff_scopes', []) + [
+        StaffApiGuard::register([
             'accounting:read' => 'Read the ledger, reports and exports (finance staff only)',
             'accounting:write' => 'Post entries, close periods, import statements, set budgets (finance staff only)',
-        ]]);
+        ], ['finance']);
 
         $this->app->make(Registry::class)->add(...OpenApiOperations::all());
 

@@ -17,8 +17,11 @@ final class ProjectsApiTest extends ProjectsTestCase
 
         foreach ($routes as $route) {
             $mw = $route->gatherMiddleware();
-            $this->assertContains('api.key', $mw, $route->uri());
             $this->assertContains('throttle:api-tier', $mw, $route->uri());
+            if (in_array('api.staff:projects:write', $mw, true)) {
+                continue; // staff writes: a staff key (admin + 2FA), not a member key
+            }
+            $this->assertContains('api.key', $mw, $route->uri());
             $this->assertContains('api.meter', $mw, $route->uri());
             $this->assertNotEmpty(preg_grep('/^api\.scope:projects:/', $mw), $route->uri());
         }

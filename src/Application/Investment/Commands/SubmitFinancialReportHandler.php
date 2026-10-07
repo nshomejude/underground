@@ -36,7 +36,8 @@ final class SubmitFinancialReportHandler
         $report->forceFill(['status' => 'submitted', 'submitted_by' => $command->actorId, 'submitted_at' => now(), 'review_note' => null])->save();
 
         $this->outbox->record(InvestmentEvent::financialsSubmitted(
-            $report->id, $companyId, $company->ownerId(), $report->fiscal_year,
+            // The owner (or, for an owner-less company, the submitting member) owns the event: webhooks fail closed.
+            $report->id, $companyId, $company->ownerId() ?? $command->actorId, $report->fiscal_year,
             $report->revenue_minor, $report->net_profit_minor, $report->currency, $report->revision, $command->actorId,
         ));
     }

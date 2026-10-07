@@ -14,8 +14,9 @@ use Illuminate\Support\ServiceProvider;
 use Infrastructure\Listeners\RevenueSharing\AllocateRevenueFromPayment;
 use Infrastructure\RevenueSharing\AccountingRevenueLedger;
 use Interfaces\Http\Api\V1\RevenueSharing\OpenApiOperations;
-use Interfaces\Http\Api\V1\RevenueSharing\RequireRevenueShareScope;
+use Shared\Api\Http\RequireStaffScope;
 use Shared\Api\OpenApi\Registry;
+use Shared\Api\StaffApiGuard;
 use Shared\Events\OutboxEventPublished;
 
 /**
@@ -37,13 +38,15 @@ final class RevenueSharingServiceProvider extends ServiceProvider
 
         Gate::define('revenue-share.operator', static fn (User $user): bool => RevenueShareAccess::operatorBeneficiary($user->id) !== null);
 
-        $this->app['router']->aliasMiddleware('revenue_share.key', RequireRevenueShareScope::class);
+        $this->app['router']->aliasMiddleware('revenue_share.key', RequireStaffScope::class);
 
         // Staff / operator scopes, outside the member catalogue (like accounting:*).
-        config(['api.staff_scopes' => (array) config('api.staff_scopes', []) + [
+        StaffApiGuard::register([
             'revenue_share:read' => 'Read the FECAPME / operator revenue split, allocations and settlements (finance staff, operator)',
+        ], ['finance', 'gate:revenue-share.operator']);
+        StaffApiGuard::register([
             'revenue_share:write' => 'Record settlements to the operator (finance staff only)',
-        ]]);
+        ], ['finance']);
 
         $this->app->make(Registry::class)->add(...OpenApiOperations::all());
 

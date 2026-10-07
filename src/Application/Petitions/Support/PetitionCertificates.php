@@ -131,6 +131,8 @@ final class PetitionCertificates
             'petition_id' => (string) $petition->id,
             'verify_token' => $token,
             'kind' => $kind,
+            // Owner for webhook delivery: the signatory, or the petition's author for the record.
+            'member_id' => (int) ($signature?->user_id ?? $petition->created_by),
         ]));
 
         return $certificate;

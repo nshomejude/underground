@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Interfaces\Http\Api\V1\Payments;
 
+use Application\Payments\Commands\InitiatePayment;
 use Shared\Api\OpenApi\Operation;
 use Shared\Api\OpenApi\Registry;
 
@@ -20,7 +21,7 @@ final class OpenApiOperations
             'properties' => [
                 'id' => ['type' => 'string', 'description' => 'ULID'],
                 'status' => ['type' => 'string', 'enum' => ['pending', 'processing', 'succeeded', 'failed', 'expired', 'refunded']],
-                'purpose' => ['type' => 'string', 'enum' => ['dues', 'plan_subscription', 'project_contribution', 'donation']],
+                'purpose' => ['type' => 'string', 'enum' => InitiatePayment::PURPOSES],
                 'payable_type' => ['type' => 'string'],
                 'payable_id' => ['type' => 'string'],
                 'member_id' => ['type' => ['integer', 'null']],
@@ -58,7 +59,7 @@ final class OpenApiOperations
                     'type' => 'object',
                     'required' => ['purpose', 'amount_minor', 'msisdn'],
                     'properties' => [
-                        'purpose' => ['type' => 'string', 'enum' => ['donation']],
+                        'purpose' => ['type' => 'string', 'enum' => array_values((array) config('payments.api_purposes', ['donation']))],
                         'payable_type' => ['type' => 'string'],
                         'payable_id' => ['type' => 'string'],
                         'amount_minor' => ['type' => 'integer', 'minimum' => 1],

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Application\Investment\Queries;
 
+use App\Models\User;
 use Application\Investment\Support\FinancialPresenter;
 use Application\Investment\Support\InvestmentAccess;
 use Domain\Investment\Growth\GrowthMath;
@@ -11,6 +12,7 @@ use Domain\Shared\Exceptions\RuleViolation;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Infrastructure\Investment\Models\FinancialReport;
+use Shared\Api\StaffApiGuard;
 
 final class CompanyGrowthHandler
 {
@@ -21,7 +23,8 @@ final class CompanyGrowthHandler
     /** @return array<string, mixed> */
     public function __invoke(CompanyGrowth $query): array
     {
-        $isStaff = $this->access->isAdmin($query->viewerId);
+        // Staff view (individual figures, no suppression) needs admin + 2FA, also through the API.
+        $isStaff = StaffApiGuard::isStaff(User::query()->find($query->viewerId));
 
         if (! $isStaff && ! $this->access->isInvestor($query->viewerId)) {
             throw RuleViolation::forbidden('Growth analytics are available to FECAPME staff and approved partners.');

@@ -14,6 +14,7 @@ use Infrastructure\Listeners\Fees\ApplyFeePaymentOutcome;
 use Infrastructure\Persistence\Eloquent\Models\MembershipApplicationRecord;
 use Interfaces\Http\Api\V1\Fees\FeesOpenApi;
 use Shared\Api\OpenApi\Registry;
+use Shared\Api\StaffApiGuard;
 use Shared\Events\OutboxEventPublished;
 
 /**
@@ -49,15 +50,15 @@ final class FeesServiceProvider extends ServiceProvider
     {
         config(['api.scopes' => (array) config('api.scopes') + [
             'fees:read' => 'Read the FECAPME fee schedule',
-            'fees:write' => 'Staff: manage fees',
             'printing:read' => 'Read your print requests and printing options',
             'printing:write' => 'Order and pay for printed documents',
         ]]);
         config(['api.tier_scopes.1' => array_values(array_unique(array_merge(
             (array) config('api.tier_scopes.1', []),
-            // fees:write is grantable, but its endpoints also require the key owner to be staff.
-            ['fees:read', 'fees:write', 'printing:read', 'printing:write'],
+            ['fees:read', 'printing:read', 'printing:write'],
         )))]);
+        // Staff only (never in the member catalogue): admin + 2FA, checked again at request time.
+        StaffApiGuard::register(['fees:write' => 'Staff: manage fee prices and the print-request queue']);
         config(['api.webhooks.events' => (array) config('api.webhooks.events') + [
             'fees.registration.invoiced.v1' => 'fees:read',
             'fees.registration.paid.v1' => 'fees:read',

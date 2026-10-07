@@ -14,6 +14,17 @@ use Interfaces\Http\Projects\ProjectApiController;
 */
 
 Route::middleware('api')->prefix('api/v1')->name('api.v1.')->group(function (): void {
+    // Staff writes: a staff key (projects:write, admin + 2FA at request time). Handlers check again.
+    Route::middleware(['api.staff:projects:write', 'throttle:api-tier'])->name('projects.admin.')->group(function (): void {
+        Route::patch('/projects/{id}/funding', [ProjectAdminApiController::class, 'funding'])->whereNumber('id')->name('funding');
+        Route::post('/projects/{id}/status', [ProjectAdminApiController::class, 'status'])->whereNumber('id')->name('status');
+        Route::post('/projects/{id}/updates', [ProjectAdminApiController::class, 'publishUpdate'])->whereNumber('id')->name('updates');
+        Route::post('/projects/{id}/expenses', [ProjectAdminApiController::class, 'recordExpense'])->whereNumber('id')->name('expenses');
+        Route::post('/projects/{id}/kpis', [ProjectAdminApiController::class, 'defineKpi'])->whereNumber('id')->name('kpis');
+        Route::post('/projects/{id}/kpis/{kpi}/readings', [ProjectAdminApiController::class, 'kpiReading'])->whereNumber(['id', 'kpi'])->name('kpi-readings');
+        Route::put('/projects/{id}/beneficiaries', [ProjectAdminApiController::class, 'beneficiaries'])->whereNumber('id')->name('beneficiaries');
+    });
+
     Route::middleware(['api.key', 'throttle:api-tier', 'api.meter'])->group(function (): void {
         Route::middleware(['api.scope:projects:read', 'api.etag'])->name('projects.')->group(function (): void {
             Route::get('/projects', [ProjectApiController::class, 'index'])->name('index');
@@ -27,14 +38,5 @@ Route::middleware('api')->prefix('api/v1')->name('api.v1.')->group(function (): 
         Route::post('/projects/{id}/contributions', [ProjectApiController::class, 'contribute'])
             ->whereNumber('id')->middleware('api.scope:projects:contribute')->name('projects.contribute');
 
-        Route::middleware('api.scope:projects:write')->name('projects.admin.')->group(function (): void {
-            Route::patch('/projects/{id}/funding', [ProjectAdminApiController::class, 'funding'])->whereNumber('id')->name('funding');
-            Route::post('/projects/{id}/status', [ProjectAdminApiController::class, 'status'])->whereNumber('id')->name('status');
-            Route::post('/projects/{id}/updates', [ProjectAdminApiController::class, 'publishUpdate'])->whereNumber('id')->name('updates');
-            Route::post('/projects/{id}/expenses', [ProjectAdminApiController::class, 'recordExpense'])->whereNumber('id')->name('expenses');
-            Route::post('/projects/{id}/kpis', [ProjectAdminApiController::class, 'defineKpi'])->whereNumber('id')->name('kpis');
-            Route::post('/projects/{id}/kpis/{kpi}/readings', [ProjectAdminApiController::class, 'kpiReading'])->whereNumber(['id', 'kpi'])->name('kpi-readings');
-            Route::put('/projects/{id}/beneficiaries', [ProjectAdminApiController::class, 'beneficiaries'])->whereNumber('id')->name('beneficiaries');
-        });
     });
 });

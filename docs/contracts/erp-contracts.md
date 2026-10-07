@@ -121,6 +121,8 @@ Base branch: `hardening-scale-postgres`. Every ERP agent branches from it and fo
 **Network (agent 8):**
 - `network.opportunity.created.v1`: `opportunity_id, member_id`
 - `network.opportunity.stage_changed.v1`: `opportunity_id, from, to, value_minor (int|null), currency|null`
+- `network.opportunity.responded.v1`: `opportunity_id, response_id, member_id (the opportunity owner), responder_id`
+- `network.opportunity.status_changed.v1`: `opportunity_id, member_id, from, to`
 
 **Investment and company financials (agent 11):**
 - `investment.opportunity.published.v1`: `opportunity_id, company_id (int), member_id (int|null), instrument, amount_sought_minor (int), currency`
@@ -149,6 +151,47 @@ Base branch: `hardening-scale-postgres`. Every ERP agent branches from it and fo
   - `revenue_share.rule.changed.v1`: `rule_id, purpose, effective_from, shares ({beneficiary: percent_bp})`
   - Ledger: allocation Dr `operator_revenue_share` / Cr `opesware_payable` (reversal mirrored); settlement Dr `opesware_payable` / Cr `bank|mtn_clearing|orange_clearing|cash`. Source types are the two event types above.
   - API scopes `revenue_share:read` / `revenue_share:write` are staff scopes (`api.staff_scopes`), checked by the `revenue_share.key` middleware (finance gate, or an operator user for reads).
+
+### Webhook catalogue (event type → scope)
+
+Delivery fails closed: an event goes only to the member named by its payload `member_id`. An event without an owner reaches nobody unless its type is listed in `api.webhooks.public_events` (currently `petitions.petition.closed.v1`). Staff scopes (`api.staff_scopes`: `accounting:*`, `revenue_share:*`, `fees:write`, `projects:write`, `benefits:redeem`) are never member scopes. Staff keys need an admin with 2FA (or the scope's partner/operator gate) when the key is issued and on every request (`api.staff:<scope>`, `Shared\Api\StaffApiGuard`). `tests/Feature/ApiProduct/WebhookCatalogueContractTest.php` keeps this list and the registered catalogue identical.
+
+- `verification.submitted.v1` → `verification:read`
+- `verification.identity.verified.v1` → `verification:read`
+- `verification.company.verified.v1` → `verification:read`
+- `verification.rejected.v1` → `verification:read`
+- `payments.payment.initiated.v1` → `payments:read`
+- `payments.payment.succeeded.v1` → `payments:read`
+- `payments.payment.failed.v1` → `payments:read`
+- `payments.payment.refunded.v1` → `payments:read`
+- `companies.company.registered.v1` → `companies:read`
+- `companies.company.updated.v1` → `companies:read`
+- `investment.opportunity.published.v1` → `investment:read`
+- `investment.interest.expressed.v1` → `investment:read`
+- `investment.access.granted.v1` → `investment:read`
+- `companies.financials.submitted.v1` → `financials:read`
+- `dues.invoice.issued.v1` → `dues:read`
+- `dues.invoice.paid.v1` → `dues:read`
+- `plans.subscription.activated.v1` → `subscriptions:read`
+- `governance.proposal.submitted.v1` → `proposals:read`
+- `governance.proposal.reviewed.v1` → `proposals:read`
+- `governance.proposal.promoted.v1` → `proposals:read`
+- `petitions.petition.opened.v1` → `petitions:read`
+- `petitions.petition.signed.v1` → `petitions:read`
+- `petitions.petition.closed.v1` → `petitions:read`
+- `petitions.certificate.issued.v1` → `petitions:read`
+- `benefits.voucher.claimed.v1` → `benefits:read`
+- `benefits.voucher.redeemed.v1` → `benefits:read`
+- `network.opportunity.created.v1` → `opportunities:read`
+- `network.opportunity.responded.v1` → `opportunities:read`
+- `network.opportunity.status_changed.v1` → `opportunities:read`
+- `network.opportunity.stage_changed.v1` → `deals:read`
+- `projects.contribution.confirmed.v1` → `projects:read`
+- `fees.registration.invoiced.v1` → `fees:read`
+- `fees.registration.paid.v1` → `fees:read`
+- `printing.request.created.v1` → `printing:read`
+- `printing.request.paid.v1` → `printing:read`
+- `printing.request.status_changed.v1` → `printing:read`
 
 ## 5. Definition of done (production-ready)
 

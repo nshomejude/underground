@@ -6,26 +6,22 @@ namespace Infrastructure\Projects;
 
 use App\Models\User;
 use Domain\Shared\Exceptions\RuleViolation;
-use Illuminate\Support\Facades\Schema;
 use Infrastructure\Projects\Models\FundedProject;
+use Shared\Api\StaffApiGuard;
 
 /** Authorization for the Projects context (the policy every command and query goes through). */
 final class ProjectsAccess
 {
+    /** Staff: an admin with two-factor authentication when required (StaffApiGuard). */
     public function isAdmin(?int $userId): bool
     {
-        return $userId !== null && (bool) User::query()->whereKey($userId)->value('is_admin');
+        return $userId !== null && StaffApiGuard::isStaff(User::query()->find($userId));
     }
 
-    /** Finance gate (contracts §1): an admin with users.is_finance, or any admin while that column does not exist. */
+    /** Finance staff: the `finance` gate (Payments) plus admin 2FA (StaffApiGuard). */
     public function isFinance(?int $userId): bool
     {
-        if (! $this->isAdmin($userId)) {
-            return false;
-        }
-
-        return ! Schema::hasColumn('users', 'is_finance')
-            || (bool) User::query()->whereKey($userId)->value('is_finance');
+        return $userId !== null && StaffApiGuard::isFinance(User::query()->find($userId));
     }
 
     public function assertAdmin(?int $userId): void

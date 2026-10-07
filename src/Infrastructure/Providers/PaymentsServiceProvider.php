@@ -14,7 +14,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\ServiceProvider;
 use Infrastructure\Payments\ConfigGatewaySelector;
 use Infrastructure\Payments\Console\ExpireStalePaymentsCommand;
@@ -43,7 +42,7 @@ final class PaymentsServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // Finance staff: admins flagged is_finance (any admin while the column does not exist yet).
+        // THE finance gate (the only definition): an admin flagged users.is_finance.
         // A model built without the attribute (e.g. fresh from a factory) is checked against the stored row.
         Gate::define('finance', static function (User $user): bool {
             if (! $user->is_admin) {
@@ -51,9 +50,6 @@ final class PaymentsServiceProvider extends ServiceProvider
             }
             if (array_key_exists('is_finance', $user->getAttributes())) {
                 return (bool) $user->is_finance;
-            }
-            if (! Schema::hasColumn('users', 'is_finance')) {
-                return true;
             }
 
             return (bool) User::query()->whereKey($user->getKey())->value('is_finance');

@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Infrastructure\Investment;
 
-use App\Models\User;
 use Illuminate\Console\Scheduling\Schedule;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Infrastructure\Investment\Console\SendFinancialReminders;
@@ -39,12 +37,6 @@ final class InvestmentServiceProvider extends ServiceProvider
         config(['api.scopes' => (array) config('api.scopes') + self::SCOPES]);
         config(['api.tier_scopes.1' => array_values(array_unique(array_merge((array) config('api.tier_scopes.1', []), array_keys(self::SCOPES))))]);
         config(['api.webhooks.events' => (array) config('api.webhooks.events') + self::EVENTS]);
-
-        // The Payments context owns `finance`; until it is merged any admin is finance staff.
-        if (! Gate::has('finance')) {
-            Gate::define('finance', fn (User $user): bool => (bool) $user->is_admin
-                && (! array_key_exists('is_finance', $user->getAttributes()) || (bool) $user->getAttribute('is_finance')));
-        }
 
         $registry = $this->app->make(Registry::class);
         $registry->schema('InvestmentOpportunity', InvestmentOpenApi::opportunitySchema());
