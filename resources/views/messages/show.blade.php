@@ -206,17 +206,25 @@
                 }
 
                 /* ---- polling ---- */
-                function nextDelay() { return Date.now() - lastActivity > 120000 ? 15000 : 5000; }
+                var backoff = 0;
+                function nextDelay() {
+                    if (backoff > 0) return backoff;
+                    if (document.hidden) return 30000;
+                    return Date.now() - lastActivity > 120000 ? 15000 : 5000;
+                }
                 function schedule() {
                     clearTimeout(timer);
-                    if (document.hidden) return;
                     timer = setTimeout(tick, nextDelay());
                 }
                 function tick() {
-                    if (polling || document.hidden) { schedule(); return; }
+                    if (polling) { schedule(); return; }
                     polling = true;
-                    fetch(pollUrl + '?after=' + lastId, { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' })
-                        .then(function (r) { return r.ok ? r.json() : null; })
+                    fetch(pollUrl + '?after=' + lastId + '&seen=' + seenId, { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' })
+                        .then(function (r) {
+                            if (r.status === 429) { backoff = Math.min(Math.max(backoff * 2, 10000), 120000); return null; }
+                            backoff = 0;
+                            return r.ok && r.status !== 204 ? r.json() : null;
+                        })
                         .then(function (data) {
                             if (!data) return;
                             if (data.seen_id && data.seen_id !== seenId) { seenId = data.seen_id; updateSeen(); }
@@ -225,7 +233,7 @@
                         .catch(function () {})
                         .then(function () { polling = false; schedule(); });
                 }
-                document.addEventListener('visibilitychange', function () { if (!document.hidden) { lastActivity = Date.now(); tick(); } else { clearTimeout(timer); } });
+                document.addEventListener('visibilitychange', function () { if (!document.hidden) { lastActivity = Date.now(); tick(); } else { schedule(); } });
 
                 /* ---- sending ---- */
                 form.addEventListener('submit', function (e) {
