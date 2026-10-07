@@ -36,6 +36,9 @@
                     @if ($motion->summary)
                         <p class="vt-summary-text">{{ $motion->summary }}</p>
                     @endif
+                    @if (! empty($originProposal) && Route::has('proposals.show'))
+                        <p class="vt-origin"><x-icon name="file-text" class="h-4 w-4" /> From member proposal <a href="{{ route('proposals.show', $originProposal['id']) }}" data-origin-proposal>{{ $originProposal['title'] }}</a></p>
+                    @endif
 
                     <dl class="vt-meta">
                         <div><dt>Opened by</dt><dd>{{ $motion->creator?->name ?? 'Member' }}</dd></div>

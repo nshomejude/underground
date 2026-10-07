@@ -18,6 +18,9 @@
             </div>
             <h2 class="vt-title">{{ $motion->title }}</h2>
             @if ($motion->summary)<p class="vt-summary-text">{{ $motion->summary }}</p>@endif
+            @if (! empty($originProposal) && Route::has('admin.proposals.show'))
+                <p class="vt-origin"><x-icon name="file-text" class="h-4 w-4" /> From member proposal <a href="{{ route('admin.proposals.show', $originProposal['id']) }}" data-origin-proposal>{{ $originProposal['title'] }}</a></p>
+            @endif
             @if ($motion->body)<div class="vt-prose">{!! nl2br(e($motion->body)) !!}</div>@endif
             <dl class="vt-facts">
                 <div><dt>Created by</dt><dd>{{ $motion->creator?->name ?? 'Unknown' }}</dd></div>

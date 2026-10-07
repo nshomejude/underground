@@ -11,6 +11,7 @@ use Application\Governance\Commands\CloseDueMotions;
 use Application\Governance\Commands\CloseMotionIfDue;
 use Application\Governance\Queries\GetMotion;
 use Application\Governance\Queries\ListMotionsForMember;
+use Application\Governance\Proposals\Queries\ProposalForMotion;
 use Domain\Governance\Exceptions\MotionRuleViolation;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -43,7 +44,9 @@ final class VoteController extends Controller
             abort($e->status(), $e->getMessage());
         }
 
-        return view('votes.show', $detail->toViewData());
+        return view('votes.show', $detail->toViewData() + [
+            'originProposal' => $this->queries->ask(new ProposalForMotion($motion->id)),
+        ]);
     }
 
     public function cast(MotionVoteRequest $request, Motion $motion): RedirectResponse
