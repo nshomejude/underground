@@ -36,6 +36,8 @@ if [ -z "${APP_KEY:-}" ]; then
     exit 1
 fi
 
-php artisan migrate --force
+# Migrations bypass PgBouncer when DB_MIGRATE_HOST is set (session-level DDL).
+DB_HOST="${DB_MIGRATE_HOST:-$DB_HOST}" DB_PORT="${DB_MIGRATE_PORT:-$DB_PORT}" DB_PGBOUNCER=false \
+    php artisan migrate --force
 
 exec "$@"

@@ -101,7 +101,7 @@ return [
             ]) : [],
         ],
 
-        'pgsql' => [
+        'pgsql' => array_merge([
             'driver' => 'pgsql',
             'url' => env('DB_URL'),
             'host' => env('DB_HOST', '127.0.0.1'),
@@ -114,7 +114,16 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
-        ],
+            // Behind PgBouncer in transaction-pooling mode server-side prepared
+            // statements don't survive between transactions, so emulate them.
+            'options' => env('DB_PGBOUNCER', false) ? [PDO::ATTR_EMULATE_PREPARES => true] : [],
+        ], env('DB_READ_HOSTS') ? [
+            // Read replicas (comma-separated). Sticky: after a write, the rest of the
+            // request reads from the primary so it sees its own writes.
+            'read' => ['host' => array_map('trim', explode(',', (string) env('DB_READ_HOSTS')))],
+            'write' => ['host' => [env('DB_HOST', '127.0.0.1')]],
+            'sticky' => true,
+        ] : []),
 
         'sqlsrv' => [
             'driver' => 'sqlsrv',
