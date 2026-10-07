@@ -1,6 +1,6 @@
 
 
-<aside class="msg-list" aria-label="Conversations">
+<aside class="msg-list" id="msg-list" aria-label="Conversations" data-realtime data-user-id="{{ auth()->id() }}">
     <header class="msg-list-head">
         <h1>Messages</h1>
         <p>Private, between connected members.</p>
@@ -50,3 +50,30 @@
         @endif
     @endif
 </aside>
+<script>
+    // Inbox realtime: when this member's unread count changes (new message, read elsewhere),
+    // re-render the conversation list from the server. Without a socket the list is as before.
+    (function () {
+        var busy = false;
+        function refresh() {
+            if (busy) return;
+            busy = true;
+            fetch(location.href, { credentials: 'same-origin', headers: { 'Accept': 'text/html' } })
+                .then(function (r) { return r.ok ? r.text() : null; })
+                .then(function (html) {
+                    if (!html) return;
+                    var fresh = new DOMParser().parseFromString(html, 'text/html').getElementById('msg-list');
+                    var current = document.getElementById('msg-list');
+                    if (fresh && current) current.innerHTML = fresh.innerHTML;
+                })
+                .catch(function () {})
+                .then(function () { busy = false; });
+        }
+        function start() {
+            if (!window.Echo) return;
+            var list = document.getElementById('msg-list');
+            window.Echo.private('user.' + list.dataset.userId).listen('.unread.changed', function () { refresh(); });
+        }
+        if (window.Echo) { start(); } else { window.addEventListener('fecapme:echo-ready', start, { once: true }); }
+    })();
+</script>

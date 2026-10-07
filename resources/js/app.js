@@ -164,3 +164,6 @@ document.addEventListener('DOMContentLoaded', () => {
         import('./globe.js').then((m) => m.initGlobe(root)).catch(() => {});
     }
 });
+
+// Realtime messaging (Echo + Reverb); a no-op when Reverb isn't configured.
+import './echo';

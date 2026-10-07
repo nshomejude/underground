@@ -710,3 +710,15 @@
         transition: none;
     }
 }
+
+/* Realtime typing indicator (shown from a client whisper). */
+.msg-typing {
+    margin: 0 1rem 0.25rem;
+    font-size: 0.8125rem;
+    font-style: italic;
+    color: var(--ac-muted, #6b7280);
+}
+
+.msg-typing[hidden] {
+    display: none;
+}
