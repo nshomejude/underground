@@ -1,7 +1,7 @@
 @include('errors.minimal', [
     'code' => 401,
-    'title' => 'Sign in required',
-    'headline' => 'Please sign in to continue',
-    'message' => 'This page is for signed-in members. Sign in and we will take you straight there.',
-    'actions' => [['Sign in', '/login', true], ['Go home', '/']],
+    'title' => __('documents.errors.401.title'),
+    'headline' => __('documents.errors.401.title'),
+    'message' => __('documents.errors.401.message'),
+    'actions' => [[__('documents.errors.sign_in'), '/login', true], [__('documents.errors.home'), '/']],
 ])

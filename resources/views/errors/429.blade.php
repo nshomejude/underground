@@ -6,16 +6,16 @@
     }
     $seconds = is_numeric($retry) ? max(1, (int) $retry) : null;
     $hint = $seconds === null
-        ? 'Please wait a minute, then try again.'
+        ? __('documents.errors.429.hint')
         : ($seconds >= 90
-            ? 'Please try again in about '.ceil($seconds / 60).' minutes.'
-            : 'Please try again in about '.$seconds.' '.($seconds === 1 ? 'second' : 'seconds').'.');
+            ? __('documents.errors.429.hint_minutes', ['n' => (int) ceil($seconds / 60)])
+            : __('documents.errors.429.hint_seconds', ['n' => $seconds]));
 @endphp
 @include('errors._shell', [
     'code' => 429,
-    'title' => 'Too many requests',
-    'headline' => 'Too many requests',
-    'message' => 'You have sent a lot of requests in a short time. This is a gentle pause, not a block.',
+    'title' => __('documents.errors.429.title'),
+    'headline' => __('documents.errors.429.title'),
+    'message' => __('documents.errors.429.message'),
     'hint' => $hint,
-    'actions' => [['Go home', '/', true], ['Contact us', '/contact']],
+    'actions' => [[__('documents.errors.home'), '/', true], [__('documents.errors.contact'), '/contact']],
 ])

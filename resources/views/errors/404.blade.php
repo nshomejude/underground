@@ -1,8 +1,8 @@
 @include('errors._shell', [
     'code' => 404,
-    'title' => 'Page not found',
-    'headline' => 'This page has moved in the shadows',
-    'message' => 'The page you are looking for is not here any more, or never was. Let us get you back on solid ground.',
-    'actions' => [['Go home', '/', true], ['Contact us', '/contact']],
+    'title' => __('documents.errors.404.title'),
+    'headline' => __('documents.errors.404.title'),
+    'message' => __('documents.errors.404.message'),
+    'actions' => [[__('documents.errors.home'), '/', true], [__('documents.errors.contact'), '/contact']],
     'withAccount' => true,
 ])

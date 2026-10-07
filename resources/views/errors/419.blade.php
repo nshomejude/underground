@@ -10,9 +10,9 @@
 @endphp
 @include('errors._shell', [
     'code' => 419,
-    'title' => 'Your session expired',
-    'headline' => 'Your session expired',
-    'message' => 'For your security the page timed out before it was sent. Nothing was submitted and nothing was changed.',
-    'hint' => 'Reload the page and fill in the form again. Anything you typed may need to be re-entered.',
-    'actions' => [['Reload the page', $returnUrl, true], ['Go home', '/']],
+    'title' => __('documents.errors.419.title'),
+    'headline' => __('documents.errors.419.title'),
+    'message' => __('documents.errors.419.message'),
+    'hint' => __('documents.errors.419.hint'),
+    'actions' => [[__('documents.errors.reload'), $returnUrl, true], [__('documents.errors.home'), '/']],
 ])
