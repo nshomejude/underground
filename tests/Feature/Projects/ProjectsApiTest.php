@@ -80,6 +80,23 @@ final class ProjectsApiTest extends ProjectsTestCase
         $this->get('/projects/'.$project->slug)->assertSee('Ets Ngono')->assertDontSee('Very Private Person');
     }
 
+    public function test_idempotency_keys_are_scoped_per_user_so_they_cannot_be_squatted(): void
+    {
+        $a = $this->listed('Donor A');
+        $b = $this->listed('Donor B');
+        $project = $this->project();
+        $body = ['amount_minor' => 5000, 'msisdn' => '+237690000000', 'anonymous' => true];
+
+        $first = $this->postJson('/api/v1/projects/'.$project->id.'/contributions', $body, $this->keyFor($a, ['projects:contribute']) + ['Idempotency-Key' => 'shared'])
+            ->assertStatus(202)->json('data.intent_id');
+        $second = $this->postJson('/api/v1/projects/'.$project->id.'/contributions', $body, $this->keyFor($b, ['projects:contribute']) + ['Idempotency-Key' => 'shared'])
+            ->assertStatus(202)->json('data.intent_id');
+
+        $this->assertNotSame($first, $second);
+        $this->assertStringContainsString('proj:'.$a->id.':shared', $this->initiated[0]->idempotencyKey);
+        $this->assertStringContainsString('proj:'.$b->id.':shared', $this->initiated[1]->idempotencyKey);
+    }
+
     public function test_member_contributes_through_the_api(): void
     {
         $me = $this->listed('Donor');

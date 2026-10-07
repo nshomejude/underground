@@ -34,6 +34,16 @@ final class ContributionFlowTest extends ProjectsTestCase
         $this->assertSame(0, (int) $project->fresh()->raised_minor);
     }
 
+    public function test_a_guest_idempotency_key_is_scoped_to_the_session(): void
+    {
+        $project = $this->project();
+
+        $this->post('/projects/'.$project->slug.'/contribute', ['amount_minor' => 5000, 'msisdn' => '677000000', 'anonymous' => '1'], ['Idempotency-Key' => 'guest-key']);
+
+        $this->assertCount(1, $this->initiated);
+        $this->assertMatchesRegularExpression('/proj:s:[^:]+:guest-key$/', $this->initiated[0]->idempotencyKey);
+    }
+
     public function test_a_succeeded_payment_confirms_the_contribution_and_raises_the_total(): void
     {
         $project = $this->project();

@@ -73,7 +73,8 @@ final class ProjectApiController extends Controller
             channel: $data['channel'] ?? null,
             displayName: $data['display_name'] ?? null,
             anonymous: (bool) ($data['anonymous'] ?? true),
-            idempotencyKey: (string) ($request->header('Idempotency-Key') ?: Str::uuid()),
+            // Scoped per user so one client cannot squat another's key (L5).
+            idempotencyKey: 'proj:'.$request->user()->id.':'.mb_substr((string) ($request->header('Idempotency-Key') ?: Str::uuid()), 0, 150),
         ));
 
         return response()->json(['data' => [
