@@ -17,7 +17,7 @@
                     @foreach ($projects as $project)
                         <li class="fx-directory-programme" style="--img:url({{ asset('images/fx/directory/programme-'.($loop->index % 6 + 1).'.webp') }})">
                             <span class="fx-directory-programme-icon"><x-icon name="{{ $project['icon'] }}" /></span>
-                            <h3>{{ $project['title'] }}</h3>
+                            <h3><a href="{{ isset($transparent[$project['slug']]) ? route('projects.show', $project['slug']) : route('projects') }}" style="color:inherit;text-decoration:none">{{ $project['title'] }}</a></h3>
                             <p>{{ $project['body'] }}</p>
                             <small>{{ $project['sector'] }} · {{ __('directory.ongoing') }}</small>
                         </li>

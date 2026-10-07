@@ -128,3 +128,25 @@
 .fx-directory-state--not_found { background: var(--fx-verification-states-not-found-background); color: var(--fx-verification-states-not-found-text); border-color: var(--fx-verification-states-not-found-border); }
 
 @media (prefers-reduced-motion: reduce) { .fx-directory-card { transition: none; } .fx-directory-card:hover { transform: none; } }
+
+/* Theme scope: re-points the legacy Tailwind colour/font variables to the FECAPME palette, so
+   existing public pages (news, events, petitions, benefits, projects, transparency, developers)
+   adopt the directory design language without losing any markup or behaviour. */
+.fx-directory-theme {
+    --color-ink: var(--fx-core-brand-palette-warm-ivory, #FBF8EE);
+    --color-surface: #FFFFFF;
+    --color-surface-raised: #F6F1E3;
+    --color-border: #E4DFCF;
+    --color-gold: var(--fx-core-brand-palette-primary-gold, #CD911A);
+    --color-gold-bright: #9A6A0E;
+    --color-cream: var(--fx-core-brand-palette-deep-green, #00231D);
+    --color-body: #3D4A40;
+    --color-muted: #5C6458;
+    --font-serif: var(--fx-font-serif, 'Source Serif 4', Georgia, serif);
+    --font-sans: var(--fx-font-sans, 'Source Sans 3', system-ui, sans-serif);
+    background: var(--fx-core-brand-palette-warm-ivory, #FBF8EE);
+    color: #3D4A40;
+    font-family: var(--font-sans);
+}
+.fx-directory-theme h1, .fx-directory-theme h2 { color: var(--fx-core-brand-palette-deep-green, #00231D); }
+.fx-directory-theme a:focus-visible, .fx-directory-theme button:focus-visible { outline: 3px solid var(--fx-core-brand-palette-primary-gold, #CD911A); outline-offset: 2px; }

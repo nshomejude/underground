@@ -15,6 +15,8 @@
     ]];
 @endphp
 <x-layout :title="$insight->title" :description="$insight->excerpt" type="article" :schema="$seoSchema">
+    @vite('resources/css/fx/directory.css')
+    <div class="fx-directory-theme">
     <article class="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
         <a href="{{ route('insights.index') }}" class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-gold hover:text-gold-bright">
             <x-icon name="chevron-right" class="h-3.5 w-3.5 rotate-180" />
@@ -46,4 +48,5 @@
             @endforeach
         </div>
     </article>
+    </div>
 </x-layout>

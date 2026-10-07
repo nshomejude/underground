@@ -61,4 +61,9 @@
         </div>
         @error('sectors')<small class="co-err">{{ $message }}</small>@enderror
     </fieldset>
+    <div class="co-field co-wide">
+        <input type="hidden" name="public_listing" value="0">
+        <label><input type="checkbox" name="public_listing" value="1" @checked(old('public_listing', $c?->public_listing ?? false))> {{ __('directory.public_listing_label') }}</label>
+        <small class="co-muted">{{ __('directory.public_listing_help') }}</small>
+    </div>
 </div>

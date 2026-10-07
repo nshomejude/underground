@@ -1,4 +1,6 @@
 <x-layout title="Events">
+    @vite('resources/css/fx/directory.css')
+    <div class="fx-directory-theme">
     <section class="mx-auto flex max-w-6xl flex-col gap-12 px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
         <x-section-heading tag="h1" eyebrow="Invitation Only">
             Events
@@ -54,4 +56,5 @@
     />
 
     <x-cta-band tone="ink" heading="Request an invitation." text="Tell us who you are and which forum interests you." primary-label="Request an Invitation" primary-href="mailto:business@fecapme.example?subject=Event%20invitation%20request" />
+    </div>
 </x-layout>

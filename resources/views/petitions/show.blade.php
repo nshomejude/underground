@@ -1,5 +1,7 @@
 @php($petition = $view->petition)
 <x-account.shell :title="$petition->title" active="petitions">
+    @vite('resources/css/fx/directory.css')
+    <div class="fx-directory-theme">
     <div class="vt">
         <a href="{{ route('petitions.index') }}" class="vt-back"><x-icon name="arrow-left" class="h-4 w-4" />All petitions</a>
 
@@ -76,5 +78,6 @@
                 @endif
             </section>
         @endif
+    </div>
     </div>
 </x-account.shell>

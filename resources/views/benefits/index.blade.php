@@ -1,4 +1,6 @@
 <x-account.shell title="Member Benefits" active="benefits">
+    @vite('resources/css/fx/directory.css')
+    <div class="fx-directory-theme">
     <header class="ac-top">
         <div>
             <p class="ac-eyebrow">Member Benefits</p>
@@ -46,4 +48,5 @@
             <p><a class="ac-btn" href="{{ route('benefits.index', array_filter(['category' => $category, 'cursor' => $meta['next_cursor']])) }}">More benefits</a></p>
         @endif
     @endif
+    </div>
 </x-account.shell>

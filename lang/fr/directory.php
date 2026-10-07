@@ -75,4 +75,9 @@ return [
     'programmes_lead' => 'La FECAPME met en œuvre des programmes ciblés pour répondre aux besoins réels des petites et moyennes entreprises.',
     'programmes_empty' => 'Aucun programme publié pour le moment.',
     'ongoing' => 'En cours',
+    'public_listing_label' => 'Afficher mon entreprise dans l’annuaire public des membres',
+    'public_listing_help' => 'Les visiteurs ne voient alors que le nom, le logo, les secteurs, la région, l’année d’adhésion et le badge vérifié.',
+    'member_since' => 'Membre depuis :year',
+    'join_cta' => 'Les membres voient les profils complets, offres et contacts.',
+    'sign_in' => 'Se connecter',
 ];

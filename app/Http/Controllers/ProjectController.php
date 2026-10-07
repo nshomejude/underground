@@ -24,6 +24,8 @@ final class ProjectController extends Controller
                 static fn ($project) => $project->toArray(),
                 ($this->projects)(),
             ),
+            // Content cards link to the transparency page of the funded project with the same slug.
+            'transparent' => array_flip(FundedProject::query()->visible()->pluck('slug')->all()),
         ]);
     }
 }

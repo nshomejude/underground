@@ -75,4 +75,9 @@ return [
     'programmes_lead' => 'FECAPME runs targeted programmes to answer the real needs of small and medium-sized enterprises.',
     'programmes_empty' => 'No programme is published yet.',
     'ongoing' => 'Ongoing',
+    'public_listing_label' => 'List my company in the public member directory',
+    'public_listing_help' => 'Guests then see only the name, logo, sectors, region, member-since year and verified badge.',
+    'member_since' => 'Member since :year',
+    'join_cta' => 'Members see full profiles, offerings and contacts.',
+    'sign_in' => 'Sign in',
 ];
