@@ -2,81 +2,100 @@ name: CI
 
 on:
   push:
-    branches: ["**"]
+    branches: [main]
   pull_request:
-    branches: ["**"]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PHP_VERSION: "8.3"
+  PHP_EXTENSIONS: mbstring, dom, fileinfo, pgsql, pdo_pgsql, sqlite3, pdo_sqlite, bcmath, intl, zip, redis, pcntl
 
 jobs:
-  test:
-    name: Test
+  lint:
+    name: Lint (Pint)
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: "${{ env.PHP_VERSION }}", extensions: "${{ env.PHP_EXTENSIONS }}", coverage: none, tools: "composer:v2" }
+      - id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: vendor/bin/pint --test
 
+  static-analysis:
+    name: Static analysis (PHPStan, advisory)
+    runs-on: ubuntu-latest
+    # Larastan is NOT in composer.json; it is installed ephemerally in CI and the
+    # job is non-blocking. To enforce: `composer require --dev larastan/larastan`
+    # and remove continue-on-error.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: "${{ env.PHP_VERSION }}", extensions: "${{ env.PHP_EXTENSIONS }}", coverage: none, tools: "composer:v2" }
+      - id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Install Larastan (ephemeral)
+        run: |
+          if [ ! -f vendor/bin/phpstan ]; then
+            composer require --dev --no-interaction --no-progress -W larastan/larastan:^3.0
+          fi
+      - run: vendor/bin/phpstan analyse --configuration=.github/phpstan.neon --memory-limit=1G --no-progress --error-format=github
+
+  tests-sqlite:
+    name: Tests (SQLite)
+    runs-on: ubuntu-latest
     env:
       APP_ENV: testing
       DB_CONNECTION: sqlite
       DB_DATABASE: database/database.sqlite
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up PHP 8.3
-        uses: shivammathur/setup-php@v2
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: "${{ env.PHP_VERSION }}", extensions: "${{ env.PHP_EXTENSIONS }}", coverage: none, tools: "composer:v2" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm }
+      - id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
         with:
-          php-version: "8.3"
-          extensions: mbstring, dom, fileinfo, pdo_pgsql, sqlite3, pdo_sqlite, bcmath, intl, zip
-          coverage: none
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: npm ci && npm run build
+      - run: cp .env.example .env && php artisan key:generate && touch database/database.sqlite
+      - name: Run tests (parallel when paratest is installed)
+        run: |
+          if [ -f vendor/bin/paratest ]; then
+            php artisan test --parallel --processes=4
+          else
+            echo "::notice::brianium/paratest is not installed; running serially (composer require --dev brianium/paratest to enable --parallel)."
+            php artisan test
+          fi
 
-      - name: Set up Node 22
-        uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: npm
-
-      - name: Cache Composer dependencies
-        uses: actions/cache@v4
-        with:
-          path: ~/.composer/cache/files
-          key: composer-${{ hashFiles('composer.lock') }}
-          restore-keys: composer-
-
-      - name: Install PHP dependencies
-        run: composer install --no-interaction --prefer-dist --optimize-autoloader
-
-      - name: Install Node dependencies
-        run: npm ci
-
-      - name: Audit PHP dependencies
-        run: composer audit --no-dev
-
-      - name: Audit Node dependencies
-        run: npm audit --omit=dev --audit-level=high
-
-      - name: Copy environment file
-        run: cp .env.example .env
-
-      - name: Generate application key
-        run: php artisan key:generate
-
-      - name: Create SQLite database
-        run: touch database/database.sqlite
-
-      - name: Run database migrations
-        run: php artisan migrate --force
-
-      - name: Run test suite
-        run: php artisan test
-
-      - name: Check code style (Pint)
-        run: vendor/bin/pint --test
-
-      - name: Build frontend assets
-        run: npm run build
-
-  test-pgsql:
-    name: Test (PostgreSQL)
+  tests-pgsql:
+    name: Tests (PostgreSQL 16)
     runs-on: ubuntu-latest
-
     services:
       postgres:
         image: postgres:16
@@ -84,45 +103,89 @@ jobs:
           POSTGRES_USER: fecapme
           POSTGRES_PASSWORD: fecapme
           POSTGRES_DB: fecapme_test
-        ports:
-          - 5432:5432
+        ports: ["5432:5432"]
         options: >-
           --health-cmd "pg_isready -U fecapme -d fecapme_test"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-
+          --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up PHP 8.3
-        uses: shivammathur/setup-php@v2
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: "${{ env.PHP_VERSION }}", extensions: "${{ env.PHP_EXTENSIONS }}", coverage: none, tools: "composer:v2" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm }
+      - id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
         with:
-          php-version: "8.3"
-          extensions: mbstring, dom, fileinfo, pgsql, pdo_pgsql, sqlite3, pdo_sqlite, bcmath, intl, zip
-          coverage: none
-
-      - name: Cache Composer dependencies
-        uses: actions/cache@v4
-        with:
-          path: ~/.composer/cache/files
-          key: composer-${{ hashFiles('composer.lock') }}
-          restore-keys: composer-
-
-      - name: Install PHP dependencies
-        run: composer install --no-interaction --prefer-dist --optimize-autoloader
-
-      - name: Copy environment file
-        run: cp .env.example .env
-
-      - name: Generate application key
-        run: php artisan key:generate
-
-      - name: Enable PostgreSQL extensions
-        env:
-          PGPASSWORD: fecapme
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: npm ci && npm run build
+      - run: cp .env.example .env && php artisan key:generate
+      - name: Enable pg_trgm + citext
+        env: { PGPASSWORD: fecapme }
         run: psql -h 127.0.0.1 -U fecapme -d fecapme_test -c 'create extension if not exists pg_trgm; create extension if not exists citext;'
+      # DB_* and driver overrides come from phpunit.pgsql.xml.
+      - run: php artisan test --configuration=phpunit.pgsql.xml
 
-      - name: Run test suite on PostgreSQL
-        run: php artisan test --configuration=phpunit.pgsql.xml
+  migrations-pgsql:
+    name: Migrations round-trip (PostgreSQL 16)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: fecapme
+          POSTGRES_PASSWORD: fecapme
+          POSTGRES_DB: fecapme_migrate
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U fecapme -d fecapme_migrate"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      APP_ENV: testing
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: "5432"
+      DB_DATABASE: fecapme_migrate
+      DB_USERNAME: fecapme
+      DB_PASSWORD: fecapme
+      CACHE_STORE: array
+      QUEUE_CONNECTION: sync
+      SESSION_DRIVER: array
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: "${{ env.PHP_VERSION }}", extensions: "${{ env.PHP_EXTENSIONS }}", coverage: none, tools: "composer:v2" }
+      - id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: cp .env.example .env && php artisan key:generate
+      - name: Enable pg_trgm + citext
+        env: { PGPASSWORD: fecapme }
+        run: psql -h 127.0.0.1 -U fecapme -d fecapme_migrate -c 'create extension if not exists pg_trgm; create extension if not exists citext;'
+      - run: php artisan migrate --force
+      - name: Roll back every migration
+        run: php artisan migrate:reset --force
+      - run: php artisan migrate --force
+      - run: php artisan migrate:status
+
+  audit:
+    name: Dependency audit + asset build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: "${{ env.PHP_VERSION }}", coverage: none, tools: "composer:v2" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm }
+      - run: composer audit --no-dev --locked
+      - run: npm ci
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm run build

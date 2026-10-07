@@ -1,0 +1,89 @@
+name: Deploy
+
+# Required per GitHub Environment (staging, production — configure required reviewers
+# in Settings > Environments):
+#   secrets: DEPLOY_SSH_KEY (private key), DEPLOY_KNOWN_HOSTS (ssh-keyscan output),
+#            GHCR_PULL_TOKEN (read:packages PAT for the host's docker login)
+#   vars:    DEPLOY_HOST, DEPLOY_USER, DEPLOY_PORT (default 22), DEPLOY_PATH (e.g. /opt/fecapme),
+#            APP_URL (public base URL used for the /up health check)
+# Application secrets (APP_KEY, DB_PASSWORD, ...) live ONLY in $DEPLOY_PATH/.env on the host.
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target environment
+        type: choice
+        options: [staging, production]
+        default: staging
+      tag:
+        description: Image tag to deploy (e.g. 1.4.2 or sha-<40 hex>). Default = sha of this ref.
+        required: false
+
+concurrency:
+  group: deploy-${{ github.event.inputs.environment || 'production' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy to ${{ github.event.inputs.environment || 'production' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ github.event.inputs.environment || 'production' }}
+      url: ${{ vars.APP_URL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve image tag
+        id: tag
+        env:
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+        run: |
+          if [ -n "$INPUT_TAG" ]; then t="$INPUT_TAG"
+          elif [ "${GITHUB_REF_TYPE}" = "tag" ]; then t="${GITHUB_REF_NAME#v}"
+          else t="sha-${GITHUB_SHA}"; fi
+          echo "value=$t" >> "$GITHUB_OUTPUT"
+          echo "image_base=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+
+      - name: Configure SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Upload compose files and deploy script
+        env:
+          HOST: ${{ vars.DEPLOY_HOST }}
+          USER_: ${{ vars.DEPLOY_USER }}
+          PORT: ${{ vars.DEPLOY_PORT || '22' }}
+          DPATH: ${{ vars.DEPLOY_PATH }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -p "$PORT" "$USER_@$HOST" "mkdir -p '$DPATH/deploy/backup' '$DPATH/docker/postgres/init'"
+          scp -i ~/.ssh/deploy_key -P "$PORT" docker-compose.yml "$USER_@$HOST:$DPATH/"
+          scp -i ~/.ssh/deploy_key -P "$PORT" deploy/compose.production.yml deploy/remote-deploy.sh "$USER_@$HOST:$DPATH/deploy/"
+          scp -i ~/.ssh/deploy_key -P "$PORT" deploy/backup/* "$USER_@$HOST:$DPATH/deploy/backup/"
+          scp -i ~/.ssh/deploy_key -P "$PORT" docker/postgres/init/* "$USER_@$HOST:$DPATH/docker/postgres/init/"
+
+      - name: Deploy (migrate, rolling restart, health check, auto-rollback)
+        env:
+          HOST: ${{ vars.DEPLOY_HOST }}
+          USER_: ${{ vars.DEPLOY_USER }}
+          PORT: ${{ vars.DEPLOY_PORT || '22' }}
+          DPATH: ${{ vars.DEPLOY_PATH }}
+          APP_URL: ${{ vars.APP_URL }}
+          GHCR_PULL_TOKEN: ${{ secrets.GHCR_PULL_TOKEN }}
+          TAG: ${{ steps.tag.outputs.value }}
+          IMAGE_BASE: ${{ steps.tag.outputs.image_base }}
+        run: |
+          printf '%s' "$GHCR_PULL_TOKEN" | ssh -i ~/.ssh/deploy_key -p "$PORT" "$USER_@$HOST" \
+            "docker login ghcr.io -u '${GITHUB_ACTOR}' --password-stdin >/dev/null"
+          ssh -i ~/.ssh/deploy_key -p "$PORT" "$USER_@$HOST" \
+            "cd '$DPATH' && IMAGE_BASE='$IMAGE_BASE' HEALTH_URL='${APP_URL%/}/up' bash deploy/remote-deploy.sh '$TAG'"
