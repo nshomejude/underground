@@ -8,6 +8,7 @@ use Infrastructure\Companies\CompaniesServiceProvider;
 use Infrastructure\Investment\InvestmentServiceProvider;
 use Infrastructure\Providers\DuesServiceProvider;
 use Infrastructure\Providers\ProposalsServiceProvider;
+use Infrastructure\Providers\PetitionsServiceProvider;
 use Shared\Contracts\ContractsServiceProvider;
 use Shared\SharedServiceProvider;
 
@@ -23,4 +24,5 @@ return [
     InvestmentServiceProvider::class,
     DuesServiceProvider::class,
     ProposalsServiceProvider::class,
+    PetitionsServiceProvider::class,
 ];
