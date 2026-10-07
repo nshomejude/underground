@@ -14,6 +14,7 @@ use Domain\Payments\Msisdn;
 use Domain\Payments\PaymentIntent;
 use Domain\Payments\PaymentIntentRepository;
 use Domain\Shared\Exceptions\RuleViolation;
+use Illuminate\Support\Facades\RateLimiter;
 use Shared\Bus\Actor;
 use Shared\Outbox\Outbox;
 use Throwable;
@@ -45,6 +46,7 @@ final readonly class InitiatePaymentHandler
         }
 
         $msisdn = Msisdn::parse($command->msisdn);
+        $this->throttleNumber($this->secrets->msisdnHash($msisdn));
         $channel = $command->channel ?? $this->channels->resolve($msisdn)
             ?? throw RuleViolation::invalid('We could not tell the operator of this number; choose MTN or Orange.', 'channel');
 
@@ -100,6 +102,30 @@ final readonly class InitiatePaymentHandler
         $this->outbox->record(...$intent->releaseEvents());
 
         return $intent->id;
+    }
+
+    /**
+     * Every new intent pushes a USSD prompt to the number: cap prompts per number across payers,
+     * purposes and IPs so nobody can harass a phone (or burn provider calls). Replays are free.
+     */
+    private function throttleNumber(string $msisdnHash): void
+    {
+        $limits = (array) config('payments.msisdn_limits', []);
+        $windows = [
+            'm10' => [(int) ($limits['per_10_minutes'] ?? 3), 600],
+            'day' => [(int) ($limits['per_day'] ?? 10), 86_400],
+        ];
+
+        foreach ($windows as $name => [$max, $decay]) {
+            if ($max > 0 && RateLimiter::tooManyAttempts("payments:msisdn:{$name}:{$msisdnHash}", $max)) {
+                throw RuleViolation::tooManyRequests('Too many payment requests were sent to this number. Please try again later.');
+            }
+        }
+        foreach ($windows as $name => [$max, $decay]) {
+            if ($max > 0) {
+                RateLimiter::hit("payments:msisdn:{$name}:{$msisdnHash}", $decay);
+            }
+        }
     }
 
     private function replay(PaymentIntent $existing, InitiatePayment $command): string

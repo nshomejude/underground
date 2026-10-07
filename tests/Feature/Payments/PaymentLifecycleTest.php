@@ -150,6 +150,35 @@ final class PaymentLifecycleTest extends PaymentsTestCase
         $this->assertSame(0, DB::table('payment_webhook_receipts')->where('signature_valid', true)->count());
     }
 
+    public function test_prompts_to_one_number_are_rate_limited_across_payers_and_purposes(): void
+    {
+        config(['payments.msisdn_limits' => ['per_10_minutes' => 3, 'per_day' => 5]]);
+        $start = fn (int $i) => $this->initiate(User::factory()->create(), ['idempotencyKey' => "k-{$i}", 'payableId' => (string) $i, 'msisdn' => '+237 677 123 456']);
+
+        foreach (range(1, 3) as $i) {
+            $start($i);
+        }
+        try {
+            $start(4);
+            $this->fail('A 4th prompt within 10 minutes must be refused.');
+        } catch (RuleViolation $e) {
+            $this->assertSame(429, $e->status());
+        }
+        $this->assertSame(3, DB::table('payment_intents')->count());
+
+        // Another number is unaffected; the daily cap applies after the window.
+        $this->initiate(User::factory()->create(), ['idempotencyKey' => 'other', 'msisdn' => '699000001']);
+        $this->travel(11)->minutes();
+        $start(5);
+        $start(6);
+        try {
+            $start(7);
+            $this->fail('The daily cap must hold.');
+        } catch (RuleViolation $e) {
+            $this->assertSame(429, $e->status());
+        }
+    }
+
     public function test_invalid_deliveries_are_capped_per_intent_and_hour_and_pruned(): void
     {
         $id = $this->initiate(User::factory()->create());

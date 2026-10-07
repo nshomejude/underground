@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Infrastructure\Projects;
 
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Infrastructure\Projects\Listeners\ConfirmProjectContributionOnPayment;
 use Interfaces\Http\Projects\OpenApiOperations;
@@ -27,6 +30,12 @@ final class ProjectsServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Event::listen(OutboxEventPublished::class, ConfirmProjectContributionOnPayment::class);
+
+        // Guest contributions trigger USSD prompts without an account: cap them per IP (M2).
+        // Members are limited by the route throttle and the per-number limit in InitiatePayment.
+        RateLimiter::for('project-guest-contribution', static fn (Request $request): Limit => $request->user() !== null
+            ? Limit::none()
+            : Limit::perHour(max(1, (int) config('projects.guest_contributions_per_hour', 5)))->by('project-guest:'.$request->ip()));
 
         config(['api.scopes' => (array) config('api.scopes') + [
             'projects:read' => 'Read public projects, funding, KPIs, beneficiaries, updates and spending',

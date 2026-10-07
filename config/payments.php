@@ -49,6 +49,11 @@ return [
     'webhook_rate_limit' => (int) env('PAYMENTS_WEBHOOK_RATE_LIMIT', 120),
     // Days to keep webhook deliveries that failed authentication (one per intent and hour).
     'invalid_receipt_retention_days' => (int) env('PAYMENTS_INVALID_RECEIPT_RETENTION_DAYS', 30),
+    // USSD prompts to one phone number (all payers, purposes and IPs), M2.
+    'msisdn_limits' => [
+        'per_10_minutes' => (int) env('PAYMENTS_MSISDN_PER_10_MINUTES', 3),
+        'per_day' => (int) env('PAYMENTS_MSISDN_PER_DAY', 10),
+    ],
 
     // Purposes a member may start through POST /api/v1/payments. Dues, plans and project
     // contributions start from their own contexts, which validate the payable first.

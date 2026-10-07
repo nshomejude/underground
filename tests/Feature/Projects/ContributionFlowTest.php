@@ -34,6 +34,36 @@ final class ContributionFlowTest extends ProjectsTestCase
         $this->assertSame(0, (int) $project->fresh()->raised_minor);
     }
 
+    public function test_guests_must_sign_in_above_the_guest_amount_threshold(): void
+    {
+        config(['projects.guest_max_contribution_minor' => 25_000]);
+        $project = $this->project();
+
+        $this->post('/projects/'.$project->slug.'/contribute', ['amount_minor' => 30_000, 'msisdn' => '677000000', 'anonymous' => '1'])
+            ->assertSessionHasErrors('amount_minor');
+        $this->assertSame([], $this->initiated);
+
+        $this->post('/projects/'.$project->slug.'/contribute', ['amount_minor' => 25_000, 'msisdn' => '677000000', 'anonymous' => '1'])->assertRedirect();
+        $this->assertCount(1, $this->initiated);
+
+        // A signed-in member may give more.
+        $this->actingAs(\App\Models\User::factory()->create())->post('/projects/'.$project->slug.'/contribute', ['amount_minor' => 30_000, 'msisdn' => '677000000', 'anonymous' => '1'])
+            ->assertRedirect();
+        $this->assertCount(2, $this->initiated);
+    }
+
+    public function test_guest_contributions_are_rate_limited_per_ip(): void
+    {
+        config(['projects.guest_contributions_per_hour' => 2]);
+        $project = $this->project();
+        $body = fn (int $i) => ['amount_minor' => 5000, 'msisdn' => '67700000'.$i, 'anonymous' => '1'];
+
+        $this->post('/projects/'.$project->slug.'/contribute', $body(1))->assertRedirect();
+        $this->post('/projects/'.$project->slug.'/contribute', $body(2))->assertRedirect();
+        $this->post('/projects/'.$project->slug.'/contribute', $body(3))->assertStatus(429);
+        $this->assertCount(2, $this->initiated);
+    }
+
     public function test_a_guest_idempotency_key_is_scoped_to_the_session(): void
     {
         $project = $this->project();
