@@ -23,6 +23,7 @@ use Illuminate\Routing\Controller;
 use Illuminate\Validation\Rule;
 use Infrastructure\Companies\CompanyDocumentVault;
 use Infrastructure\Investment\Models\InvestmentDocument;
+use Infrastructure\Investment\Models\InvestmentInterest;
 use Shared\Bus\CommandBus;
 use Shared\Bus\QueryBus;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -191,7 +192,7 @@ final class InvestmentApiController extends Controller
 
     private function assertInterestBelongs(int $opportunity, int $interest): void
     {
-        if (! \Infrastructure\Investment\Models\InvestmentInterest::query()->whereKey($interest)->where('opportunity_id', $opportunity)->exists()) {
+        if (! InvestmentInterest::query()->whereKey($interest)->where('opportunity_id', $opportunity)->exists()) {
             throw RuleViolation::notFound('Request not found.');
         }
     }

@@ -15,6 +15,8 @@ use Application\Investment\Queries\CompanyGrowth;
 use Application\Investment\Queries\GetOpportunity;
 use Application\Investment\Queries\ListMyFinancials;
 use Domain\Shared\Exceptions\RuleViolation;
+use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Infrastructure\Investment\Models\FinancialReport;
@@ -183,9 +185,9 @@ final class FinancialsCommandsTest extends InvestmentTestCase
 
         Notification::assertSentToTimes($late, FinancialReportDue::class, 1);
         Notification::assertNotSentTo($done, FinancialReportDue::class);
-        $this->assertContains(\Illuminate\Contracts\Queue\ShouldQueue::class, class_implements(FinancialReportDue::class));
+        $this->assertContains(ShouldQueue::class, class_implements(FinancialReportDue::class));
 
-        $events = collect($this->app->make(\Illuminate\Console\Scheduling\Schedule::class)->events())->map(fn ($e) => $e->command);
+        $events = collect($this->app->make(Schedule::class)->events())->map(fn ($e) => $e->command);
         $this->assertTrue($events->contains(fn ($c) => str_contains((string) $c, 'financials:remind')));
     }
 }

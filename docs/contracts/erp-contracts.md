@@ -109,6 +109,13 @@ Base branch: `hardening-scale-postgres`. Every ERP agent branches from it and fo
 - `network.opportunity.created.v1`: `opportunity_id, member_id`
 - `network.opportunity.stage_changed.v1`: `opportunity_id, from, to, value_minor (int|null), currency|null`
 
+**Investment and company financials (agent 11):**
+- `investment.opportunity.published.v1`: `opportunity_id, company_id (int), member_id (int|null), instrument, amount_sought_minor (int), currency`
+- `investment.interest.expressed.v1`: `interest_id, opportunity_id, company_id (int), member_id (int, the investor), wants_documents (bool)`
+- `investment.access.granted.v1`: `interest_id, opportunity_id, company_id (int), member_id (int, the investor)`
+- `companies.financials.submitted.v1`: `company_id (int), member_id (int|null, the company owner), fiscal_year (int), revenue_minor (int|null), net_profit_minor (int|null), currency, revision (int)`. Emitted again for each corrected revision; consumers keep the highest revision per company and year.
+- Admin audit events (not webhooks): `investment.opportunity.moderated.v1`, `investment.investor.reviewed.v1`, `companies.financials.reviewed.v1`.
+
 **Accounting (agent 10)** consumes: payment succeeded/refunded, dues issued/paid, plan subscription activated, project contribution confirmed and expense recorded. It emits `accounting.entry.posted.v1`: `entry_id, journal, total_minor, currency, source_type, source_id`.
 
 ## 5. Definition of done (production-ready)

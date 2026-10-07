@@ -9,6 +9,7 @@ use Infrastructure\Investment\Models\FinancialReport;
 use Infrastructure\Investment\Models\InvestmentDocument;
 use Infrastructure\Investment\Models\InvestmentInterest;
 use Infrastructure\Investment\Models\InvestmentOpportunity;
+use Infrastructure\Investment\Models\InvestorProfile;
 
 /** Array shapes for funding rounds. Private company data (financials, documents) only appears when allowed. */
 final class OpportunityPresenter
@@ -93,7 +94,7 @@ final class OpportunityPresenter
         ];
 
         if ($withInvestor) {
-            $profile = \Infrastructure\Investment\Models\InvestorProfile::query()->where('user_id', $i->investor_id)->first();
+            $profile = InvestorProfile::query()->where('user_id', $i->investor_id)->first();
             $out['investor'] = ['id' => $i->investor_id, 'name' => $i->investor?->name, 'organisation' => $profile?->organisation, 'kind' => $profile?->kind];
         }
 

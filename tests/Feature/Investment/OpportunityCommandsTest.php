@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Investment;
 
+use App\Models\User;
 use Application\Companies\Commands\AddCompanyMember;
 use Application\Companies\Commands\ChangeCompanyStatus;
 use Application\Investment\Commands\ApplyAsInvestor;
@@ -110,7 +111,7 @@ final class OpportunityCommandsTest extends InvestmentTestCase
         $this->assertViolation(404, fn () => $this->ask(new GetOpportunity($draft, $investor->id)));
 
         // A plain user with no company and no investor flag is outside the audience.
-        $nobody = \App\Models\User::factory()->create();
+        $nobody = User::factory()->create();
         $this->assertViolation(404, fn () => $this->ask(new SearchOpportunities($nobody->id)));
         $this->assertViolation(404, fn () => $this->ask(new GetOpportunity($published, $nobody->id)));
 
@@ -202,7 +203,7 @@ final class OpportunityCommandsTest extends InvestmentTestCase
 
     public function test_investor_application_and_admin_review(): void
     {
-        $user = \App\Models\User::factory()->create();
+        $user = User::factory()->create();
         $this->bus()->dispatch(new ApplyAsInvestor($user->id, 'fund', 'Douala Capital', 'Seed fund'));
         $this->assertDatabaseHas('investor_profiles', ['user_id' => $user->id, 'status' => 'pending']);
 
