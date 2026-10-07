@@ -16,7 +16,7 @@ final class NetworkApiTest extends NetworkTestCase
     {
         $routes = collect(Route::getRoutes()->getRoutes())->filter(fn ($r) => preg_match('#^api/v1/(directory|profile|connections|plans|plan-requests)#', $r->uri()));
 
-        $this->assertCount(13, $routes);
+        $this->assertCount(14, $routes);
 
         foreach ($routes as $route) {
             $middleware = $route->gatherMiddleware();
