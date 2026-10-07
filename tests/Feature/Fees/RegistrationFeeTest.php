@@ -130,6 +130,21 @@ final class RegistrationFeeTest extends FeesTestCase
         $this->assertSame([], $this->initiatedPayments);
     }
 
+    public function test_a_second_payment_for_a_paid_registration_invoice_is_flagged_for_refund(): void
+    {
+        $invoice = $this->unclaimedInvoice('applicant@example.cm');
+
+        $this->publishPayment('succeeded', 'registration', 'registration_invoice', $invoice->id, 'INTENT-A', 10000);
+        $this->assertSame('paid', $invoice->fresh()->status);
+        $this->publishPayment('succeeded', 'registration', 'registration_invoice', $invoice->id, 'INTENT-A', 10000); // same payment again: no-op
+        $this->publishPayment('succeeded', 'registration', 'registration_invoice', $invoice->id, 'INTENT-B', 10000);
+
+        $this->assertSame('INTENT-A', $invoice->fresh()->intent_id);
+        $rows = DB::table('reconciliation_exceptions')->where('kind', 'unapplied_payment')->get()
+            ->map(fn ($r) => json_decode((string) $r->details, true)['intent_id']);
+        $this->assertSame(['INTENT-B'], $rows->all());
+    }
+
     public function test_verifying_the_email_binds_unclaimed_invoices_to_the_user_id(): void
     {
         $invoice = $this->unclaimedInvoice('applicant@example.cm');

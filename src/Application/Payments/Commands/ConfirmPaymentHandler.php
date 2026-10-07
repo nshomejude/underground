@@ -96,7 +96,16 @@ final readonly class ConfirmPaymentHandler
             return;
         }
 
-        $intent->succeed($status->providerTransactionId, CarbonImmutable::now());
+        // The payable was already settled by another payment: the money is real but must be refunded.
+        // It is credited (so it can be refunded) as a duplicate: booked to suspense, never revenue (M1).
+        $duplicateOf = InitiatePaymentHandler::isSingleSettlement($intent->payableType)
+            ? $this->intents->settledSiblingId($intent->payableType, $intent->payableId, $intent->id)
+            : null;
+        if ($duplicateOf !== null) {
+            $this->openOnce($intent, 'duplicate_settlement', $details + ['duplicate_of' => $duplicateOf, 'refund_due' => true]);
+        }
+
+        $intent->succeed($status->providerTransactionId, CarbonImmutable::now(), duplicateOf: $duplicateOf);
     }
 
     /** @param array<string, mixed> $details */

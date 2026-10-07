@@ -49,6 +49,10 @@ return [
     'webhook_rate_limit' => (int) env('PAYMENTS_WEBHOOK_RATE_LIMIT', 120),
     // Days to keep webhook deliveries that failed authentication (one per intent and hour).
     'invalid_receipt_retention_days' => (int) env('PAYMENTS_INVALID_RECEIPT_RETENTION_DAYS', 30),
+    // Payables settled by exactly one payment: at most one open intent each (a repeat returns it),
+    // and a second success is a duplicate (suspense + refund, never revenue). M1.
+    // Keep in sync with the 2026_10_11_000003 partial unique index.
+    'single_settlement_payables' => ['dues_invoice', 'registration_invoice', 'plan_subscription', 'print_request'],
     // USSD prompts to one phone number (all payers, purposes and IPs), M2.
     'msisdn_limits' => [
         'per_10_minutes' => (int) env('PAYMENTS_MSISDN_PER_10_MINUTES', 3),

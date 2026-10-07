@@ -48,8 +48,8 @@ final class PaymentLifecycleTest extends PaymentsTestCase
     {
         $payer = User::factory()->create();
 
-        $orange = $this->initiate($payer, ['msisdn' => '+237 699 00 00 00', 'idempotencyKey' => 'o']);
-        $explicit = $this->initiate($payer, ['msisdn' => '699000000', 'channel' => 'mtn_momo', 'idempotencyKey' => 'e']);
+        $orange = $this->initiate($payer, ['msisdn' => '+237 699 00 00 00', 'idempotencyKey' => 'o', 'payableId' => '1']);
+        $explicit = $this->initiate($payer, ['msisdn' => '699000000', 'channel' => 'mtn_momo', 'idempotencyKey' => 'e', 'payableId' => '2']);
 
         $this->assertSame('orange_money', $this->intentRow($orange)->channel);
         $this->assertSame('mtn_momo', $this->intentRow($explicit)->channel);
@@ -253,9 +253,9 @@ final class PaymentLifecycleTest extends PaymentsTestCase
 
     public function test_reconcile_requeries_open_intents_whose_callback_never_came(): void
     {
-        $old = $this->initiate(User::factory()->create(), ['idempotencyKey' => 'old']);
+        $old = $this->initiate(User::factory()->create(), ['idempotencyKey' => 'old', 'payableId' => '1']);
         $this->travel(11)->minutes();
-        $recent = $this->initiate(User::factory()->create(), ['idempotencyKey' => 'recent']);
+        $recent = $this->initiate(User::factory()->create(), ['idempotencyKey' => 'recent', 'payableId' => '2']);
         FakeGateway::settle('fake-'.$old, ProviderStatus::SUCCEEDED);
         FakeGateway::settle('fake-'.$recent, ProviderStatus::SUCCEEDED);
 

@@ -28,7 +28,12 @@ final class MarkPrintRequestPaidHandler
 
         $status = PrintRequestStatus::from((string) $request->status);
         if ($status->isPaid() || $status === PrintRequestStatus::Refunded) {
-            return; // a repeated settlement
+            if ((string) $request->intent_id === $command->intentId) {
+                return; // a repeated settlement
+            }
+
+            // Another payment already settled it: this one is a double charge (M1).
+            throw RuleViolation::conflict('This print request was already paid by another payment.', 'status');
         }
         if ($status !== PrintRequestStatus::PendingPayment) {
             throw RuleViolation::conflict('A '.$status->label().' print request cannot be paid.', 'status');

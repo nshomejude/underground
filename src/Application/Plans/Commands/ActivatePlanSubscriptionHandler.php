@@ -10,6 +10,7 @@ use Domain\Plans\Repositories\PlanChangeRequestRepository;
 use Domain\Plans\Repositories\PlanRepository;
 use Domain\Plans\Services\MemberTierUpgrader;
 use Domain\Plans\Subscriptions\SubscriptionPeriod;
+use Domain\Shared\Exceptions\RuleViolation;
 use Illuminate\Support\Facades\Log;
 use Infrastructure\Persistence\Eloquent\Plans\PlanSubscriptionRecord;
 use Shared\Outbox\Outbox;
@@ -27,14 +28,23 @@ final class ActivatePlanSubscriptionHandler
     {
         $subscription = PlanSubscriptionRecord::query()->lockForUpdate()->find($command->subscriptionId);
 
-        if ($subscription === null || ! in_array($subscription->status, [PlanSubscriptionRecord::PENDING, PlanSubscriptionRecord::FAILED], true)) {
+        if ($subscription === null) {
             return false;
+        }
+
+        if (! in_array($subscription->status, [PlanSubscriptionRecord::PENDING, PlanSubscriptionRecord::FAILED], true)) {
+            if ((string) $subscription->last_intent_id === $command->intentId) {
+                return false; // a repeated settlement
+            }
+
+            // Another payment already settled this checkout: this one is a double charge (M1).
+            throw RuleViolation::conflict('This checkout was already settled by another payment.', 'status');
         }
 
         if ($command->currency !== $subscription->currency || $command->amountMinor < (int) $subscription->amount_minor) {
             Log::warning('Plan checkout payment does not cover the subscription.', ['subscription_id' => $subscription->id, 'intent_id' => $command->intentId]);
 
-            return false;
+            throw RuleViolation::invalid('The payment does not cover the subscription.', 'amount_minor');
         }
 
         $plan = $this->plans->find((int) $subscription->plan_id);

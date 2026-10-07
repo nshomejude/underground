@@ -45,6 +45,12 @@ final readonly class InitiatePaymentHandler
             return $this->replay($existing, $command);
         }
 
+        // One active intent per invoice-like payable: hand back the pending one (M1).
+        $singleSettlement = self::isSingleSettlement($command->payableType);
+        if ($singleSettlement && ($open = $this->intents->findOpenForPayable($command->payableType, $command->payableId)) !== null) {
+            return $open->id;
+        }
+
         $msisdn = Msisdn::parse($command->msisdn);
         $this->throttleNumber($this->secrets->msisdnHash($msisdn));
         $channel = $command->channel ?? $this->channels->resolve($msisdn)
@@ -72,6 +78,12 @@ final readonly class InitiatePaymentHandler
         );
 
         if (! $this->intents->add($intent)) {
+            // Lost a race on the payable (another intent opened meanwhile): that one is the answer.
+            if ($singleSettlement && ($open = $this->intents->findOpenForPayable($command->payableType, $command->payableId)) !== null
+                && $open->idempotencyKey !== $command->idempotencyKey) {
+                return $open->id;
+            }
+
             // Lost a race on the idempotency key: the winner's intent is the answer.
             $winner = $this->intents->findByIdempotencyKey($command->idempotencyKey)
                 ?? throw RuleViolation::conflict('This payment is already being processed.');
@@ -126,6 +138,12 @@ final readonly class InitiatePaymentHandler
                 RateLimiter::hit("payments:msisdn:{$name}:{$msisdnHash}", $decay);
             }
         }
+    }
+
+    /** Payables settled by exactly one payment (invoices, print requests, plan checkouts). */
+    public static function isSingleSettlement(string $payableType): bool
+    {
+        return in_array($payableType, (array) config('payments.single_settlement_payables', []), true);
     }
 
     private function replay(PaymentIntent $existing, InitiatePayment $command): string

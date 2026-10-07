@@ -23,7 +23,12 @@ final class MarkRegistrationInvoicePaidHandler
             ?? throw RuleViolation::notFound('Invoice not found.');
 
         if ($invoice->status === 'paid') {
-            return; // a repeated settlement
+            if ((string) $invoice->intent_id === $command->intentId) {
+                return; // a repeated settlement
+            }
+
+            // Another payment already settled it: this one is a double charge (M1).
+            throw RuleViolation::conflict('This invoice was already paid by another payment.', 'status');
         }
         if ($invoice->status !== 'issued') {
             throw RuleViolation::conflict('A '.$invoice->status.' invoice cannot be paid.', 'status');

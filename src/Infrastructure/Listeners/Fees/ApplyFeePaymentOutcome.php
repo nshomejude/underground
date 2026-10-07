@@ -6,6 +6,7 @@ namespace Infrastructure\Listeners\Fees;
 
 use Application\Fees\Commands\MarkPrintRequestPaid;
 use Application\Fees\Commands\MarkRegistrationInvoicePaid;
+use Application\Payments\Commands\FlagUnappliedPayment;
 use Domain\Fees\FeeCode;
 use Domain\Shared\Exceptions\RuleViolation;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -56,6 +57,8 @@ final class ApplyFeePaymentOutcome implements ShouldQueue
                     : new MarkPrintRequestPaid($id, $intent, $amount, $currency));
             } catch (RuleViolation $violation) {
                 Log::warning('Fee payment could not be applied.', ['event' => $event->uuid(), 'intent_id' => $intent, 'reason' => $violation->getMessage()]);
+                // Money was collected but cannot settle anything: reconciliation queue, flagged for refund (M1).
+                $this->commands->dispatch(new FlagUnappliedPayment($p, $violation->getMessage()));
             }
         });
     }
