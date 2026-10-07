@@ -17,7 +17,7 @@ final class MessagingApiTest extends GovernanceTestCase
     private function pair(): array
     {
         $a = $this->voter('Alice Adeyemi');
-        $b = $this->voter('Bruno Bello', 'principal-circle');
+        $b = $this->voter('Bruno Bello', 'standard-company');
         $connection = Connection::query()->create(['requester_id' => $a->id, 'addressee_id' => $b->id, 'status' => 'accepted', 'responded_at' => now()]);
 
         return [$a, $b, $this->ensureConversation($connection)];
@@ -48,9 +48,9 @@ final class MessagingApiTest extends GovernanceTestCase
         $this->postJson("/api/v1/conversations/{$c->id}/messages", ['body' => 'hi'], $this->apiKey($a, ['messages:read']))->assertForbidden();
     }
 
-    public function test_corporate_affiliates_cannot_hold_the_write_scope(): void
+    public function test_rank_one_members_cannot_hold_the_write_scope(): void
     {
-        $affiliate = $this->voter('Aff', 'corporate-affiliate');
+        $affiliate = $this->voter('Aff', 'micro-small-enterprise');
 
         $this->getJson('/api/v1/conversations', $this->apiKey($affiliate, ['messages:read']))->assertOk();
         $this->postJson('/api/v1/conversations/1/read', [], $this->apiKey($affiliate, ['messages:write']))->assertForbidden();
@@ -103,7 +103,7 @@ final class MessagingApiTest extends GovernanceTestCase
     public function test_outsiders_and_closed_conversations_are_refused(): void
     {
         [$a, $b, $c] = $this->pair();
-        $carol = $this->voter('Carol', 'principal-circle');
+        $carol = $this->voter('Carol', 'standard-company');
 
         $this->postJson("/api/v1/conversations/{$c->id}/messages", ['body' => 'hi'], $this->apiKey($carol, ['messages:write']))->assertNotFound();
         $this->getJson("/api/v1/conversations/{$c->id}/messages", $this->apiKey($carol, ['messages:read']))->assertNotFound();

@@ -81,7 +81,7 @@ final class ApiCoreTest extends MessagingTestCase
 
     public function test_key_without_the_scope_is_403_with_required_scope(): void
     {
-        $user = $this->verified($this->member('Bruno', 'principal-circle'));
+        $user = $this->verified($this->member('Bruno', 'standard-company'));
         $key = $this->key($user, ['profile:read']);
 
         $this->getJson('/api/v1/_t/read', $this->bearer($key))
@@ -101,9 +101,9 @@ final class ApiCoreTest extends MessagingTestCase
     public function test_scopes_are_capped_by_tier(): void
     {
         $policy = $this->app->make(ScopePolicy::class);
-        $affiliate = $this->verified($this->member('Cara', 'corporate-affiliate'));
-        $circle = $this->verified($this->member('Dan', 'principal-circle'));
-        $sovereign = $this->verified($this->member('Eve', 'sovereign-partner'));
+        $affiliate = $this->verified($this->member('Cara', 'micro-small-enterprise'));
+        $circle = $this->verified($this->member('Dan', 'standard-company'));
+        $sovereign = $this->verified($this->member('Eve', 'institutional-partner'));
 
         $this->assertContains('directory:read', $policy->allowedFor($affiliate));
         $this->assertNotContains('connections:write', $policy->allowedFor($affiliate));
@@ -117,7 +117,7 @@ final class ApiCoreTest extends MessagingTestCase
     public function test_scopes_are_capped_by_verification_state(): void
     {
         $policy = $this->app->make(ScopePolicy::class);
-        $unverified = $this->member('Fay', 'sovereign-partner');
+        $unverified = $this->member('Fay', 'institutional-partner');
 
         $allowed = $policy->allowedFor($unverified);
         $this->assertContains('directory:read', $allowed);
@@ -129,7 +129,7 @@ final class ApiCoreTest extends MessagingTestCase
 
     public function test_issuing_a_key_beyond_the_tier_is_refused(): void
     {
-        $affiliate = $this->verified($this->member('Cara', 'corporate-affiliate'));
+        $affiliate = $this->verified($this->member('Cara', 'micro-small-enterprise'));
         $issuer = $this->app->make(ApiKeys::class);
 
         $this->assertSame(['directory:read'], $issuer->issue($affiliate, 'ok', ['directory:read'])->accessToken->abilities);
@@ -144,20 +144,20 @@ final class ApiCoreTest extends MessagingTestCase
 
     public function test_a_token_minted_beyond_the_tier_is_still_refused_at_request_time(): void
     {
-        $affiliate = $this->verified($this->member('Cara', 'corporate-affiliate'));
+        $affiliate = $this->verified($this->member('Cara', 'micro-small-enterprise'));
         $key = $this->key($affiliate, ['connections:write']);
 
         $this->postJson('/api/v1/_t/write', [], $this->bearer($key))->assertStatus(403)
             ->assertJsonPath('required_scope', 'connections:write');
 
-        $circle = $this->verified($this->member('Dan', 'principal-circle'));
+        $circle = $this->verified($this->member('Dan', 'standard-company'));
         $this->postJson('/api/v1/_t/write', [], $this->bearer($this->key($circle, ['connections:write'])))->assertOk();
     }
 
     public function test_rate_limit_is_per_key_by_tier_and_returns_429_problem(): void
     {
         config(['api.rate_limits.1' => 2]);
-        $user = $this->member('Alice', 'corporate-affiliate');
+        $user = $this->member('Alice', 'micro-small-enterprise');
         $key = $this->key($user);
 
         $this->getJson('/api/v1/_t/read', $this->bearer($key))->assertOk();
@@ -169,14 +169,14 @@ final class ApiCoreTest extends MessagingTestCase
             ->assertJsonPath('status', 429);
 
         // A different key has its own budget.
-        $other = $this->key($this->member('Bruno', 'corporate-affiliate'));
+        $other = $this->key($this->member('Bruno', 'micro-small-enterprise'));
         $this->getJson('/api/v1/_t/read', $this->bearer($other))->assertOk();
     }
 
     public function test_higher_tiers_get_higher_limits(): void
     {
         config(['api.rate_limits.1' => 1, 'api.rate_limits.3' => 3]);
-        $sovereign = $this->key($this->member('Eve', 'sovereign-partner'));
+        $sovereign = $this->key($this->member('Eve', 'institutional-partner'));
 
         for ($i = 0; $i < 3; $i++) {
             $this->getJson('/api/v1/_t/read', $this->bearer($sovereign))->assertOk();

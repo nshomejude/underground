@@ -15,7 +15,7 @@ use Tests\Feature\Messaging\MessagingTestCase;
 abstract class NetworkTestCase extends MessagingTestCase
 {
     /** An approved member with a verified email, verified identity and a listed profile. */
-    protected function listed(string $name, string $tier = 'sovereign-partner', array $profile = []): User
+    protected function listed(string $name, string $tier = 'institutional-partner', array $profile = []): User
     {
         $user = $this->member($name, $tier);
         $user->forceFill(['email_verified_at' => now()])->save();

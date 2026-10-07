@@ -25,7 +25,7 @@ abstract class DuesTestCase extends NetworkTestCase
         $this->fakeInitiatePayment();
     }
 
-    protected function schedule(string $tier = 'corporate-affiliate', int $year = 2026, int $amount = 50_000, string $due = '2026-03-31', int $grace = 30): DuesScheduleRecord
+    protected function schedule(string $tier = 'micro-small-enterprise', int $year = 2026, int $amount = 50_000, string $due = '2026-03-31', int $grace = 30): DuesScheduleRecord
     {
         return DuesScheduleRecord::query()->create([
             'tier_slug' => $tier, 'year' => $year, 'amount_minor' => $amount, 'currency' => 'XAF',

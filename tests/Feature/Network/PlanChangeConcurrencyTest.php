@@ -22,8 +22,8 @@ final class PlanChangeConcurrencyTest extends NetworkTestCase
 
     public function test_the_database_allows_only_one_pending_request_per_member(): void
     {
-        $user = $this->listed('Alice', 'corporate-affiliate');
-        $target = MembershipPlan::query()->where('tier_slug', 'principal-circle')->firstOrFail();
+        $user = $this->listed('Alice', 'micro-small-enterprise');
+        $target = MembershipPlan::query()->where('tier_slug', 'standard-company')->firstOrFail();
         $repository = $this->app->make(PlanChangeRequestRepository::class);
 
         $repository->save(new PlanChangeRequest(null, $user->id, null, $target->id, PlanChangeRequest::PENDING, null, null));
@@ -40,10 +40,10 @@ final class PlanChangeConcurrencyTest extends NetworkTestCase
 
     public function test_a_decided_request_cannot_be_decided_again(): void
     {
-        $user = $this->listed('Alice', 'corporate-affiliate');
+        $user = $this->listed('Alice', 'micro-small-enterprise');
         $admin = $this->listed('Ada');
         $bus = $this->app->make(CommandBus::class);
-        $id = $bus->dispatch(new RequestPlanChange($user->id, MembershipPlan::query()->where('tier_slug', 'principal-circle')->firstOrFail()->id, null));
+        $id = $bus->dispatch(new RequestPlanChange($user->id, MembershipPlan::query()->where('tier_slug', 'standard-company')->firstOrFail()->id, null));
 
         $bus->dispatch(new DecidePlanChange($id, $admin->id, false, null));
 

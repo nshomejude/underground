@@ -29,7 +29,7 @@ abstract class ApiProductTestCase extends MessagingTestCase
     }
 
     /** An approved, email-verified member. */
-    protected function approved(string $name = 'Key Holder', string $tier = 'sovereign-partner'): User
+    protected function approved(string $name = 'Key Holder', string $tier = 'institutional-partner'): User
     {
         $user = $this->member($name, $tier);
         $user->forceFill(['email_verified_at' => now()])->save();

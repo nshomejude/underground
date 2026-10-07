@@ -29,7 +29,7 @@ final class PrintRequestTest extends FeesTestCase
 
     public function test_print_options_and_prices_are_only_served_by_the_options_endpoint(): void
     {
-        $alice = $this->member('Alice', 'corporate-affiliate');
+        $alice = $this->member('Alice', 'micro-small-enterprise');
         $key = $this->keyFor($alice, ['printing:read']);
 
         $response = $this->getJson('/api/v1/print-requests/options', $key)->assertOk();
@@ -49,7 +49,7 @@ final class PrintRequestTest extends FeesTestCase
     public function test_ordering_a_certificate_print_starts_a_certificate_printing_payment(): void
     {
         $this->captureOutbox();
-        $alice = $this->member('Alice', 'corporate-affiliate');
+        $alice = $this->member('Alice', 'micro-small-enterprise');
 
         $this->actingAs($alice)->post(route('account.print-requests.store'), $this->order(['delivery_method' => 'delivery']))
             ->assertSessionHasErrors(['delivery_address', 'delivery_phone']);
@@ -72,8 +72,8 @@ final class PrintRequestTest extends FeesTestCase
 
     public function test_api_creates_lists_shows_and_cancels_only_own_requests(): void
     {
-        $alice = $this->member('Alice', 'corporate-affiliate');
-        $bob = $this->member('Bob', 'corporate-affiliate');
+        $alice = $this->member('Alice', 'micro-small-enterprise');
+        $bob = $this->member('Bob', 'micro-small-enterprise');
         $key = $this->keyFor($alice, ['printing:read', 'printing:write']);
 
         $this->postJson('/api/v1/print-requests', $this->order(), $this->keyFor($alice, ['printing:read']))->assertForbidden();
@@ -103,7 +103,7 @@ final class PrintRequestTest extends FeesTestCase
 
     public function test_petition_certificates_can_only_be_ordered_by_signatories(): void
     {
-        $alice = $this->member('Alice', 'corporate-affiliate');
+        $alice = $this->member('Alice', 'micro-small-enterprise');
         $key = $this->keyFor($alice, ['printing:write']);
         $order = $this->order(['document' => 'petition_certificate', 'document_ref' => '1', 'fee_code' => 'certificate_print_security_paper']);
 
@@ -123,7 +123,7 @@ final class PrintRequestTest extends FeesTestCase
     public function test_payment_settles_the_request_generates_the_card_and_staff_fulfil_it(): void
     {
         $this->captureOutbox();
-        $alice = $this->member('Alice', 'corporate-affiliate');
+        $alice = $this->member('Alice', 'micro-small-enterprise');
         $admin = $this->admin();
         $this->actingAs($alice)->post(route('account.print-requests.store'), $this->order(['document' => 'membership_card', 'fee_code' => 'card_print']));
         $request = PrintRequestRecord::query()->sole();
@@ -169,7 +169,7 @@ final class PrintRequestTest extends FeesTestCase
     public function test_finance_staff_cancel_a_paid_request_with_a_refund(): void
     {
         $this->fakeRefunds();
-        $alice = $this->member('Alice', 'corporate-affiliate');
+        $alice = $this->member('Alice', 'micro-small-enterprise');
         $this->actingAs($alice)->post(route('account.print-requests.store'), $this->order());
         $request = PrintRequestRecord::query()->sole();
         $this->publishPayment('succeeded', 'certificate_printing', 'print_request', $request->id, (string) $request->intent_id, 25000, $alice->id);
@@ -188,9 +188,9 @@ final class PrintRequestTest extends FeesTestCase
 
     public function test_admin_api_manages_prices_and_the_queue_and_operations_are_documented(): void
     {
-        $alice = $this->member('Alice', 'corporate-affiliate');
+        $alice = $this->member('Alice', 'micro-small-enterprise');
         // API keys belong to approved members; this one is also staff.
-        $admin = $this->member('Staff', 'corporate-affiliate');
+        $admin = $this->member('Staff', 'micro-small-enterprise');
         $admin->forceFill(['is_admin' => true, 'is_finance' => true])->save();
 
         $this->putJson('/api/v1/admin/fees/prices/card_print', ['amount_minor' => 6000], $this->keyFor($alice, ['fees:write']))->assertForbidden();
@@ -199,7 +199,7 @@ final class PrintRequestTest extends FeesTestCase
         $this->putJson('/api/v1/admin/fees/prices/membership_fee', ['amount_minor' => 6000], $this->keyFor($admin, ['fees:write']))->assertStatus(422);
         $this->assertSame(6000, (int) DB::table('fee_prices')->where('code', 'card_print')->value('amount_minor'));
 
-        $this->putJson('/api/v1/admin/fees/tiers/corporate-affiliate', ['registration_fee_minor' => 30000, 'membership_fee_minor' => 90000, 'year' => 2026], $this->keyFor($admin, ['fees:write']))->assertOk();
+        $this->putJson('/api/v1/admin/fees/tiers/micro-small-enterprise', ['registration_fee_minor' => 30000, 'membership_fee_minor' => 90000, 'year' => 2026], $this->keyFor($admin, ['fees:write']))->assertOk();
         $this->getJson('/api/v1/admin/fees', $this->keyFor($admin, ['fees:read']))->assertForbidden(); // staff routes need the staff scope
         $this->getJson('/api/v1/admin/fees', $this->keyFor($admin, ['fees:write']))->assertOk()->assertJsonPath('data.printing.2.amount_minor', 6000);
 

@@ -31,7 +31,7 @@ final class CertificateTest extends TestCase
     private function apply(string $email): MembershipApplication
     {
         return ($this->app->make(ApplyForMembership::class))(new MembershipApplicationPayload(
-            tier: Slug::fromString('principal-circle'),
+            tier: Slug::fromString('standard-company'),
             name: 'Isabelle Fontaine-Whitmore',
             organisation: null,
             email: EmailAddress::fromString($email),
@@ -57,7 +57,7 @@ final class CertificateTest extends TestCase
         $response = $this->actingAs($user)->get(route('account.certificate'));
 
         $response->assertOk();
-        $response->assertSee('Certificate of Membership');
+        $response->assertSee('Standard Company Membership Certificate');
         $response->assertSee('Scan to verify');
         $response->assertSee('Isabelle Fontaine-Whitmore');
 

@@ -11,7 +11,7 @@ use Tests\Feature\Messaging\MessagingTestCase;
 
 final class VotePagesTest extends MessagingTestCase
 {
-    private function verified(string $name = 'Voter', string $tier = 'sovereign-partner'): User
+    private function verified(string $name = 'Voter', string $tier = 'institutional-partner'): User
     {
         $u = $this->member($name, $tier);
         $u->forceFill(['email_verified_at' => now()])->save();

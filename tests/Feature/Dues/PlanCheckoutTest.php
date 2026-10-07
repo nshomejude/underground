@@ -39,9 +39,9 @@ final class PlanCheckoutTest extends DuesTestCase
 
     public function test_plans_without_an_xaf_checkout_price_are_not_sold_online(): void
     {
-        $plan = MembershipPlan::query()->where('tier_slug', 'principal-circle')->firstOrFail();
+        $plan = MembershipPlan::query()->where('tier_slug', 'standard-company')->firstOrFail();
         $plan->update(['currency' => 'USD', 'price_minor' => $plan->price_cents]); // what the migration leaves on legacy rows
-        $alice = $this->member('Alice', 'corporate-affiliate');
+        $alice = $this->member('Alice', 'micro-small-enterprise');
 
         try {
             $this->bus()->dispatch(new StartPlanCheckout($alice->id, $plan->id, '+237670000000', null, 'k1'));
@@ -55,8 +55,8 @@ final class PlanCheckoutTest extends DuesTestCase
     public function test_upgrade_checkout_then_payment_activates_the_subscription_and_auto_approves_the_request(): void
     {
         $this->travelTo('2026-10-07 12:00');
-        $target = $this->sellOnline('principal-circle');
-        $alice = $this->member('Alice', 'corporate-affiliate');
+        $target = $this->sellOnline('standard-company');
+        $alice = $this->member('Alice', 'micro-small-enterprise');
 
         $response = $this->actingAs($alice)->post(route('plans.checkout.store', $target->id), ['msisdn' => '690000000']);
 
@@ -81,7 +81,7 @@ final class PlanCheckoutTest extends DuesTestCase
         $this->assertSame(['2026-10-07', '2027-10-06'], [$subscription->period_start->format('Y-m-d'), $subscription->period_end->format('Y-m-d')]);
         $this->assertSame('approved', $request->fresh()->status);
         $this->assertNotNull($request->fresh()->applied_at);
-        $this->assertSame('principal-circle', $this->app->make(MemberAccess::class)->tierSlug($alice->fresh()));
+        $this->assertSame('standard-company', $this->app->make(MemberAccess::class)->tierSlug($alice->fresh()));
 
         $activated = $this->recordedEvents('plans.subscription.activated.v1');
         $this->assertCount(1, $activated);
@@ -96,8 +96,8 @@ final class PlanCheckoutTest extends DuesTestCase
     public function test_paying_again_for_the_current_plan_renews_from_the_end_of_the_running_period(): void
     {
         $this->travelTo('2026-10-07');
-        $plan = $this->sellOnline('corporate-affiliate', 100_000);
-        $alice = $this->member('Alice', 'corporate-affiliate');
+        $plan = $this->sellOnline('micro-small-enterprise', 100_000);
+        $alice = $this->member('Alice', 'micro-small-enterprise');
 
         foreach (['first', 'second'] as $key) {
             $intent = (string) $this->bus()->dispatch(new StartPlanCheckout($alice->id, $plan->id, '+237670000000', null, $key));
@@ -115,8 +115,8 @@ final class PlanCheckoutTest extends DuesTestCase
     public function test_failed_payments_mark_the_checkout_failed_and_expiry_closes_ended_periods(): void
     {
         $this->travelTo('2026-10-07');
-        $plan = $this->sellOnline('corporate-affiliate', 100_000, 'month');
-        $alice = $this->member('Alice', 'corporate-affiliate');
+        $plan = $this->sellOnline('micro-small-enterprise', 100_000, 'month');
+        $alice = $this->member('Alice', 'micro-small-enterprise');
 
         $failed = (string) $this->bus()->dispatch(new StartPlanCheckout($alice->id, $plan->id, '+237670000000', null, 'a'));
         $this->publishPayment('failed', 'plan_subscription', 'plan_subscription', PlanSubscriptionRecord::query()->value('id'), $failed, 100_000, $alice->id);
@@ -138,8 +138,8 @@ final class PlanCheckoutTest extends DuesTestCase
 
     public function test_downgrades_and_non_members_cannot_check_out(): void
     {
-        $plan = $this->sellOnline('corporate-affiliate');
-        $bruno = $this->member('Bruno', 'principal-circle');
+        $plan = $this->sellOnline('micro-small-enterprise');
+        $bruno = $this->member('Bruno', 'standard-company');
         $outsider = User::factory()->create();
 
         foreach ([[$bruno->id, 422], [$outsider->id, 403]] as [$userId, $status]) {
@@ -157,18 +157,18 @@ final class PlanCheckoutTest extends DuesTestCase
     {
         $migration = require database_path('migrations/2026_10_08_200003_add_price_minor_to_membership_plans.php');
         $migration->down();
-        DB::table('membership_plans')->where('tier_slug', 'principal-circle')->update(['price_cents' => 12_345]);
+        DB::table('membership_plans')->where('tier_slug', 'standard-company')->update(['price_cents' => 12_345]);
 
         $migration->up();
 
-        $this->assertSame(12_345, (int) MembershipPlan::query()->where('tier_slug', 'principal-circle')->value('price_minor'));
+        $this->assertSame(12_345, (int) MembershipPlan::query()->where('tier_slug', 'standard-company')->value('price_minor'));
         $this->assertNull(MembershipPlan::query()->whereNull('price_cents')->whereNotNull('price_minor')->value('id'));
     }
 
     public function test_checkout_page_renders_for_members(): void
     {
-        $plan = $this->sellOnline('principal-circle');
-        $alice = $this->listed('Alice', 'corporate-affiliate');
+        $plan = $this->sellOnline('standard-company');
+        $alice = $this->listed('Alice', 'micro-small-enterprise');
 
         $this->actingAs($alice)->get(route('plans.checkout', $plan->id))->assertOk()->assertSee('250 000 FCFA');
     }

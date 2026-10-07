@@ -18,8 +18,8 @@ final class DuesApiAdminTest extends DuesTestCase
     private function issue(): array
     {
         $this->schedule();
-        $alice = $this->listed('Alice', 'corporate-affiliate');
-        $bob = $this->listed('Bob', 'corporate-affiliate');
+        $alice = $this->listed('Alice', 'micro-small-enterprise');
+        $bob = $this->listed('Bob', 'micro-small-enterprise');
         $this->app->make(CommandBus::class)->dispatch(new IssueDuesInvoices(2026));
 
         return [$alice, $bob, DuesInvoiceRecord::query()->where('user_id', $alice->id)->firstOrFail()];
@@ -57,9 +57,9 @@ final class DuesApiAdminTest extends DuesTestCase
     public function test_api_plan_checkout(): void
     {
         $this->seedPlans();
-        $plan = MembershipPlan::query()->where('tier_slug', 'principal-circle')->firstOrFail();
+        $plan = MembershipPlan::query()->where('tier_slug', 'standard-company')->firstOrFail();
         $plan->update(['currency' => 'XAF', 'price_minor' => 250000, 'billing_interval' => 'year']);
-        $alice = $this->listed('Alice', 'corporate-affiliate');
+        $alice = $this->listed('Alice', 'micro-small-enterprise');
         $key = $this->keyFor($alice, ['plans:write']);
 
         $this->postJson('/api/v1/plans/'.$plan->id.'/checkout', ['msisdn' => '+237690000000'], $key)->assertStatus(202)->assertJsonStructure(['data' => ['intent_id', 'status_url']]);
@@ -78,22 +78,22 @@ final class DuesApiAdminTest extends DuesTestCase
     public function test_admin_manages_schedules_issues_waives_and_exports(): void
     {
         $admin = User::factory()->create(['is_admin' => true, 'is_finance' => true]); // dues pages sit behind the finance gate
-        $alice = $this->member('Alice', 'corporate-affiliate');
+        $alice = $this->member('Alice', 'micro-small-enterprise');
 
         $this->actingAs($alice)->get(route('admin.dues.index'))->assertForbidden();
 
         $this->actingAs($admin)->post(route('admin.dues.schedules.store'), [
-            'tier_slug' => 'corporate-affiliate', 'year' => 2026, 'amount_minor' => 50000, 'due_date' => '2026-03-31', 'grace_days' => 30,
+            'tier_slug' => 'micro-small-enterprise', 'year' => 2026, 'amount_minor' => 50000, 'due_date' => '2026-03-31', 'grace_days' => 30,
         ])->assertRedirect(route('admin.dues.schedules.index'));
         $schedule = DuesScheduleRecord::query()->firstOrFail();
         $this->actingAs($admin)->post(route('admin.dues.schedules.store'), [
-            'tier_slug' => 'corporate-affiliate', 'year' => 2026, 'amount_minor' => 1, 'due_date' => '2026-03-31', 'grace_days' => 0,
+            'tier_slug' => 'micro-small-enterprise', 'year' => 2026, 'amount_minor' => 1, 'due_date' => '2026-03-31', 'grace_days' => 0,
         ])->assertSessionHasErrors('year');
         $this->actingAs($admin)->put(route('admin.dues.schedules.update', $schedule->id), [
-            'tier_slug' => 'corporate-affiliate', 'year' => 2026, 'amount_minor' => 60000, 'due_date' => '2026-03-31', 'grace_days' => 15,
+            'tier_slug' => 'micro-small-enterprise', 'year' => 2026, 'amount_minor' => 60000, 'due_date' => '2026-03-31', 'grace_days' => 15,
         ])->assertRedirect();
         $this->assertSame(60000, $schedule->fresh()->amount_minor);
-        $this->actingAs($admin)->get(route('admin.dues.schedules.index'))->assertOk()->assertSee('corporate-affiliate');
+        $this->actingAs($admin)->get(route('admin.dues.schedules.index'))->assertOk()->assertSee('micro-small-enterprise');
 
         $this->actingAs($admin)->post(route('admin.dues.issue'), ['year' => 2026])->assertSessionHas('status');
         $invoice = DuesInvoiceRecord::query()->firstOrFail();

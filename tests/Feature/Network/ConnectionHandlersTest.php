@@ -32,8 +32,8 @@ final class ConnectionHandlersTest extends NetworkTestCase
 
     public function test_request_stores_the_row_with_score_and_records_the_event(): void
     {
-        $a = $this->listed('Alice', 'principal-circle', ['sectors' => ['finance-investments']]);
-        $b = $this->listed('Bruno', 'principal-circle', ['sectors' => ['finance-investments']]);
+        $a = $this->listed('Alice', 'standard-company', ['sectors' => ['finance-investments']]);
+        $b = $this->listed('Bruno', 'standard-company', ['sectors' => ['finance-investments']]);
 
         $id = $this->ask($a->id, $b->profile->slug, 'collaborate');
 
@@ -47,8 +47,8 @@ final class ConnectionHandlersTest extends NetworkTestCase
 
     public function test_rejected_request_writes_nothing(): void
     {
-        $a = $this->listed('Alice', 'principal-circle');
-        $hidden = $this->listed('Hana', 'principal-circle', ['visibility' => 'hidden']);
+        $a = $this->listed('Alice', 'standard-company');
+        $hidden = $this->listed('Hana', 'standard-company', ['visibility' => 'hidden']);
 
         try {
             $this->ask($a->id, $hidden->profile->slug);
@@ -63,8 +63,8 @@ final class ConnectionHandlersTest extends NetworkTestCase
 
     public function test_declined_pairs_wait_out_the_cooldown_and_then_reuse_the_row(): void
     {
-        $a = $this->listed('Alice', 'principal-circle');
-        $b = $this->listed('Bruno', 'principal-circle');
+        $a = $this->listed('Alice', 'standard-company');
+        $b = $this->listed('Bruno', 'standard-company');
         $id = $this->ask($a->id, $b->profile->slug);
 
         $this->bus()->dispatch(new RespondToConnection($id, $b->id, false));
@@ -85,8 +85,8 @@ final class ConnectionHandlersTest extends NetworkTestCase
     public function test_accepting_opens_the_conversation_and_notifies_after_the_relay_once(): void
     {
         Notification::fake();
-        $a = $this->listed('Alice', 'principal-circle');
-        $b = $this->listed('Bruno', 'principal-circle');
+        $a = $this->listed('Alice', 'standard-company');
+        $b = $this->listed('Bruno', 'standard-company');
         $id = $this->ask($a->id, $b->profile->slug);
 
         $this->relay();
@@ -107,8 +107,8 @@ final class ConnectionHandlersTest extends NetworkTestCase
     public function test_a_withdrawn_request_is_not_announced(): void
     {
         Notification::fake();
-        $a = $this->listed('Alice', 'principal-circle');
-        $b = $this->listed('Bruno', 'principal-circle');
+        $a = $this->listed('Alice', 'standard-company');
+        $b = $this->listed('Bruno', 'standard-company');
         $id = $this->ask($a->id, $b->profile->slug);
 
         $this->bus()->dispatch(new WithdrawConnection($id, $a->id));
@@ -120,8 +120,8 @@ final class ConnectionHandlersTest extends NetworkTestCase
 
     public function test_remove_block_and_unblock(): void
     {
-        $a = $this->listed('Alice', 'principal-circle');
-        $b = $this->listed('Bruno', 'principal-circle');
+        $a = $this->listed('Alice', 'standard-company');
+        $b = $this->listed('Bruno', 'standard-company');
         $connection = Connection::factory()->between($a, $b)->accepted()->create();
 
         try {

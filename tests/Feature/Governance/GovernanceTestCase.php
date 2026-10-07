@@ -24,7 +24,7 @@ abstract class GovernanceTestCase extends MessagingTestCase
     }
 
     /** An approved member with a verified email, optionally identity verified. */
-    protected function voter(string $name = 'Voter', string $tier = 'sovereign-partner', bool $identity = true): User
+    protected function voter(string $name = 'Voter', string $tier = 'institutional-partner', bool $identity = true): User
     {
         $user = $this->member($name, $tier);
         $user->forceFill(['email_verified_at' => now()])->save();

@@ -30,7 +30,7 @@ final class WelcomeLetterTest extends TestCase
         $user = User::factory()->create(['email' => $email]);
 
         $application = ($this->app->make(ApplyForMembership::class))(new MembershipApplicationPayload(
-            tier: Slug::fromString('principal-circle'),
+            tier: Slug::fromString('standard-company'),
             name: 'Amara Diallo',
             organisation: null,
             email: EmailAddress::fromString($email),
@@ -55,7 +55,7 @@ final class WelcomeLetterTest extends TestCase
             ->assertOk()
             ->assertSee('Welcome to FECAPME')
             ->assertSee('Amara')
-            ->assertSee('Principal Circle')
+            ->assertSee('Standard Company')
             ->assertSee('Founder &amp; Managing Partner', false)
             ->assertSee('images/seal/seal-gold', false)
             ->assertHeader('X-Robots-Tag', 'noindex, nofollow');

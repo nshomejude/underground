@@ -21,7 +21,7 @@ final class OpportunityPagesTest extends OpportunitiesTestCase
     public function test_a_member_posts_an_opportunity_from_the_page_and_another_responds(): void
     {
         $alice = $this->listed('Alice');
-        $bruno = $this->listed('Bruno', 'principal-circle', ['sectors' => ['energy-natural-resources'], 'supply_chain_roles' => ['producer']]);
+        $bruno = $this->listed('Bruno', 'standard-company', ['sectors' => ['energy-natural-resources'], 'supply_chain_roles' => ['producer']]);
 
         $this->actingAs($alice)->get(route('opportunities.index'))->assertOk()->assertSee('Post an opportunity');
 
@@ -58,7 +58,7 @@ final class OpportunityPagesTest extends OpportunitiesTestCase
     public function test_blocked_members_get_404_on_each_others_pages(): void
     {
         $alice = $this->listed('Alice');
-        $bruno = $this->listed('Bruno', 'principal-circle');
+        $bruno = $this->listed('Bruno', 'standard-company');
         $id = $this->postOpportunity($alice);
         $this->connect($alice, $bruno, 'blocked');
 
@@ -69,7 +69,7 @@ final class OpportunityPagesTest extends OpportunitiesTestCase
     public function test_logging_a_deal_and_rating_a_match_from_the_web(): void
     {
         $alice = $this->listed('Alice');
-        $bruno = $this->listed('Bruno', 'principal-circle');
+        $bruno = $this->listed('Bruno', 'standard-company');
         $this->connect($alice, $bruno);
 
         $this->actingAs($alice)->post(route('deals.store'), ['member' => 'nobody-here', 'title' => 'Ghost'])->assertSessionHasErrors('member');

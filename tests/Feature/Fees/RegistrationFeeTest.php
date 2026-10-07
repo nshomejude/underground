@@ -20,25 +20,25 @@ final class RegistrationFeeTest extends FeesTestCase
     {
         $this->captureOutbox();
         $admin = $this->admin();
-        $alice = $this->member('Alice', 'corporate-affiliate');
+        $alice = $this->member('Alice', 'micro-small-enterprise');
 
         $this->actingAs($alice)->get(route('admin.fees.index'))->assertForbidden();
-        $this->actingAs($alice)->post(route('admin.fees.tiers.update', 'corporate-affiliate'), ['registration_fee_minor' => 1, 'year' => 2026])->assertForbidden();
-        $this->expectViolation(fn () => $this->app->make(CommandBus::class)->dispatch(new SaveTierFees($alice->id, 'corporate-affiliate', 1, null, 2026)), 403);
+        $this->actingAs($alice)->post(route('admin.fees.tiers.update', 'micro-small-enterprise'), ['registration_fee_minor' => 1, 'year' => 2026])->assertForbidden();
+        $this->expectViolation(fn () => $this->app->make(CommandBus::class)->dispatch(new SaveTierFees($alice->id, 'micro-small-enterprise', 1, null, 2026)), 403);
 
         $this->actingAs($admin)->get(route('admin.fees.index', ['year' => 2026]))->assertOk()->assertSee('Not configured')->assertSee('0 FCFA');
 
-        $this->actingAs($admin)->post(route('admin.fees.tiers.update', 'corporate-affiliate'), [
+        $this->actingAs($admin)->post(route('admin.fees.tiers.update', 'micro-small-enterprise'), [
             'registration_fee_minor' => 25000, 'membership_fee_minor' => 100000, 'year' => 2026,
         ])->assertRedirect(route('admin.fees.index', ['year' => 2026]));
 
-        $this->assertSame(25000, (int) DB::table('tier_fees')->where('tier_slug', 'corporate-affiliate')->value('registration_fee_minor'));
-        $schedule = DuesScheduleRecord::query()->where('tier_slug', 'corporate-affiliate')->where('year', 2026)->firstOrFail();
+        $this->assertSame(25000, (int) DB::table('tier_fees')->where('tier_slug', 'micro-small-enterprise')->value('registration_fee_minor'));
+        $schedule = DuesScheduleRecord::query()->where('tier_slug', 'micro-small-enterprise')->where('year', 2026)->firstOrFail();
         $this->assertSame(100000, $schedule->amount_minor);
         $this->assertSame('XAF', $schedule->currency);
 
         // Changing the membership fee updates the same dues schedule.
-        $this->actingAs($admin)->post(route('admin.fees.tiers.update', 'corporate-affiliate'), [
+        $this->actingAs($admin)->post(route('admin.fees.tiers.update', 'micro-small-enterprise'), [
             'registration_fee_minor' => 25000, 'membership_fee_minor' => 120000, 'year' => 2026,
         ]);
         $this->assertSame(1, DuesScheduleRecord::query()->count());
@@ -49,15 +49,15 @@ final class RegistrationFeeTest extends FeesTestCase
         $this->assertCount(3, $this->recordedEvents('fees.price.updated.v1'));
 
         $this->actingAs($admin)->post(route('admin.fees.tiers.update', 'no-such-tier'), ['registration_fee_minor' => 1, 'year' => 2026])->assertSessionHasErrors('tier_slug');
-        $this->actingAs($admin)->post(route('admin.fees.tiers.update', 'corporate-affiliate'), ['registration_fee_minor' => -1, 'year' => 2026])->assertSessionHasErrors('registration_fee_minor');
+        $this->actingAs($admin)->post(route('admin.fees.tiers.update', 'micro-small-enterprise'), ['registration_fee_minor' => -1, 'year' => 2026])->assertSessionHasErrors('registration_fee_minor');
     }
 
     public function test_approval_issues_the_registration_invoice_and_the_member_is_not_in_good_standing_until_paid(): void
     {
         $this->captureOutbox();
-        $this->registrationFee('corporate-affiliate', 25000);
-        $alice = $this->member('Alice', 'corporate-affiliate');
-        $bruno = $this->member('Bruno', 'principal-circle'); // tier fee still 0: nothing issued
+        $this->registrationFee('micro-small-enterprise', 25000);
+        $alice = $this->member('Alice', 'micro-small-enterprise');
+        $bruno = $this->member('Bruno', 'standard-company'); // tier fee still 0: nothing issued
 
         $invoice = RegistrationInvoiceRecord::query()->sole();
         $this->assertSame($alice->id, $invoice->user_id);
@@ -105,8 +105,8 @@ final class RegistrationFeeTest extends FeesTestCase
 
     public function test_admin_waives_an_open_registration_invoice_with_an_audit_trail(): void
     {
-        $this->registrationFee('corporate-affiliate', 25000);
-        $alice = $this->member('Alice', 'corporate-affiliate');
+        $this->registrationFee('micro-small-enterprise', 25000);
+        $alice = $this->member('Alice', 'micro-small-enterprise');
         $invoice = RegistrationInvoiceRecord::query()->sole();
         $admin = $this->admin();
 
@@ -120,13 +120,13 @@ final class RegistrationFeeTest extends FeesTestCase
 
     public function test_the_api_publishes_registration_and_membership_fees_per_tier_but_never_printing_prices(): void
     {
-        $this->registrationFee('corporate-affiliate', 25000);
-        $this->schedule('corporate-affiliate', (int) now()->year, 100000, now()->year.'-03-31');
-        $alice = $this->member('Alice', 'corporate-affiliate');
+        $this->registrationFee('micro-small-enterprise', 25000);
+        $this->schedule('micro-small-enterprise', (int) now()->year, 100000, now()->year.'-03-31');
+        $alice = $this->member('Alice', 'micro-small-enterprise');
 
         $this->getJson('/api/v1/fees', $this->keyFor($alice, ['dues:read']))->assertForbidden();
         $response = $this->getJson('/api/v1/fees', $this->keyFor($alice, ['fees:read']))->assertOk();
-        $row = collect($response->json('data'))->firstWhere('tier', 'corporate-affiliate');
+        $row = collect($response->json('data'))->firstWhere('tier', 'micro-small-enterprise');
         $this->assertSame(['fee_code' => 'registration_fee', 'amount_minor' => 25000, 'currency' => 'XAF'], $row['registration_fee']);
         $this->assertSame(100000, $row['membership_fee']['amount_minor']);
         $this->assertSame('membership_fee', $row['membership_fee']['fee_code']);

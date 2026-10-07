@@ -31,7 +31,7 @@ final class AccountControllerTest extends TestCase
         $user = User::factory()->create(['email' => 'approved@example.com']);
 
         $application = ($this->app->make(ApplyForMembership::class))(new MembershipApplicationPayload(
-            tier: Slug::fromString('principal-circle'),
+            tier: Slug::fromString('standard-company'),
             name: 'Isabelle Fontaine-Whitmore',
             organisation: null,
             email: EmailAddress::fromString('APPROVED@example.com'),
@@ -57,7 +57,7 @@ final class AccountControllerTest extends TestCase
         $user = User::factory()->create(['email' => 'Case.Test@example.com']);
 
         $application = ($this->app->make(ApplyForMembership::class))(new MembershipApplicationPayload(
-            tier: Slug::fromString('principal-circle'),
+            tier: Slug::fromString('standard-company'),
             name: 'Case Test',
             organisation: null,
             email: EmailAddress::fromString('case.test@example.com'),
@@ -79,13 +79,13 @@ final class AccountControllerTest extends TestCase
         $user = User::factory()->create(['email' => 'pending@example.com']);
 
         $application = ($this->app->make(ApplyForMembership::class))(new MembershipApplicationPayload(
-            tier: Slug::fromString('corporate-affiliate'),
+            tier: Slug::fromString('micro-small-enterprise'),
             name: 'Marcus Reyes',
             organisation: 'Castellane Atlantic Holdings',
             email: EmailAddress::fromString('pending@example.com'),
             phone: null,
             country: null,
-            statement: 'Requesting consideration for a corporate affiliate relationship with FECAPME.',
+            statement: 'Requesting consideration for a standard company membership with FECAPME.',
         ));
 
         $response = $this->actingAs($user)->get(route('account.show'));

@@ -25,10 +25,10 @@ final class DuesPaymentEndToEndTest extends NetworkTestCase
     {
         config(['payments.default' => 'fake', 'payments.channels' => ['mtn_momo' => null, 'orange_money' => null]]);
         DuesScheduleRecord::query()->create([
-            'tier_slug' => 'corporate-affiliate', 'year' => 2026, 'amount_minor' => 50_000, 'currency' => 'XAF',
+            'tier_slug' => 'micro-small-enterprise', 'year' => 2026, 'amount_minor' => 50_000, 'currency' => 'XAF',
             'due_date' => '2026-03-31', 'grace_days' => 30,
         ]);
-        $alice = $this->member('Alice', 'corporate-affiliate');
+        $alice = $this->member('Alice', 'micro-small-enterprise');
         $this->app->make(CommandBus::class)->dispatch(new IssueDuesInvoices(2026));
         $invoice = DuesInvoiceRecord::query()->firstOrFail();
 

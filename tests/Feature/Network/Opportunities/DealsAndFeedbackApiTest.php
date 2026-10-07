@@ -11,8 +11,8 @@ final class DealsAndFeedbackApiTest extends OpportunitiesTestCase
     public function test_a_deal_needs_a_connection_or_an_opportunity_link(): void
     {
         $alice = $this->listed('Alice');
-        $bruno = $this->listed('Bruno', 'principal-circle');
-        $cara = $this->listed('Cara', 'principal-circle');
+        $bruno = $this->listed('Bruno', 'standard-company');
+        $cara = $this->listed('Cara', 'standard-company');
         $this->connect($alice, $bruno);
 
         $this->postJson('/api/v1/deals', ['member' => $cara->profile->slug, 'title' => 'Cold deal'], $this->key($alice))
@@ -27,7 +27,7 @@ final class DealsAndFeedbackApiTest extends OpportunitiesTestCase
     public function test_blocked_members_cannot_open_deals_with_each_other(): void
     {
         $alice = $this->listed('Alice');
-        $bruno = $this->listed('Bruno', 'principal-circle');
+        $bruno = $this->listed('Bruno', 'standard-company');
         $this->connect($bruno, $alice, 'blocked');
 
         $this->postJson('/api/v1/deals', ['member' => $bruno->profile->slug, 'title' => 'Blocked deal'], $this->key($alice))->assertNotFound();
@@ -36,8 +36,8 @@ final class DealsAndFeedbackApiTest extends OpportunitiesTestCase
     public function test_the_pipeline_moves_forward_records_history_and_events(): void
     {
         $alice = $this->listed('Alice');
-        $bruno = $this->listed('Bruno', 'principal-circle');
-        $cara = $this->listed('Cara', 'principal-circle');
+        $bruno = $this->listed('Bruno', 'standard-company');
+        $cara = $this->listed('Cara', 'standard-company');
         $this->connect($alice, $bruno);
         $id = $this->postJson('/api/v1/deals', ['member' => $bruno->profile->slug, 'title' => 'Grid finance'], $this->key($alice))->json('data.id');
 
@@ -66,7 +66,7 @@ final class DealsAndFeedbackApiTest extends OpportunitiesTestCase
     public function test_member_stats(): void
     {
         $alice = $this->listed('Alice');
-        $bruno = $this->listed('Bruno', 'principal-circle');
+        $bruno = $this->listed('Bruno', 'standard-company');
         $this->connect($alice, $bruno);
         $id = $this->postJson('/api/v1/deals', ['member' => $bruno->profile->slug, 'title' => 'Grid finance'], $this->key($alice))->json('data.id');
         $this->postJson("/api/v1/deals/{$id}/stage", ['stage' => 'won', 'value_minor' => 9_000], $this->key($alice))->assertOk();
@@ -83,8 +83,8 @@ final class DealsAndFeedbackApiTest extends OpportunitiesTestCase
 
     public function test_match_feedback_is_stored_banded_and_replaced_on_re_rating(): void
     {
-        $alice = $this->listed('Alice', 'sovereign-partner', ['sectors' => ['energy-natural-resources']]);
-        $bruno = $this->listed('Bruno', 'principal-circle', ['sectors' => ['energy-natural-resources']]);
+        $alice = $this->listed('Alice', 'institutional-partner', ['sectors' => ['energy-natural-resources']]);
+        $bruno = $this->listed('Bruno', 'standard-company', ['sectors' => ['energy-natural-resources']]);
 
         $this->postJson('/api/v1/matches/feedback', ['subject_type' => 'member', 'subject' => $bruno->profile->slug, 'useful' => true, 'reasons' => ['relevant_sector']], $this->key($alice))
             ->assertCreated();
@@ -105,8 +105,8 @@ final class DealsAndFeedbackApiTest extends OpportunitiesTestCase
     public function test_feedback_on_blocked_members_and_hidden_opportunities_is_404(): void
     {
         $alice = $this->listed('Alice');
-        $bruno = $this->listed('Bruno', 'principal-circle');
-        $cara = $this->listed('Cara', 'principal-circle');
+        $bruno = $this->listed('Bruno', 'standard-company');
+        $cara = $this->listed('Cara', 'standard-company');
         $this->connect($alice, $bruno, 'blocked');
         $caras = $this->postOpportunity($cara, ['visibility' => 'connections']);
 
@@ -116,11 +116,11 @@ final class DealsAndFeedbackApiTest extends OpportunitiesTestCase
 
     public function test_member_matches_log_impressions_in_one_batched_insert(): void
     {
-        $alice = $this->listed('Alice', 'sovereign-partner', ['sectors' => ['energy-natural-resources']]);
+        $alice = $this->listed('Alice', 'institutional-partner', ['sectors' => ['energy-natural-resources']]);
         foreach (['Bruno', 'Cara', 'Dora'] as $name) {
-            $this->listed($name, 'principal-circle', ['sectors' => ['energy-natural-resources']]);
+            $this->listed($name, 'standard-company', ['sectors' => ['energy-natural-resources']]);
         }
-        $blocked = $this->listed('Eve', 'principal-circle', ['sectors' => ['energy-natural-resources']]);
+        $blocked = $this->listed('Eve', 'standard-company', ['sectors' => ['energy-natural-resources']]);
         $this->connect($alice, $blocked, 'blocked');
 
         $inserts = 0;
@@ -147,8 +147,8 @@ final class DealsAndFeedbackApiTest extends OpportunitiesTestCase
     public function test_impression_logging_can_be_switched_off(): void
     {
         config(['matchmaking.log_impressions' => false]);
-        $alice = $this->listed('Alice', 'sovereign-partner', ['sectors' => ['energy-natural-resources']]);
-        $this->listed('Bruno', 'principal-circle', ['sectors' => ['energy-natural-resources']]);
+        $alice = $this->listed('Alice', 'institutional-partner', ['sectors' => ['energy-natural-resources']]);
+        $this->listed('Bruno', 'standard-company', ['sectors' => ['energy-natural-resources']]);
 
         $this->getJson('/api/v1/matches', $this->key($alice))->assertOk()->assertJsonCount(1, 'data');
         $this->assertSame(0, DB::table('match_impressions')->count());

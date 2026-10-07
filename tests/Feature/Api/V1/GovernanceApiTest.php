@@ -48,8 +48,8 @@ final class GovernanceApiTest extends GovernanceTestCase
 
     public function test_tier_caps_the_scopes_a_key_can_use(): void
     {
-        $affiliate = $this->voter('Aff', 'corporate-affiliate');
-        $principal = $this->voter('Prin', 'principal-circle');
+        $affiliate = $this->voter('Aff', 'micro-small-enterprise');
+        $principal = $this->voter('Prin', 'standard-company');
 
         $this->postJson('/api/v1/motions', $this->motionPayload(), $this->apiKey($affiliate, ['motions:create']))
             ->assertForbidden()->assertJsonPath('required_scope', 'motions:create');
@@ -59,7 +59,7 @@ final class GovernanceApiTest extends GovernanceTestCase
 
     public function test_members_list_and_read_motions_they_may_see(): void
     {
-        $user = $this->voter('Prin', 'principal-circle');
+        $user = $this->voter('Prin', 'standard-company');
         $visible = $this->openMotion(['min_tier_rank' => 2]);
         $this->openMotion(['min_tier_rank' => 3]);
         $this->openMotion(['status' => Motion::DRAFT, 'published_at' => null]);
@@ -114,7 +114,7 @@ final class GovernanceApiTest extends GovernanceTestCase
 
     public function test_an_ineligible_tier_cannot_vote_and_a_bad_choice_is_rejected(): void
     {
-        $affiliate = $this->voter('Aff', 'corporate-affiliate');
+        $affiliate = $this->voter('Aff', 'micro-small-enterprise');
         $principalOnly = $this->openMotion(['min_tier_rank' => 2]);
         $open = $this->openMotion();
 

@@ -35,7 +35,7 @@ final class EveryPageTest extends MessagingTestCase
         $this->seed(MembershipPlanSeeder::class);
         $this->seed(DatabaseSeeder::class);
         $a = $this->member('Alice Adeyemi');
-        $b = $this->member('Bruno Bello', 'principal-circle');
+        $b = $this->member('Bruno Bello', 'standard-company');
         $admin = User::factory()->create(['is_admin' => true]);
         foreach ([$a, $b] as $u) {
             $u->forceFill(['email_verified_at' => now()])->save();

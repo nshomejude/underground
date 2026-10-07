@@ -26,8 +26,8 @@ final class EloquentMembershipApplicationRepositoryTest extends TestCase
         parent::setUp();
 
         MembershipTierRecord::query()->create([
-            'slug' => 'sovereign-partner',
-            'name' => 'Sovereign Partner',
+            'slug' => 'institutional-partner',
+            'name' => 'Institutional/Corporate Partner',
             'audience' => 'Governments and sovereign funds.',
             'icon' => 'landmark',
             'position' => 1,
@@ -37,7 +37,7 @@ final class EloquentMembershipApplicationRepositoryTest extends TestCase
     public function test_save_then_find_by_reference_round_trips_an_application(): void
     {
         $application = MembershipApplication::submit(
-            tier: Slug::fromString('sovereign-partner'),
+            tier: Slug::fromString('institutional-partner'),
             name: 'Jordan Achebe',
             organisation: 'Achebe Holdings',
             email: EmailAddress::fromString('jordan@achebe-holdings.example'),
@@ -53,7 +53,7 @@ final class EloquentMembershipApplicationRepositoryTest extends TestCase
 
         $this->assertNotNull($found);
         $this->assertSame($application->reference->value, $found->reference->value);
-        $this->assertSame('sovereign-partner', $found->tier->value);
+        $this->assertSame('institutional-partner', $found->tier->value);
         $this->assertSame('Jordan Achebe', $found->name);
         $this->assertSame('Achebe Holdings', $found->organisation);
         $this->assertSame('jordan@achebe-holdings.example', $found->email->value);
@@ -63,7 +63,7 @@ final class EloquentMembershipApplicationRepositoryTest extends TestCase
     public function test_save_persists_a_status_transition(): void
     {
         $application = MembershipApplication::submit(
-            tier: Slug::fromString('sovereign-partner'),
+            tier: Slug::fromString('institutional-partner'),
             name: 'Amara Diallo',
             organisation: null,
             email: EmailAddress::fromString('amara@diallo.example'),
@@ -96,7 +96,7 @@ final class EloquentMembershipApplicationRepositoryTest extends TestCase
     public function test_save_persists_and_round_trips_an_assigned_member_id(): void
     {
         $application = MembershipApplication::submit(
-            tier: Slug::fromString('sovereign-partner'),
+            tier: Slug::fromString('institutional-partner'),
             name: 'Kwame Asante',
             organisation: null,
             email: EmailAddress::fromString('kwame@asante.example'),
@@ -122,7 +122,7 @@ final class EloquentMembershipApplicationRepositoryTest extends TestCase
     public function test_find_by_email_returns_the_most_recent_application_case_insensitively(): void
     {
         $older = MembershipApplication::submit(
-            tier: Slug::fromString('sovereign-partner'),
+            tier: Slug::fromString('institutional-partner'),
             name: 'Older Application',
             organisation: null,
             email: EmailAddress::fromString('repeat@example.com'),
@@ -133,7 +133,7 @@ final class EloquentMembershipApplicationRepositoryTest extends TestCase
         );
 
         $newer = MembershipApplication::submit(
-            tier: Slug::fromString('sovereign-partner'),
+            tier: Slug::fromString('institutional-partner'),
             name: 'Newer Application',
             organisation: null,
             email: EmailAddress::fromString('repeat@example.com'),
@@ -167,7 +167,7 @@ final class EloquentMembershipApplicationRepositoryTest extends TestCase
         $this->assertSame(1, $repository->nextMemberIdSequence());
 
         $application = MembershipApplication::submit(
-            tier: Slug::fromString('sovereign-partner'),
+            tier: Slug::fromString('institutional-partner'),
             name: 'Kwame Asante',
             organisation: null,
             email: EmailAddress::fromString('kwame@asante.example'),

@@ -24,16 +24,16 @@ final class MembershipControllerTest extends TestCase
     {
         $this->get(route('membership.index'))
             ->assertOk()
-            ->assertSee('Sovereign Partner')
-            ->assertSee('Principal Circle')
-            ->assertSee('Corporate Affiliate');
+            ->assertSee('Institutional/Corporate Partner')
+            ->assertSee('Standard Company')
+            ->assertSee('Micro/Small Enterprise');
     }
 
     public function test_the_apply_page_renders_for_a_valid_tier(): void
     {
-        $this->get(route('membership.apply', ['tier' => 'sovereign-partner']))
+        $this->get(route('membership.apply', ['tier' => 'institutional-partner']))
             ->assertOk()
-            ->assertSee('Apply for Sovereign Partner');
+            ->assertSee('Apply for Institutional/Corporate Partner');
     }
 
     public function test_the_apply_page_404s_for_an_unknown_tier(): void
@@ -44,10 +44,10 @@ final class MembershipControllerTest extends TestCase
 
     public function test_a_valid_submission_records_an_application_and_shows_its_reference(): void
     {
-        $response = $this->from(route('membership.apply', ['tier' => 'sovereign-partner']))
-            ->post(route('membership.store', ['tier' => 'sovereign-partner']), $this->validPayload());
+        $response = $this->from(route('membership.apply', ['tier' => 'institutional-partner']))
+            ->post(route('membership.store', ['tier' => 'institutional-partner']), $this->validPayload());
 
-        $response->assertRedirect(route('membership.apply', ['tier' => 'sovereign-partner']));
+        $response->assertRedirect(route('membership.apply', ['tier' => 'institutional-partner']));
         $response->assertSessionHas('reference');
 
         $reference = $response->getSession()->get('reference');
@@ -56,7 +56,7 @@ final class MembershipControllerTest extends TestCase
         $stored = (app(TrackMembershipApplication::class))($reference);
         $this->assertNotNull($stored);
         $this->assertSame('Amara Okafor', $stored->name);
-        $this->assertSame('sovereign-partner', $stored->tier->value);
+        $this->assertSame('institutional-partner', $stored->tier->value);
 
         $this->followRedirects($response)
             ->assertOk()
@@ -72,14 +72,14 @@ final class MembershipControllerTest extends TestCase
 
     public function test_an_invalid_submission_is_rejected_and_persists_nothing(): void
     {
-        $response = $this->from(route('membership.apply', ['tier' => 'sovereign-partner']))
-            ->post(route('membership.store', ['tier' => 'sovereign-partner']), [
+        $response = $this->from(route('membership.apply', ['tier' => 'institutional-partner']))
+            ->post(route('membership.store', ['tier' => 'institutional-partner']), [
                 'applicant_name' => 'Amara Okafor',
                 'email' => 'not-an-email',
                 'statement' => 'Too short.',
             ]);
 
-        $response->assertRedirect(route('membership.apply', ['tier' => 'sovereign-partner']));
+        $response->assertRedirect(route('membership.apply', ['tier' => 'institutional-partner']));
         $response->assertSessionHasErrors(['email', 'statement']);
     }
 

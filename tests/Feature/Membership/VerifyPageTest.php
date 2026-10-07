@@ -31,7 +31,7 @@ final class VerifyPageTest extends TestCase
     private function approved(string $name = 'Isabelle Fontaine-Whitmore', ?string $organisation = null): MembershipCertificate
     {
         $application = ($this->app->make(ApplyForMembership::class))(new MembershipApplicationPayload(
-            tier: Slug::fromString('principal-circle'),
+            tier: Slug::fromString('standard-company'),
             name: $name,
             organisation: $organisation,
             email: EmailAddress::fromString('private.person@example.com'),
@@ -56,7 +56,7 @@ final class VerifyPageTest extends TestCase
         $response->assertSee('Credential verified');
         $response->assertSee('Isabelle F.');
         $response->assertSee($certificate->serial);
-        $response->assertSee('Principal Circle');
+        $response->assertSee('Standard Company');
         $response->assertDontSee('Fontaine-Whitmore');
         $response->assertDontSee('private.person@example.com');
         $response->assertDontSee('+33 6 12 34 56 78');

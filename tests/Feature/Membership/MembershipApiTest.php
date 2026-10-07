@@ -19,18 +19,18 @@ final class MembershipApiTest extends TestCase
         $this->seed(MembershipTierSeeder::class);
     }
 
-    public function test_tiers_endpoint_lists_the_vetted_membership_tiers(): void
+    public function test_tiers_endpoint_lists_the_tiers_open_to_applications(): void
     {
         $response = $this->getJson('/api/v1/membership/tiers');
 
         $response->assertOk()
-            ->assertJsonCount(3, 'data')
-            ->assertJsonPath('data.0.slug', 'sovereign-partner')
-            ->assertJsonPath('data.1.slug', 'principal-circle')
-            ->assertJsonPath('data.2.slug', 'corporate-affiliate')
+            ->assertJsonCount(5, 'data')
+            ->assertJsonPath('data.0.slug', 'micro-small-enterprise')
+            ->assertJsonPath('data.1.slug', 'startup')
+            ->assertJsonPath('data.2.slug', 'standard-company')
             ->assertJsonStructure([
                 'data' => [
-                    ['slug', 'name', 'audience', 'icon', 'position'],
+                    ['slug', 'name', 'audience', 'icon', 'position', 'certificate_title', 'self_apply'],
                 ],
             ]);
     }
@@ -40,7 +40,7 @@ final class MembershipApiTest extends TestCase
         $response = $this->postJson('/api/v1/membership/applications', $this->validPayload());
 
         $response->assertCreated()
-            ->assertJsonPath('data.tier', 'sovereign-partner')
+            ->assertJsonPath('data.tier', 'institutional-partner')
             ->assertJsonPath('data.name', 'Amara Okafor')
             ->assertJsonPath('data.status', 'submitted')
             ->assertJsonStructure([
@@ -108,7 +108,7 @@ final class MembershipApiTest extends TestCase
     private function validPayload(): array
     {
         return [
-            'tier' => 'sovereign-partner',
+            'tier' => 'institutional-partner',
             'applicant_name' => 'Amara Okafor',
             'organisation' => 'Ministry of Trade',
             'email' => 'amara.okafor@example.com',

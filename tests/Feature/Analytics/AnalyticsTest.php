@@ -51,9 +51,9 @@ final class AnalyticsTest extends NetworkTestCase
 
     public function test_rollup_builds_members_by_tier_sector_and_region(): void
     {
-        $a = $this->profiled('A', 'sovereign-partner', 'Douala', ['agri']);
-        $this->profiled('B', 'corporate-affiliate', 'Yaoundé', ['agri', 'energy']);
-        $this->member('C', 'corporate-affiliate');
+        $a = $this->profiled('A', 'institutional-partner', 'Douala', ['agri']);
+        $this->profiled('B', 'micro-small-enterprise', 'Yaoundé', ['agri', 'energy']);
+        $this->member('C', 'micro-small-enterprise');
         Connection::query()->create(['requester_id' => $a->id, 'addressee_id' => User::query()->where('name', 'B')->value('id'), 'status' => 'accepted', 'responded_at' => now()]);
 
         Artisan::call('analytics:rollup', ['--date' => now()->toDateString()]);
@@ -62,8 +62,8 @@ final class AnalyticsTest extends NetworkTestCase
         $rows = DB::table('analytics_daily_members')->where('date', now()->toDateString())->get()
             ->mapWithKeys(fn ($r) => [$r->dimension.':'.$r->bucket => [(int) $r->new_count, (int) $r->total_count]]);
 
-        $this->assertSame([1, 1], $rows['tier:sovereign-partner']);
-        $this->assertSame([2, 2], $rows['tier:corporate-affiliate']);
+        $this->assertSame([1, 1], $rows['tier:institutional-partner']);
+        $this->assertSame([2, 2], $rows['tier:micro-small-enterprise']);
         $this->assertSame([2, 2], $rows['sector:agri']);
         $this->assertSame([1, 1], $rows['region:Littoral']);
         $this->assertSame([1, 1], $rows['region:Centre']);
@@ -105,10 +105,10 @@ final class AnalyticsTest extends NetworkTestCase
 
     public function test_api_requires_analytics_scope_and_partner_tier(): void
     {
-        $low = $this->listed('Low', 'principal-circle');
+        $low = $this->listed('Low', 'standard-company');
         $this->getJson('/api/v1/analytics/membership', $this->keyFor($low, ['analytics:read']))->assertStatus(403);
 
-        $top = $this->listed('Top', 'sovereign-partner');
+        $top = $this->listed('Top', 'institutional-partner');
         $this->getJson('/api/v1/analytics/governance?from=2026-01-01&to=2026-01-31', $this->keyFor($top, ['analytics:read']))
             ->assertOk()->assertJsonPath('data.section', 'governance')->assertJsonCount(31, 'data.series.votes');
         $this->getJson('/api/v1/analytics/api?from=2026-02-01&to=2026-01-01', $this->keyFor($top, ['analytics:read']))->assertStatus(422);
@@ -118,15 +118,15 @@ final class AnalyticsTest extends NetworkTestCase
     public function test_transparency_suppresses_small_buckets(): void
     {
         foreach (range(1, 5) as $i) {
-            $this->profiled("M$i", 'corporate-affiliate', 'Douala', ['agri']);
+            $this->profiled("M$i", 'micro-small-enterprise', 'Douala', ['agri']);
         }
-        $this->profiled('Lonely', 'sovereign-partner', 'Garoua', ['mining']);
+        $this->profiled('Lonely', 'institutional-partner', 'Garoua', ['mining']);
         Artisan::call('analytics:rollup', ['--date' => now()->toDateString()]);
 
         $data = $this->getJson('/api/v1/transparency')->assertOk()->json('data');
         $this->assertSame(6, $data['members']['total']);
-        $this->assertSame([['label' => 'corporate-affiliate', 'count' => 5], ['label' => 'Other (suppressed)', 'count' => null]], $data['members']['by_tier']);
-        $this->assertStringNotContainsString('sovereign', json_encode($data));
+        $this->assertSame([['label' => 'micro-small-enterprise', 'count' => 5], ['label' => 'Other (suppressed)', 'count' => null]], $data['members']['by_tier']);
+        $this->assertStringNotContainsString('institutional-partner', json_encode($data));
         $this->assertStringNotContainsString('North', json_encode($data['members']['by_region']));
 
         $this->get('/transparency')->assertOk()->assertSee('Littoral')->assertDontSee('mining');

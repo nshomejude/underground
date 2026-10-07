@@ -18,7 +18,7 @@ final class MembershipApplicationTest extends TestCase
     public function test_submit_creates_an_application_in_submitted_status(): void
     {
         $application = MembershipApplication::submit(
-            tier: Slug::fromString('sovereign-partner'),
+            tier: Slug::fromString('institutional-partner'),
             name: 'Jordan Achebe',
             organisation: 'Achebe Holdings',
             email: EmailAddress::fromString('jordan@achebe-holdings.example'),
@@ -28,7 +28,7 @@ final class MembershipApplicationTest extends TestCase
         );
 
         $this->assertSame(MembershipApplicationStatus::Submitted, $application->status());
-        $this->assertSame('sovereign-partner', $application->tier->value);
+        $this->assertSame('institutional-partner', $application->tier->value);
         $this->assertStringStartsWith('FCP-', $application->reference->value);
     }
 
@@ -37,7 +37,7 @@ final class MembershipApplicationTest extends TestCase
         $this->expectException(DomainException::class);
 
         MembershipApplication::submit(
-            tier: Slug::fromString('sovereign-partner'),
+            tier: Slug::fromString('institutional-partner'),
             name: '   ',
             organisation: null,
             email: EmailAddress::fromString('jordan@achebe-holdings.example'),
@@ -52,7 +52,7 @@ final class MembershipApplicationTest extends TestCase
         $this->expectException(DomainException::class);
 
         MembershipApplication::submit(
-            tier: Slug::fromString('sovereign-partner'),
+            tier: Slug::fromString('institutional-partner'),
             name: 'Jordan Achebe',
             organisation: null,
             email: EmailAddress::fromString('jordan@achebe-holdings.example'),
@@ -65,7 +65,7 @@ final class MembershipApplicationTest extends TestCase
     public function test_transition_to_follows_the_allowed_status_machine(): void
     {
         $application = MembershipApplication::submit(
-            tier: Slug::fromString('principal-circle'),
+            tier: Slug::fromString('standard-company'),
             name: 'Amara Diallo',
             organisation: null,
             email: EmailAddress::fromString('amara@diallo.example'),
@@ -84,13 +84,13 @@ final class MembershipApplicationTest extends TestCase
     public function test_transition_to_rejects_an_illegal_move(): void
     {
         $application = MembershipApplication::submit(
-            tier: Slug::fromString('corporate-affiliate'),
+            tier: Slug::fromString('micro-small-enterprise'),
             name: 'Amara Diallo',
             organisation: 'Diallo Group',
             email: EmailAddress::fromString('amara@diallo.example'),
             phone: null,
             country: null,
-            statement: 'Requesting consideration for a corporate affiliate relationship with FECAPME.',
+            statement: 'Requesting consideration for a standard company membership with FECAPME.',
         );
 
         $this->expectException(IllegalMembershipTransition::class);
@@ -101,7 +101,7 @@ final class MembershipApplicationTest extends TestCase
     public function test_approve_transitions_from_under_review_and_assigns_a_member_id(): void
     {
         $application = MembershipApplication::submit(
-            tier: Slug::fromString('principal-circle'),
+            tier: Slug::fromString('standard-company'),
             name: 'Amara Diallo',
             organisation: null,
             email: EmailAddress::fromString('amara@diallo.example'),
@@ -124,7 +124,7 @@ final class MembershipApplicationTest extends TestCase
     public function test_approve_is_idempotent_and_keeps_the_first_assigned_member_id(): void
     {
         $application = MembershipApplication::submit(
-            tier: Slug::fromString('principal-circle'),
+            tier: Slug::fromString('standard-company'),
             name: 'Amara Diallo',
             organisation: null,
             email: EmailAddress::fromString('amara@diallo.example'),
@@ -148,7 +148,7 @@ final class MembershipApplicationTest extends TestCase
     public function test_approve_rejects_an_illegal_move_from_submitted(): void
     {
         $application = MembershipApplication::submit(
-            tier: Slug::fromString('principal-circle'),
+            tier: Slug::fromString('standard-company'),
             name: 'Amara Diallo',
             organisation: null,
             email: EmailAddress::fromString('amara@diallo.example'),
@@ -165,18 +165,18 @@ final class MembershipApplicationTest extends TestCase
     public function test_to_array_exposes_the_expected_shape(): void
     {
         $application = MembershipApplication::submit(
-            tier: Slug::fromString('corporate-affiliate'),
+            tier: Slug::fromString('micro-small-enterprise'),
             name: 'Amara Diallo',
             organisation: 'Diallo Group',
             email: EmailAddress::fromString('amara@diallo.example'),
             phone: null,
             country: null,
-            statement: 'Requesting consideration for a corporate affiliate relationship with FECAPME.',
+            statement: 'Requesting consideration for a standard company membership with FECAPME.',
         );
 
         $data = $application->toArray();
 
-        $this->assertSame('corporate-affiliate', $data['tier']);
+        $this->assertSame('micro-small-enterprise', $data['tier']);
         $this->assertSame('Amara Diallo', $data['name']);
         $this->assertSame('submitted', $data['status']);
         $this->assertSame('Submitted', $data['status_label']);

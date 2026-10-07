@@ -101,9 +101,9 @@ final class OpportunitiesApiTest extends OpportunitiesTestCase
     public function test_listing_shows_open_postings_and_hides_blocked_members_both_ways(): void
     {
         $alice = $this->listed('Alice');
-        $bruno = $this->listed('Bruno', 'principal-circle');
-        $cara = $this->listed('Cara', 'principal-circle');
-        $dan = $this->listed('Dan', 'principal-circle');
+        $bruno = $this->listed('Bruno', 'standard-company');
+        $cara = $this->listed('Cara', 'standard-company');
+        $dan = $this->listed('Dan', 'standard-company');
 
         $brunos = $this->postOpportunity($bruno, ['title' => 'Bruno buys panels']);
         $caras = $this->postOpportunity($cara, ['title' => 'Cara buys panels']);
@@ -128,8 +128,8 @@ final class OpportunitiesApiTest extends OpportunitiesTestCase
     public function test_connections_only_postings_need_a_connection(): void
     {
         $alice = $this->listed('Alice');
-        $bruno = $this->listed('Bruno', 'principal-circle');
-        $cara = $this->listed('Cara', 'principal-circle');
+        $bruno = $this->listed('Bruno', 'standard-company');
+        $cara = $this->listed('Cara', 'standard-company');
         $id = $this->postOpportunity($alice, ['visibility' => 'connections']);
         $this->connect($alice, $bruno);
 
@@ -142,7 +142,7 @@ final class OpportunitiesApiTest extends OpportunitiesTestCase
     public function test_listing_is_cursor_paginated_and_filters(): void
     {
         $alice = $this->listed('Alice');
-        $bruno = $this->listed('Bruno', 'principal-circle');
+        $bruno = $this->listed('Bruno', 'standard-company');
         $this->postOpportunity($bruno, ['title' => 'First buying request']);
         $this->postOpportunity($bruno, ['title' => 'Second selling offer', 'type' => 'sell', 'sectors' => ['agriculture-food']]);
         $this->postOpportunity($bruno, ['title' => 'Third buying request']);
@@ -161,7 +161,7 @@ final class OpportunitiesApiTest extends OpportunitiesTestCase
     public function test_only_the_owner_edits_closes_and_withdraws(): void
     {
         $alice = $this->listed('Alice');
-        $bruno = $this->listed('Bruno', 'principal-circle');
+        $bruno = $this->listed('Bruno', 'standard-company');
         $id = $this->postOpportunity($alice);
 
         $this->patchJson("/api/v1/opportunities/{$id}", ['title' => 'Hijacked title'], $this->key($bruno))->assertNotFound();
@@ -185,8 +185,8 @@ final class OpportunitiesApiTest extends OpportunitiesTestCase
 
     public function test_responding_and_accepting_opens_a_deal(): void
     {
-        $alice = $this->listed('Alice', 'sovereign-partner', ['sectors' => ['energy-natural-resources'], 'supply_chain_roles' => ['buyer']]);
-        $bruno = $this->listed('Bruno', 'principal-circle', ['sectors' => ['energy-natural-resources'], 'supply_chain_roles' => ['producer'], 'country' => 'Cameroon']);
+        $alice = $this->listed('Alice', 'institutional-partner', ['sectors' => ['energy-natural-resources'], 'supply_chain_roles' => ['buyer']]);
+        $bruno = $this->listed('Bruno', 'standard-company', ['sectors' => ['energy-natural-resources'], 'supply_chain_roles' => ['producer'], 'country' => 'Cameroon']);
         $id = $this->postOpportunity($alice);
 
         $this->postJson("/api/v1/opportunities/{$id}/responses", ['message' => 'Hi'], $this->key($bruno))->assertStatus(422);
@@ -224,11 +224,11 @@ final class OpportunitiesApiTest extends OpportunitiesTestCase
 
     public function test_opportunity_matches_rank_companies_with_reasons_and_skip_blocked_members(): void
     {
-        $alice = $this->listed('Alice', 'sovereign-partner', ['sectors' => ['finance-investments'], 'supply_chain_roles' => ['financier']]);
-        $this->listed('Bruno', 'principal-circle', ['sectors' => ['energy-natural-resources'], 'supply_chain_roles' => ['producer'], 'country' => 'Cameroon']);
-        $cara = $this->listed('Cara', 'principal-circle', ['sectors' => ['energy-natural-resources'], 'supply_chain_roles' => ['manufacturer']]);
-        $this->listed('Dora', 'principal-circle', ['sectors' => ['media-communications'], 'supply_chain_roles' => ['advisor'], 'open_to_collaboration' => false]);
-        $blocked = $this->listed('Eve', 'principal-circle', ['sectors' => ['energy-natural-resources'], 'supply_chain_roles' => ['producer'], 'country' => 'Cameroon']);
+        $alice = $this->listed('Alice', 'institutional-partner', ['sectors' => ['finance-investments'], 'supply_chain_roles' => ['financier']]);
+        $this->listed('Bruno', 'standard-company', ['sectors' => ['energy-natural-resources'], 'supply_chain_roles' => ['producer'], 'country' => 'Cameroon']);
+        $cara = $this->listed('Cara', 'standard-company', ['sectors' => ['energy-natural-resources'], 'supply_chain_roles' => ['manufacturer']]);
+        $this->listed('Dora', 'standard-company', ['sectors' => ['media-communications'], 'supply_chain_roles' => ['advisor'], 'open_to_collaboration' => false]);
+        $blocked = $this->listed('Eve', 'standard-company', ['sectors' => ['energy-natural-resources'], 'supply_chain_roles' => ['producer'], 'country' => 'Cameroon']);
         $this->connect($blocked, $alice, 'blocked');
         $id = $this->postOpportunity($alice);
 
@@ -246,9 +246,9 @@ final class OpportunitiesApiTest extends OpportunitiesTestCase
 
     public function test_opportunities_matched_to_my_company(): void
     {
-        $alice = $this->listed('Alice', 'sovereign-partner', ['sectors' => ['energy-natural-resources'], 'supply_chain_roles' => ['producer']]);
-        $bruno = $this->listed('Bruno', 'principal-circle');
-        $cara = $this->listed('Cara', 'principal-circle');
+        $alice = $this->listed('Alice', 'institutional-partner', ['sectors' => ['energy-natural-resources'], 'supply_chain_roles' => ['producer']]);
+        $bruno = $this->listed('Bruno', 'standard-company');
+        $cara = $this->listed('Cara', 'standard-company');
         $this->postOpportunity($bruno, ['title' => 'Bruno needs panels']);
         $this->postOpportunity($bruno, ['title' => 'Bruno sells media', 'type' => 'sell', 'sectors' => ['media-communications'], 'wanted_roles' => []]);
         $this->postOpportunity($cara, ['title' => 'Cara needs panels']);

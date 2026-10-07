@@ -68,7 +68,7 @@ final class MeteringTest extends ApiProductTestCase
         $this->assertSame([200, 200, 429], ApiUsage::query()->orderBy('id')->pluck('status')->all());
 
         // Another member on a roomier tier is unaffected (quota is per member and tier).
-        $other = $this->approved('Affiliate', 'corporate-affiliate');
+        $other = $this->approved('Affiliate', 'micro-small-enterprise');
         $this->api($this->token($other))->getJson('/api/v1/verification/status')->assertOk();
     }
 

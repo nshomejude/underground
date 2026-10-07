@@ -23,11 +23,11 @@ final class MembershipCardsPageTest extends TestCase
     {
         $response = $this->get(route('membership.cards'))
             ->assertOk()
-            ->assertSee('Sovereign Partner')
-            ->assertSee('Principal Circle')
-            ->assertSee('Corporate Affiliate');
+            ->assertSee('Institutional/Corporate Partner')
+            ->assertSee('Standard Company')
+            ->assertSee('Micro/Small Enterprise');
 
-        // A permanent member id, shaped like "UG · 2018 · 000012" — a brand
+        // A permanent member id, shaped like "UG · 2025 · 000114" — a brand
         // prefix, the four-digit join year, and a zero-padded sequential
         // number — distinct from the "UGM-2026-7KQ4XB" application reference.
         $this->assertMatchesRegularExpression(
@@ -46,7 +46,7 @@ final class MembershipCardsPageTest extends TestCase
         // One UV toggle checkbox per sample card, distinct from the
         // existing flip-to-back checkbox.
         $this->assertSame(
-            3,
+            5,
             substr_count($response->getContent(), 'type="checkbox" id="membership-card-uv-'),
         );
     }

@@ -93,7 +93,7 @@ final class ProfileTest extends TestCase
         $user = User::factory()->create(['name' => 'Isabelle Fontaine', 'email' => 'isa@example.com']);
 
         $this->app->make(ApplyForMembership::class)(new MembershipApplicationPayload(
-            tier: Slug::fromString('principal-circle'),
+            tier: Slug::fromString('standard-company'),
             name: 'Isabelle Fontaine',
             organisation: 'Fontaine Capital',
             email: EmailAddress::fromString('isa@example.com'),

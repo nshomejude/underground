@@ -23,7 +23,7 @@ final class CompanyPagesTest extends CompaniesTestCase
             ->assertRedirect(route('account.company.show'));
         $company = Company::query()->where('legal_name', 'Brasseries Test SA')->firstOrFail();
 
-        $this->actingAs($user)->get('/account/company')->assertOk()->assertSee('Brasseries Test SA')->assertSee('Sovereign');
+        $this->actingAs($user)->get('/account/company')->assertOk()->assertSee('Brasseries Test SA')->assertSee('Institutional/Corporate Partner', false);
 
         $this->actingAs($user)->from('/account/company')->put('/account/company', ['legal_name' => 'Brasseries Test SA', 'tax_id' => 'bad'])
             ->assertRedirect('/account/company')->assertSessionHasErrors('tax_id');
@@ -64,7 +64,7 @@ final class CompanyPagesTest extends CompaniesTestCase
         Storage::fake('local');
         $owner = $this->voter('Owner');
         $company = $this->companyFor($owner, ['legal_name' => 'Douala Port Services'], ['energy']);
-        $this->companyFor($this->voter('Second', 'corporate-affiliate'), ['legal_name' => 'Yaoundé Agro', 'region' => 'centre'], ['agriculture']);
+        $this->companyFor($this->voter('Second', 'micro-small-enterprise'), ['legal_name' => 'Yaoundé Agro', 'region' => 'centre'], ['agriculture']);
         $admin = $this->admin();
 
         $this->actingAs($owner)->get('/admin/companies')->assertForbidden();
@@ -72,7 +72,7 @@ final class CompanyPagesTest extends CompaniesTestCase
         $this->actingAs($admin)->get('/admin/companies')->assertOk()->assertSee('Douala Port Services')->assertSee('Yaoundé Agro');
         $this->actingAs($admin)->get('/admin/companies?sector=energy')->assertOk()->assertSee('Douala Port Services')->assertDontSee('Yaoundé Agro');
         $this->actingAs($admin)->get('/admin/companies?region=centre')->assertOk()->assertDontSee('Douala Port Services')->assertSee('Yaoundé Agro');
-        $this->actingAs($admin)->get('/admin/companies?tier=corporate-affiliate')->assertOk()->assertDontSee('Douala Port Services')->assertSee('Yaoundé Agro');
+        $this->actingAs($admin)->get('/admin/companies?tier=micro-small-enterprise')->assertOk()->assertDontSee('Douala Port Services')->assertSee('Yaoundé Agro');
         $this->actingAs($admin)->get('/admin/companies?status=suspended')->assertOk()->assertDontSee('Yaoundé Agro');
         $this->actingAs($admin)->get('/admin/companies?q=port')->assertOk()->assertSee('Douala Port Services')->assertDontSee('Yaoundé Agro');
 

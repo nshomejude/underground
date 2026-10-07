@@ -29,7 +29,7 @@ final class MembershipTrackControllerTest extends TestCase
     private function submitApplication(): MembershipApplication
     {
         return ($this->app->make(ApplyForMembership::class))(new MembershipApplicationPayload(
-            tier: Slug::fromString('sovereign-partner'),
+            tier: Slug::fromString('institutional-partner'),
             name: 'Amara Okafor',
             organisation: 'Ministry of Trade',
             email: EmailAddress::fromString('amara.okafor@example.com'),
@@ -55,7 +55,7 @@ final class MembershipTrackControllerTest extends TestCase
         $response->assertOk();
         $response->assertSee($application->reference->value);
         $response->assertSee('Submitted');
-        $response->assertSee('Sovereign Partner');
+        $response->assertSee('Institutional/Corporate Partner');
         $response->assertSee($application->submittedAt->format('j M Y'));
     }
 

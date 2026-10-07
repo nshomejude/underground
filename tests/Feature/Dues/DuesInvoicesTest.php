@@ -31,15 +31,15 @@ final class DuesInvoicesTest extends DuesTestCase
     {
         $this->travelTo('2026-01-02 08:00');
         $this->captureOutbox();
-        $this->schedule('corporate-affiliate');
-        $alice = $this->member('Alice', 'corporate-affiliate');
-        $this->member('Bruno', 'principal-circle'); // no schedule for this tier
+        $this->schedule('micro-small-enterprise');
+        $alice = $this->member('Alice', 'micro-small-enterprise');
+        $this->member('Bruno', 'standard-company'); // no schedule for this tier
         User::factory()->create(); // not a member
 
         $this->assertSame(1, $this->bus()->dispatch(new IssueDuesInvoices(2026)));
         $this->assertSame(0, $this->bus()->dispatch(new IssueDuesInvoices(2026)));
 
-        $carol = $this->member('Carol', 'corporate-affiliate');
+        $carol = $this->member('Carol', 'micro-small-enterprise');
         $this->assertSame(1, $this->bus()->dispatch(new IssueDuesInvoices(2026)));
 
         $numbers = DuesInvoiceRecord::query()->orderBy('id')->pluck('number', 'user_id')->all();
@@ -58,7 +58,7 @@ final class DuesInvoicesTest extends DuesTestCase
     public function test_paying_starts_a_dues_payment_and_the_succeeded_event_settles_the_invoice_once(): void
     {
         $this->schedule();
-        $alice = $this->member('Alice', 'corporate-affiliate');
+        $alice = $this->member('Alice', 'micro-small-enterprise');
         $this->bus()->dispatch(new IssueDuesInvoices(2026));
         $invoice = DuesInvoiceRecord::query()->firstOrFail();
 
@@ -98,7 +98,7 @@ final class DuesInvoicesTest extends DuesTestCase
     public function test_a_short_payment_leaves_the_invoice_open(): void
     {
         $this->schedule();
-        $alice = $this->member('Alice', 'corporate-affiliate');
+        $alice = $this->member('Alice', 'micro-small-enterprise');
         $this->bus()->dispatch(new IssueDuesInvoices(2026));
         $invoice = DuesInvoiceRecord::query()->firstOrFail();
 
@@ -110,8 +110,8 @@ final class DuesInvoicesTest extends DuesTestCase
     public function test_members_cannot_see_or_pay_someone_elses_invoice(): void
     {
         $this->schedule();
-        $this->member('Alice', 'corporate-affiliate');
-        $mallory = $this->member('Mallory', 'corporate-affiliate');
+        $this->member('Alice', 'micro-small-enterprise');
+        $mallory = $this->member('Mallory', 'micro-small-enterprise');
         $this->bus()->dispatch(new IssueDuesInvoices(2026));
         $alices = DuesInvoiceRecord::query()->where('user_id', '!=', $mallory->id)->firstOrFail();
 
@@ -123,7 +123,7 @@ final class DuesInvoicesTest extends DuesTestCase
     public function test_the_pay_form_validates_the_mobile_number(): void
     {
         $this->schedule();
-        $alice = $this->member('Alice', 'corporate-affiliate');
+        $alice = $this->member('Alice', 'micro-small-enterprise');
         $this->bus()->dispatch(new IssueDuesInvoices(2026));
         $invoice = DuesInvoiceRecord::query()->firstOrFail();
 
@@ -139,7 +139,7 @@ final class DuesInvoicesTest extends DuesTestCase
         $this->assertInstanceOf(DuesAwareCompanyStanding::class, $standing instanceof RegistrationAwareCompanyStanding ? $standing->inner() : $standing);
 
         $this->schedule(due: '2026-03-31', grace: 30);
-        $alice = $this->listed('Alice', 'corporate-affiliate');
+        $alice = $this->listed('Alice', 'micro-small-enterprise');
         $outsider = User::factory()->create();
         $this->bus()->dispatch(new IssueDuesInvoices(2026));
 
@@ -165,7 +165,7 @@ final class DuesInvoicesTest extends DuesTestCase
     {
         Notification::fake();
         $this->schedule(due: '2026-03-31');
-        $alice = $this->member('Alice', 'corporate-affiliate');
+        $alice = $this->member('Alice', 'micro-small-enterprise');
         $this->bus()->dispatch(new IssueDuesInvoices(2026));
 
         $this->travelTo('2026-02-01');

@@ -28,7 +28,7 @@ final class DefaultFeeCatalogueTest extends TestCase
     {
         $this->seedCatalogue();
         $tiers = DB::table('membership_tiers')->pluck('slug');
-        $this->assertCount(3, $tiers);
+        $this->assertCount(6, $tiers);
 
         foreach ($tiers as $slug) {
             $this->assertSame(10000, (int) DB::table('tier_fees')->where('tier_slug', $slug)->value('registration_fee_minor'));
@@ -49,11 +49,11 @@ final class DefaultFeeCatalogueTest extends TestCase
     public function test_seeding_twice_keeps_a_price_staff_have_changed(): void
     {
         $this->seedCatalogue();
-        DB::table('tier_fees')->where('tier_slug', 'sovereign-partner')->update(['registration_fee_minor' => 15000]);
+        DB::table('tier_fees')->where('tier_slug', 'institutional-partner')->update(['registration_fee_minor' => 15000]);
 
         $this->seed(FeeCatalogueSeeder::class);
 
-        $this->assertSame(15000, (int) DB::table('tier_fees')->where('tier_slug', 'sovereign-partner')->value('registration_fee_minor'));
+        $this->assertSame(15000, (int) DB::table('tier_fees')->where('tier_slug', 'institutional-partner')->value('registration_fee_minor'));
     }
 
     public function test_amounts_format_as_fcfa(): void

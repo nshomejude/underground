@@ -114,7 +114,7 @@ final class VotingHandlersTest extends GovernanceTestCase
 
     public function test_eligibility_and_state_rules_block_a_ballot(): void
     {
-        $affiliate = $this->voter('Affiliate', 'corporate-affiliate');
+        $affiliate = $this->voter('Affiliate', 'micro-small-enterprise');
         $unverified = $this->voter('Unverified', identity: false);
         $voter = $this->voter();
 
@@ -130,7 +130,7 @@ final class VotingHandlersTest extends GovernanceTestCase
 
     public function test_weighted_motions_count_a_vote_by_tier_rank(): void
     {
-        $sovereign = $this->voter('Sov', 'sovereign-partner');
+        $sovereign = $this->voter('Sov', 'institutional-partner');
         $motion = $this->openMotion(['weighted' => true]);
 
         $id = $this->commands()->dispatch(new CastVote($motion->id, $sovereign->id, 'For'));
@@ -153,7 +153,7 @@ final class VotingHandlersTest extends GovernanceTestCase
     public function test_creating_a_motion_checks_the_creator_and_publishing_opens_it(): void
     {
         $creator = $this->voter();
-        $affiliate = $this->voter('Aff', 'corporate-affiliate');
+        $affiliate = $this->voter('Aff', 'micro-small-enterprise');
         $data = [
             'title' => 'Adopt the new charter', 'summary' => null, 'body' => null, 'kind' => 'decision', 'min_tier_rank' => 2,
             'choices' => ['For', 'Against', 'Abstain'], 'quorum' => 3, 'pass_threshold' => 60,

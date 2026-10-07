@@ -65,7 +65,7 @@ final class CompanyApiTest extends CompaniesTestCase
             ->assertJsonPath('data.your_role', 'owner')
             ->assertJsonPath('data.tax_id_last4', '345A')
             ->assertJsonMissingPath('data.tax_id')
-            ->assertJsonPath('data.plan.tier', 'sovereign-partner');
+            ->assertJsonPath('data.plan.tier', 'institutional-partner');
 
         $this->patchJson('/api/v1/companies/me', ['city' => 'Garoua', 'region' => 'mars'], $key)->assertUnprocessable();
         $this->patchJson('/api/v1/companies/me', ['city' => 'Garoua', 'sectors' => ['energy']], $key)->assertOk()

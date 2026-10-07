@@ -36,9 +36,9 @@ final class NetworkApiTest extends NetworkTestCase
     public function test_directory_lists_other_listed_members_with_cursor_pagination(): void
     {
         $me = $this->listed('Alice Adeyemi');
-        $this->listed('Bruno Bello', 'principal-circle');
-        $this->listed('Cara Cole', 'principal-circle');
-        $hidden = $this->listed('Hidden Hana', 'principal-circle', ['visibility' => 'hidden']);
+        $this->listed('Bruno Bello', 'standard-company');
+        $this->listed('Cara Cole', 'standard-company');
+        $hidden = $this->listed('Hidden Hana', 'standard-company', ['visibility' => 'hidden']);
 
         $page = $this->getJson('/api/v1/directory?limit=1', $this->keyFor($me, ['directory:read']))
             ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('meta.has_more', true);
@@ -56,8 +56,8 @@ final class NetworkApiTest extends NetworkTestCase
     public function test_directory_filters_by_sector(): void
     {
         $me = $this->listed('Alice');
-        $this->listed('Bruno', 'principal-circle', ['sectors' => ['energy-natural-resources']]);
-        $this->listed('Cara', 'principal-circle', ['sectors' => ['finance-investments']]);
+        $this->listed('Bruno', 'standard-company', ['sectors' => ['energy-natural-resources']]);
+        $this->listed('Cara', 'standard-company', ['sectors' => ['finance-investments']]);
 
         $this->getJson('/api/v1/directory?sector[]=finance-investments', $this->keyFor($me, ['directory:read']))
             ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.name', 'Cara');
@@ -81,8 +81,8 @@ final class NetworkApiTest extends NetworkTestCase
     public function test_member_by_slug_and_hidden_or_unknown_members_are_404(): void
     {
         $me = $this->listed('Alice');
-        $bruno = $this->listed('Bruno', 'principal-circle');
-        $hidden = $this->listed('Hana', 'principal-circle', ['visibility' => 'hidden']);
+        $bruno = $this->listed('Bruno', 'standard-company');
+        $hidden = $this->listed('Hana', 'standard-company', ['visibility' => 'hidden']);
         $key = $this->keyFor($me, ['directory:read']);
 
         $this->getJson('/api/v1/directory/'.$bruno->profile->slug, $key)
@@ -93,8 +93,8 @@ final class NetworkApiTest extends NetworkTestCase
 
     public function test_matches_rank_by_score(): void
     {
-        $me = $this->listed('Alice', 'sovereign-partner', ['sectors' => ['energy-natural-resources']]);
-        $this->listed('Bruno', 'principal-circle', ['sectors' => ['energy-natural-resources']]);
+        $me = $this->listed('Alice', 'institutional-partner', ['sectors' => ['energy-natural-resources']]);
+        $this->listed('Bruno', 'standard-company', ['sectors' => ['energy-natural-resources']]);
 
         $this->getJson('/api/v1/directory/matches', $this->keyFor($me, ['directory:read']))
             ->assertOk()->assertJsonPath('data.0.member.name', 'Bruno')->assertJsonStructure(['data' => [['score', 'reasons']]]);
@@ -125,8 +125,8 @@ final class NetworkApiTest extends NetworkTestCase
 
     public function test_connection_request_accept_and_remove_flow(): void
     {
-        $alice = $this->listed('Alice', 'principal-circle');
-        $bruno = $this->listed('Bruno', 'principal-circle');
+        $alice = $this->listed('Alice', 'standard-company');
+        $bruno = $this->listed('Bruno', 'standard-company');
 
         $id = $this->postJson('/api/v1/connections', [
             'member' => $bruno->profile->slug, 'kind' => 'connect', 'message' => 'Let us talk about regional infrastructure financing.',
@@ -152,8 +152,8 @@ final class NetworkApiTest extends NetworkTestCase
 
     public function test_pending_request_can_be_withdrawn_and_emits_an_event(): void
     {
-        $alice = $this->listed('Alice', 'principal-circle');
-        $bruno = $this->listed('Bruno', 'principal-circle');
+        $alice = $this->listed('Alice', 'standard-company');
+        $bruno = $this->listed('Bruno', 'standard-company');
         $connection = Connection::factory()->between($alice, $bruno)->create();
 
         $this->deleteJson("/api/v1/connections/{$connection->id}", [], $this->keyFor($bruno, ['connections:write']))->assertStatus(403);
@@ -164,8 +164,8 @@ final class NetworkApiTest extends NetworkTestCase
 
     public function test_connection_rules_are_enforced_through_the_api(): void
     {
-        $alice = $this->listed('Alice', 'principal-circle');
-        $bruno = $this->listed('Bruno', 'principal-circle');
+        $alice = $this->listed('Alice', 'standard-company');
+        $bruno = $this->listed('Bruno', 'standard-company');
         $key = $this->keyFor($alice, ['connections:write']);
         $body = ['member' => $bruno->profile->slug, 'kind' => 'connect', 'message' => 'A reasonably long introduction message.'];
 
@@ -175,13 +175,13 @@ final class NetworkApiTest extends NetworkTestCase
         $this->postJson('/api/v1/connections', ['message' => 'short'] + $body, $key)->assertStatus(422);
     }
 
-    public function test_corporate_affiliates_cannot_hold_a_write_key_and_unverified_members_cannot_connect(): void
+    public function test_rank_one_members_cannot_hold_a_write_key_and_unverified_members_cannot_connect(): void
     {
-        $affiliate = $this->listed('Cara', 'corporate-affiliate');
+        $affiliate = $this->listed('Cara', 'micro-small-enterprise');
         $this->postJson('/api/v1/connections', ['member' => 'x', 'kind' => 'connect', 'message' => 'A reasonably long introduction message.'], $this->keyFor($affiliate, ['connections:write']))
             ->assertStatus(403);
 
-        $unverified = $this->member('Una', 'principal-circle');
+        $unverified = $this->member('Una', 'standard-company');
         $unverified->forceFill(['email_verified_at' => now()])->save();
         $this->postJson('/api/v1/connections', ['member' => 'x', 'kind' => 'connect', 'message' => 'A reasonably long introduction message.'], $this->keyFor($unverified, ['connections:write']))
             ->assertStatus(403);
@@ -197,7 +197,7 @@ final class NetworkApiTest extends NetworkTestCase
     public function test_the_tier_limiter_applies_per_key(): void
     {
         config(['api.rate_limits.3' => 2]);
-        $me = $this->listed('Alice', 'sovereign-partner');
+        $me = $this->listed('Alice', 'institutional-partner');
         $key = $this->keyFor($me, ['profile:read']);
 
         $this->getJson('/api/v1/profile', $key)->assertOk();

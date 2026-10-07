@@ -21,7 +21,7 @@ use PHPUnit\Framework\TestCase;
 
 final class NetworkDomainTest extends TestCase
 {
-    private function standing(int $id, ?string $tier = 'principal-circle', bool $verified = true, bool $email = true, string $visibility = 'members', bool $admin = false): MemberStanding
+    private function standing(int $id, ?string $tier = 'standard-company', bool $verified = true, bool $email = true, string $visibility = 'members', bool $admin = false): MemberStanding
     {
         return new MemberStanding($id, "User {$id}", "u{$id}@example.com", $admin, $email, $tier, $tier === null ? 0 : 2, $verified, $visibility);
     }

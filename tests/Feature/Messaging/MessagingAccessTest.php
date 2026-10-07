@@ -31,7 +31,7 @@ final class MessagingAccessTest extends MessagingTestCase
     {
         [$a, $b, $c] = $this->connectedPair();
 
-        $this->actingAs($a)->get(route('messages.show', $c))->assertOk()->assertSee('Bruno Bello')->assertSee('Principal Circle');
+        $this->actingAs($a)->get(route('messages.show', $c))->assertOk()->assertSee('Bruno Bello')->assertSee('Standard Company');
         $this->actingAs($b)->get(route('messages.show', $c))->assertOk()->assertSee('Alice Adeyemi');
     }
 

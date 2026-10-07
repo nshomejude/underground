@@ -13,8 +13,8 @@ final class ConnectionPairUniquenessTest extends NetworkTestCase
 {
     public function test_a_reverse_request_cannot_create_a_second_row_for_the_pair(): void
     {
-        $a = $this->listed('Alice', 'principal-circle');
-        $b = $this->listed('Bruno', 'principal-circle');
+        $a = $this->listed('Alice', 'standard-company');
+        $b = $this->listed('Bruno', 'standard-company');
         $repository = $this->app->make(ConnectionRepository::class);
 
         $repository->save(Connection::request($a->id, $b->id, 'connect', 'Hello there, let us connect.', null, [], null));

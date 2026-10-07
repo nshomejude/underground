@@ -28,7 +28,7 @@ final class VerificationStatesTest extends TestCase
         $this->seed(MembershipTierSeeder::class);
         $user = User::factory()->create(['email' => 'vs@example.com', 'email_verified_at' => now()]);
         $application = ($this->app->make(ApplyForMembership::class))(new MembershipApplicationPayload(
-            tier: Slug::fromString('principal-circle'),
+            tier: Slug::fromString('standard-company'),
             name: 'Verified Member',
             organisation: null,
             email: EmailAddress::fromString('vs@example.com'),

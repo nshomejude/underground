@@ -16,7 +16,7 @@ final class DuesInvoiceTest extends TestCase
 {
     private function schedule(int $amount = 50_000, int $grace = 30): DuesSchedule
     {
-        return new DuesSchedule(7, 'corporate-affiliate', 2026, $amount, 'XAF', new DateTimeImmutable('2026-03-31'), $grace);
+        return new DuesSchedule(7, 'micro-small-enterprise', 2026, $amount, 'XAF', new DateTimeImmutable('2026-03-31'), $grace);
     }
 
     private function invoice(): DuesInvoice

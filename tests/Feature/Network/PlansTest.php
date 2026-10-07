@@ -45,15 +45,15 @@ final class PlansTest extends NetworkTestCase
 
     public function test_handler_records_the_request_and_the_event_in_one_transaction(): void
     {
-        $this->withBand('principal-circle', 100_000_00, 1_000_000_00);
-        $user = $this->listed('Alice', 'corporate-affiliate');
+        $this->withBand('standard-company', 100_000_00, 1_000_000_00);
+        $user = $this->listed('Alice', 'micro-small-enterprise');
 
-        $id = $this->bus()->dispatch(new RequestPlanChange($user->id, $this->plan('principal-circle')->id, '  Please upgrade me  '));
+        $id = $this->bus()->dispatch(new RequestPlanChange($user->id, $this->plan('standard-company')->id, '  Please upgrade me  '));
 
         $request = PlanChangeRequest::query()->findOrFail($id);
         $this->assertSame('pending', $request->status);
         $this->assertSame('Please upgrade me', $request->note);
-        $this->assertSame($this->plan('corporate-affiliate')->id, $request->from_plan_id);
+        $this->assertSame($this->plan('micro-small-enterprise')->id, $request->from_plan_id);
         $this->assertSame(100_000_00, (int) $request->amount_cents);
 
         $row = DB::table('outbox_events')->where('type', 'plans.plan_change.requested.v1')->first();
@@ -63,12 +63,12 @@ final class PlansTest extends NetworkTestCase
 
     public function test_rejected_requests_leave_no_trace(): void
     {
-        $user = $this->listed('Alice', 'principal-circle');
+        $user = $this->listed('Alice', 'standard-company');
         $bus = $this->bus();
 
         foreach ([
-            [$this->plan('principal-circle')->id, 'That is already your plan.'],
-            [$this->plan('corporate-affiliate')->id, 'Downgrades are handled by our team. Please contact us.'],
+            [$this->plan('standard-company')->id, 'That is already your plan.'],
+            [$this->plan('micro-small-enterprise')->id, 'Downgrades are handled by our team. Please contact us.'],
         ] as [$planId, $message]) {
             try {
                 $bus->dispatch(new RequestPlanChange($user->id, $planId));
@@ -85,18 +85,18 @@ final class PlansTest extends NetworkTestCase
 
     public function test_only_approved_members_may_request_and_the_fee_must_sit_in_the_band(): void
     {
-        $this->withBand('principal-circle', 100_000_00, 1_000_000_00);
+        $this->withBand('standard-company', 100_000_00, 1_000_000_00);
         $outsider = User::factory()->create();
         try {
-            $this->bus()->dispatch(new RequestPlanChange($outsider->id, $this->plan('principal-circle')->id));
+            $this->bus()->dispatch(new RequestPlanChange($outsider->id, $this->plan('standard-company')->id));
             $this->fail('expected a rule violation');
         } catch (RuleViolation $e) {
             $this->assertSame('Only approved members can request a plan change.', $e->getMessage());
         }
 
-        $member = $this->listed('Alice', 'corporate-affiliate');
+        $member = $this->listed('Alice', 'micro-small-enterprise');
         try {
-            $this->bus()->dispatch(new RequestPlanChange($member->id, $this->plan('principal-circle')->id, null, 5_00));
+            $this->bus()->dispatch(new RequestPlanChange($member->id, $this->plan('standard-company')->id, null, 5_00));
             $this->fail('expected a rule violation');
         } catch (RuleViolation $e) {
             $this->assertSame('amount', $e->field());
@@ -105,8 +105,8 @@ final class PlansTest extends NetworkTestCase
 
     public function test_one_pending_request_at_a_time_and_withdrawal_reopens_the_door(): void
     {
-        $user = $this->listed('Alice', 'corporate-affiliate');
-        $target = $this->plan('principal-circle')->id;
+        $user = $this->listed('Alice', 'micro-small-enterprise');
+        $target = $this->plan('standard-company')->id;
         $id = $this->bus()->dispatch(new RequestPlanChange($user->id, $target));
 
         $this->expectViolation(fn () => $this->bus()->dispatch(new RequestPlanChange($user->id, $target)));
@@ -119,9 +119,9 @@ final class PlansTest extends NetworkTestCase
 
     public function test_someone_elses_request_cannot_be_withdrawn(): void
     {
-        $owner = $this->listed('Alice', 'corporate-affiliate');
-        $other = $this->listed('Bruno', 'corporate-affiliate');
-        $id = $this->bus()->dispatch(new RequestPlanChange($owner->id, $this->plan('principal-circle')->id));
+        $owner = $this->listed('Alice', 'micro-small-enterprise');
+        $other = $this->listed('Bruno', 'micro-small-enterprise');
+        $id = $this->bus()->dispatch(new RequestPlanChange($owner->id, $this->plan('standard-company')->id));
 
         try {
             $this->bus()->dispatch(new WithdrawPlanChange($other->id, $id));
@@ -135,8 +135,8 @@ final class PlansTest extends NetworkTestCase
     public function test_approval_upgrades_the_member_and_declining_does_not(): void
     {
         $admin = User::factory()->create(['is_admin' => true]);
-        $user = $this->listed('Alice', 'corporate-affiliate');
-        $id = $this->bus()->dispatch(new RequestPlanChange($user->id, $this->plan('principal-circle')->id));
+        $user = $this->listed('Alice', 'micro-small-enterprise');
+        $id = $this->bus()->dispatch(new RequestPlanChange($user->id, $this->plan('standard-company')->id));
 
         $applied = $this->bus()->dispatch(new DecidePlanChange($id, $admin->id, true, '  Welcome  '));
 
@@ -145,23 +145,23 @@ final class PlansTest extends NetworkTestCase
         $this->assertSame('approved', $request->status);
         $this->assertSame('Welcome', $request->response_note);
         $this->assertNotNull($request->applied_at);
-        $this->assertSame('principal-circle', $this->app->make(MemberAccess::class)->tierSlug($user->fresh()));
+        $this->assertSame('standard-company', $this->app->make(MemberAccess::class)->tierSlug($user->fresh()));
         $this->assertDatabaseHas('outbox_events', ['type' => 'plans.plan_change.decided.v1', 'aggregate_id' => (string) $id]);
 
         $this->expectViolation(fn () => $this->bus()->dispatch(new DecidePlanChange($id, $admin->id, false)));
 
-        $second = $this->listed('Bruno', 'corporate-affiliate');
-        $declinedId = $this->bus()->dispatch(new RequestPlanChange($second->id, $this->plan('principal-circle')->id));
+        $second = $this->listed('Bruno', 'micro-small-enterprise');
+        $declinedId = $this->bus()->dispatch(new RequestPlanChange($second->id, $this->plan('standard-company')->id));
         $this->assertFalse($this->bus()->dispatch(new DecidePlanChange($declinedId, $admin->id, false, 'Not now')));
-        $this->assertSame('corporate-affiliate', $this->app->make(MemberAccess::class)->tierSlug($second->fresh()));
+        $this->assertSame('micro-small-enterprise', $this->app->make(MemberAccess::class)->tierSlug($second->fresh()));
     }
 
     public function test_notifications_come_from_listeners_after_the_relay_and_only_once(): void
     {
         Notification::fake();
         $admin = User::factory()->create(['is_admin' => true]);
-        $user = $this->listed('Alice', 'corporate-affiliate');
-        $id = $this->bus()->dispatch(new RequestPlanChange($user->id, $this->plan('principal-circle')->id));
+        $user = $this->listed('Alice', 'micro-small-enterprise');
+        $id = $this->bus()->dispatch(new RequestPlanChange($user->id, $this->plan('standard-company')->id));
 
         Notification::assertNothingSent();
 
@@ -180,8 +180,8 @@ final class PlansTest extends NetworkTestCase
 
     public function test_member_pages_and_forms_still_work(): void
     {
-        $user = $this->listed('Alice', 'corporate-affiliate');
-        $target = $this->plan('principal-circle');
+        $user = $this->listed('Alice', 'micro-small-enterprise');
+        $target = $this->plan('standard-company');
 
         $this->actingAs($user)->get(route('plans.index'))->assertOk()->assertSee($target->name);
         $this->get(route('plans.public'))->assertOk();
@@ -193,7 +193,7 @@ final class PlansTest extends NetworkTestCase
         $this->post(route('plans.request'), ['plan_id' => $target->id])->assertSessionHasErrors('plan_id');
 
         $request = PlanChangeRequest::query()->firstOrFail();
-        $this->actingAs($this->listed('Bruno', 'corporate-affiliate'))->delete(route('plans.requests.withdraw', $request))->assertNotFound();
+        $this->actingAs($this->listed('Bruno', 'micro-small-enterprise'))->delete(route('plans.requests.withdraw', $request))->assertNotFound();
         $this->actingAs($user)->delete(route('plans.requests.withdraw', $request))->assertRedirect(route('plans.requests'));
         $this->assertSame('withdrawn', $request->fresh()->status);
     }
@@ -201,8 +201,8 @@ final class PlansTest extends NetworkTestCase
     public function test_admin_screens_decide_and_manage_plans(): void
     {
         $admin = User::factory()->create(['is_admin' => true]);
-        $user = $this->listed('Alice', 'corporate-affiliate');
-        $id = $this->bus()->dispatch(new RequestPlanChange($user->id, $this->plan('principal-circle')->id));
+        $user = $this->listed('Alice', 'micro-small-enterprise');
+        $id = $this->bus()->dispatch(new RequestPlanChange($user->id, $this->plan('standard-company')->id));
         $request = PlanChangeRequest::query()->findOrFail($id);
 
         $this->actingAs($admin)->get(route('admin.plan-requests.index'))->assertOk();
@@ -216,20 +216,20 @@ final class PlansTest extends NetworkTestCase
         $this->delete(route('admin.plans.destroy', $unused))->assertRedirect();
         $this->assertNull(MembershipPlan::query()->find($unused->id));
 
-        $busy = $this->plan('sovereign-partner');
+        $busy = $this->plan('institutional-partner');
         PlanChangeRequest::factory()->create(['to_plan_id' => $busy->id, 'status' => 'pending']);
         $this->delete(route('admin.plans.destroy', $busy))->assertSessionHasErrors('plan');
     }
 
     public function test_plans_api_lists_plans_and_manages_requests(): void
     {
-        $user = $this->listed('Alice', 'corporate-affiliate');
-        $target = $this->plan('principal-circle');
+        $user = $this->listed('Alice', 'micro-small-enterprise');
+        $target = $this->plan('standard-company');
 
         $this->getJson('/api/v1/plans', $this->keyFor($user, ['directory:read']))->assertStatus(403);
         $this->getJson('/api/v1/plans', $this->keyFor($user, ['plans:read']))
-            ->assertOk()->assertJsonPath('meta.rank', 1)->assertJsonPath('meta.current_plan_id', $this->plan('corporate-affiliate')->id)
-            ->assertJsonCount(3, 'data');
+            ->assertOk()->assertJsonPath('meta.rank', 1)->assertJsonPath('meta.current_plan_id', $this->plan('micro-small-enterprise')->id)
+            ->assertJsonCount(5, 'data');
 
         $this->postJson('/api/v1/plan-requests', ['plan_id' => $target->id], $this->keyFor($user, ['plans:read']))->assertStatus(403);
         $id = $this->postJson('/api/v1/plan-requests', ['plan_id' => $target->id, 'note' => 'via API'], $this->keyFor($user, ['plans:write']))
@@ -241,7 +241,7 @@ final class PlansTest extends NetworkTestCase
         $this->getJson('/api/v1/plan-requests', $this->keyFor($user, ['plans:read']))
             ->assertOk()->assertJsonPath('data.0.id', $id)->assertJsonPath('data.0.status', 'pending');
 
-        $this->deleteJson("/api/v1/plan-requests/{$id}", [], $this->keyFor($this->listed('Bruno', 'corporate-affiliate'), ['plans:write']))->assertStatus(404);
+        $this->deleteJson("/api/v1/plan-requests/{$id}", [], $this->keyFor($this->listed('Bruno', 'micro-small-enterprise'), ['plans:write']))->assertStatus(404);
         $this->deleteJson("/api/v1/plan-requests/{$id}", [], $this->keyFor($user, ['plans:write']))->assertNoContent();
         $this->assertSame('withdrawn', PlanChangeRequest::query()->find($id)->status);
     }

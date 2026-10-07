@@ -30,7 +30,7 @@ abstract class MessagingTestCase extends TestCase
         $this->seed(MembershipTierSeeder::class);
     }
 
-    protected function member(string $name = 'Member', string $tier = 'sovereign-partner'): User
+    protected function member(string $name = 'Member', string $tier = 'institutional-partner'): User
     {
         $user = User::factory()->create(['name' => $name]);
 
@@ -53,7 +53,7 @@ abstract class MessagingTestCase extends TestCase
     protected function connectedPair(string $status = 'accepted'): array
     {
         $a = $this->member('Alice Adeyemi');
-        $b = $this->member('Bruno Bello', 'principal-circle');
+        $b = $this->member('Bruno Bello', 'standard-company');
 
         $connection = Connection::query()->create([
             'requester_id' => $a->id,

@@ -20,8 +20,8 @@ final class MotionListenersTest extends GovernanceTestCase
     public function test_the_opened_listener_notifies_eligible_members_once_per_event(): void
     {
         Notification::fake();
-        $eligible = $this->voter('Eligible', 'principal-circle');
-        $affiliate = $this->voter('Affiliate', 'corporate-affiliate');
+        $eligible = $this->voter('Eligible', 'standard-company');
+        $affiliate = $this->voter('Affiliate', 'micro-small-enterprise');
         $unverified = $this->voter('Unverified', identity: false);
         $motion = $this->openMotion(['min_tier_rank' => 2]);
 

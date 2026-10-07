@@ -36,7 +36,7 @@ final class BenefitsApiTest extends BenefitsTestCase
 
     public function test_lists_benefits_within_the_tier_with_eligibility(): void
     {
-        $me = $this->listed('Ann', 'corporate-affiliate');
+        $me = $this->listed('Ann', 'micro-small-enterprise');
         $open = $this->benefit();
         $this->benefit(['min_tier_rank' => 3]);
         $this->benefit(['status' => BenefitStatus::Draft]);
@@ -95,7 +95,7 @@ final class BenefitsApiTest extends BenefitsTestCase
 
     public function test_lapsed_standing_and_low_tier_are_forbidden(): void
     {
-        $me = $this->listed('Ann', 'corporate-affiliate');
+        $me = $this->listed('Ann', 'micro-small-enterprise');
         $key = $this->keyFor($me, ['benefits:write']);
 
         $this->postJson('/api/v1/benefits/'.$this->benefit(['min_tier_rank' => 2])->id.'/claim', [], $key)->assertStatus(403);

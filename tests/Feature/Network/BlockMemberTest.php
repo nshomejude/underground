@@ -11,8 +11,8 @@ final class BlockMemberTest extends NetworkTestCase
 {
     public function test_a_blocked_member_cannot_lift_the_other_sides_block(): void
     {
-        $a = $this->listed('Alice', 'principal-circle');
-        $b = $this->listed('Bruno', 'principal-circle');
+        $a = $this->listed('Alice', 'standard-company');
+        $b = $this->listed('Bruno', 'standard-company');
 
         $this->actingAs($b)->post(route('network.block', $a->profile->slug))->assertRedirect();
 
@@ -25,8 +25,8 @@ final class BlockMemberTest extends NetworkTestCase
 
     public function test_block_and_unblock_are_recorded_in_the_outbox(): void
     {
-        $a = $this->listed('Alice', 'principal-circle');
-        $b = $this->listed('Bruno', 'principal-circle');
+        $a = $this->listed('Alice', 'standard-company');
+        $b = $this->listed('Bruno', 'standard-company');
 
         $this->actingAs($a)->post(route('network.block', $b->profile->slug))->assertRedirect();
         $this->actingAs($a)->post(route('network.unblock', $b->profile->slug))->assertRedirect();
@@ -39,7 +39,7 @@ final class BlockMemberTest extends NetworkTestCase
 
     public function test_blocking_yourself_shows_a_message_instead_of_failing(): void
     {
-        $a = $this->listed('Alice', 'principal-circle');
+        $a = $this->listed('Alice', 'standard-company');
 
         $this->actingAs($a)->from(route('network.show', $a->profile->slug))
             ->post(route('network.block', $a->profile->slug))

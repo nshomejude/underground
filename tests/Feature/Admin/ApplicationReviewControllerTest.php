@@ -34,7 +34,7 @@ final class ApplicationReviewControllerTest extends TestCase
     private function submitApplication(string $email = 'applicant@example.com'): MembershipApplication
     {
         return ($this->app->make(ApplyForMembership::class))(new MembershipApplicationPayload(
-            tier: Slug::fromString('principal-circle'),
+            tier: Slug::fromString('standard-company'),
             name: 'Amara Diallo',
             organisation: null,
             email: EmailAddress::fromString($email),

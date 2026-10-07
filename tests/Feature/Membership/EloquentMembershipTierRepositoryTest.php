@@ -17,16 +17,16 @@ final class EloquentMembershipTierRepositoryTest extends TestCase
     public function test_all_returns_tiers_ordered_by_position(): void
     {
         MembershipTierRecord::query()->create([
-            'slug' => 'principal-circle',
-            'name' => 'Principal Circle',
+            'slug' => 'standard-company',
+            'name' => 'Standard Company',
             'audience' => 'Principals and family offices.',
             'icon' => 'gem',
             'position' => 2,
         ]);
 
         MembershipTierRecord::query()->create([
-            'slug' => 'sovereign-partner',
-            'name' => 'Sovereign Partner',
+            'slug' => 'institutional-partner',
+            'name' => 'Institutional/Corporate Partner',
             'audience' => 'Governments and sovereign funds.',
             'icon' => 'landmark',
             'position' => 1,
@@ -37,15 +37,15 @@ final class EloquentMembershipTierRepositoryTest extends TestCase
         $tiers = $repository->all();
 
         $this->assertCount(2, $tiers);
-        $this->assertSame('sovereign-partner', $tiers[0]->slug->value);
-        $this->assertSame('principal-circle', $tiers[1]->slug->value);
+        $this->assertSame('institutional-partner', $tiers[0]->slug->value);
+        $this->assertSame('standard-company', $tiers[1]->slug->value);
     }
 
     public function test_find_by_slug_returns_a_matching_tier(): void
     {
         MembershipTierRecord::query()->create([
-            'slug' => 'corporate-affiliate',
-            'name' => 'Corporate Affiliate',
+            'slug' => 'micro-small-enterprise',
+            'name' => 'Micro/Small Enterprise',
             'audience' => 'Corporations and institutions.',
             'icon' => 'building-2',
             'position' => 3,
@@ -53,10 +53,10 @@ final class EloquentMembershipTierRepositoryTest extends TestCase
 
         $repository = new EloquentMembershipTierRepository;
 
-        $tier = $repository->findBySlug(Slug::fromString('corporate-affiliate'));
+        $tier = $repository->findBySlug(Slug::fromString('micro-small-enterprise'));
 
         $this->assertNotNull($tier);
-        $this->assertSame('Corporate Affiliate', $tier->name);
+        $this->assertSame('Micro/Small Enterprise', $tier->name);
     }
 
     public function test_find_by_slug_returns_null_when_missing(): void

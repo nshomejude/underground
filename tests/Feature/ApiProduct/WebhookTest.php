@@ -112,7 +112,7 @@ final class WebhookTest extends ApiProductTestCase
     {
         Http::fake();
         $a = $this->approved('Member A');
-        $b = $this->approved('Member B', 'principal-circle');
+        $b = $this->approved('Member B', 'standard-company');
         $this->register($a, 'https://a.example.com/in');
         $this->register($b, 'https://b.example.com/in');
 

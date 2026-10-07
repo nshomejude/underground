@@ -28,11 +28,11 @@ final class MembershipTierAdminControllerTest extends TestCase
     public function test_an_admin_can_view_the_tier_list(): void
     {
         $admin = User::factory()->create(['is_admin' => true]);
-        MembershipTierRecord::factory()->create(['name' => 'Sovereign Partner']);
+        MembershipTierRecord::factory()->create(['name' => 'Institutional/Corporate Partner']);
 
         $this->actingAs($admin)->get(route('admin.membership-tiers.index'))
             ->assertOk()
-            ->assertSee('Sovereign Partner');
+            ->assertSee('Institutional/Corporate Partner');
     }
 
     public function test_an_admin_can_create_a_tier(): void
@@ -54,28 +54,28 @@ final class MembershipTierAdminControllerTest extends TestCase
     public function test_an_admin_can_update_a_tier(): void
     {
         $admin = User::factory()->create(['is_admin' => true]);
-        $tier = MembershipTierRecord::factory()->create(['slug' => 'principal-circle']);
+        $tier = MembershipTierRecord::factory()->create(['slug' => 'standard-company']);
 
-        $response = $this->actingAs($admin)->put(route('admin.membership-tiers.update', 'principal-circle'), [
+        $response = $this->actingAs($admin)->put(route('admin.membership-tiers.update', 'standard-company'), [
             'name' => 'Updated Name',
-            'slug' => 'principal-circle',
+            'slug' => 'standard-company',
             'audience' => $tier->audience,
             'icon' => $tier->icon,
             'position' => $tier->position,
         ]);
 
         $response->assertRedirect(route('admin.membership-tiers.index'));
-        $this->assertDatabaseHas('membership_tiers', ['slug' => 'principal-circle', 'name' => 'Updated Name']);
+        $this->assertDatabaseHas('membership_tiers', ['slug' => 'standard-company', 'name' => 'Updated Name']);
     }
 
     public function test_an_admin_can_delete_a_tier(): void
     {
         $admin = User::factory()->create(['is_admin' => true]);
-        MembershipTierRecord::factory()->create(['slug' => 'corporate-affiliate']);
+        MembershipTierRecord::factory()->create(['slug' => 'micro-small-enterprise']);
 
-        $response = $this->actingAs($admin)->delete(route('admin.membership-tiers.destroy', 'corporate-affiliate'));
+        $response = $this->actingAs($admin)->delete(route('admin.membership-tiers.destroy', 'micro-small-enterprise'));
 
         $response->assertRedirect(route('admin.membership-tiers.index'));
-        $this->assertDatabaseMissing('membership_tiers', ['slug' => 'corporate-affiliate']);
+        $this->assertDatabaseMissing('membership_tiers', ['slug' => 'micro-small-enterprise']);
     }
 }

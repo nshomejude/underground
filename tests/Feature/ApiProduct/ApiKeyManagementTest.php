@@ -24,7 +24,7 @@ final class ApiKeyManagementTest extends ApiProductTestCase
 
     public function test_the_page_lists_only_scopes_the_tier_allows_and_is_in_the_member_menu(): void
     {
-        $affiliate = $this->approved('Affiliate', 'corporate-affiliate');
+        $affiliate = $this->approved('Affiliate', 'micro-small-enterprise');
 
         $this->actingAs($affiliate)->get(route('account.api'))
             ->assertOk()
@@ -58,7 +58,7 @@ final class ApiKeyManagementTest extends ApiProductTestCase
 
     public function test_scopes_are_capped_by_tier_and_must_exist(): void
     {
-        $affiliate = $this->approved('Affiliate', 'corporate-affiliate');
+        $affiliate = $this->approved('Affiliate', 'micro-small-enterprise');
 
         $this->actingAs($affiliate)->post(route('account.api.keys.store'), ['name' => 'Vote bot', 'scopes' => ['connections:write']])
             ->assertSessionHasErrors('scopes');

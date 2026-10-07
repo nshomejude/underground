@@ -30,7 +30,7 @@ final class MembershipNotificationsTest extends TestCase
     private function applyFor(string $email): MembershipApplication
     {
         return ($this->app->make(ApplyForMembership::class))(new MembershipApplicationPayload(
-            tier: Slug::fromString('principal-circle'),
+            tier: Slug::fromString('standard-company'),
             name: 'Amara Diallo',
             organisation: null,
             email: EmailAddress::fromString($email),
@@ -44,7 +44,7 @@ final class MembershipNotificationsTest extends TestCase
     {
         Notification::fake();
 
-        $this->post(route('membership.store', ['tier' => 'principal-circle']), [
+        $this->post(route('membership.store', ['tier' => 'standard-company']), [
             'applicant_name' => 'Amara Diallo',
             'email' => 'amara@example.com',
             'country' => 'Nigeria',
@@ -90,7 +90,7 @@ final class MembershipNotificationsTest extends TestCase
     {
         $n = new MembershipStatusNotification('approved', [
             'reference' => 'UGM-2026-ABC234',
-            'tier' => 'Principal Circle',
+            'tier' => 'Standard Company',
             'name' => 'Amara Diallo',
             'memberId' => 'UG · 2026 · 000001',
             'serial' => 'UGC-2026-000001',

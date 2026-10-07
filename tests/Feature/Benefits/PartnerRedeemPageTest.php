@@ -15,7 +15,7 @@ final class PartnerRedeemPageTest extends BenefitsTestCase
     {
         $clerk = User::factory()->create();
         $benefit = $this->benefit([], $this->partner($clerk));
-        $member = $this->listed('Member', 'corporate-affiliate');
+        $member = $this->listed('Member', 'micro-small-enterprise');
         $this->actingAs($member);
         $this->app->make(CommandBus::class)->dispatch(new ClaimBenefit($benefit->id, $member->id));
         $code = (string) DB::table('benefit_vouchers')->value('code');
@@ -38,7 +38,7 @@ final class PartnerRedeemPageTest extends BenefitsTestCase
         $clerk = User::factory()->create();
         $this->partner($clerk);
         $foreign = $this->benefit();
-        $member = $this->listed('Member', 'corporate-affiliate');
+        $member = $this->listed('Member', 'micro-small-enterprise');
         $this->actingAs($member);
         $this->app->make(CommandBus::class)->dispatch(new ClaimBenefit($foreign->id, $member->id));
 

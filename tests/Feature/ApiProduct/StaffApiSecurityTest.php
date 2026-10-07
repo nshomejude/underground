@@ -46,7 +46,7 @@ final class StaffApiSecurityTest extends NetworkTestCase
 
     public function test_staff_scopes_are_not_in_the_member_catalogue_or_any_tier(): void
     {
-        $top = $this->listed('Top', 'sovereign-partner');
+        $top = $this->listed('Top', 'institutional-partner');
         $allowed = $this->app->make(ScopePolicy::class)->allowedFor($top);
 
         foreach (self::STAFF_SCOPES as $scope) {
@@ -131,7 +131,7 @@ final class StaffApiSecurityTest extends NetworkTestCase
             'partner_id' => $partner->id, 'title' => 'Discount', 'slug' => 'discount', 'category' => 'x', 'summary' => 'x',
             'kind' => 'access', 'currency' => 'XAF', 'min_tier_rank' => 1, 'status' => 'published',
         ]);
-        $member = $this->listed('Holder', 'corporate-affiliate');
+        $member = $this->listed('Holder', 'micro-small-enterprise');
         $this->actingAs($member);
         $this->app->make(CommandBus::class)->dispatch(new ClaimBenefit($benefit->id, $member->id));
         $code = (string) DB::table('benefit_vouchers')->value('code');
@@ -166,8 +166,8 @@ final class StaffApiSecurityTest extends NetworkTestCase
     public function test_webhooks_fail_closed_for_events_without_an_owner(): void
     {
         $entitlement = $this->app->make(EventEntitlement::class);
-        $reader = $this->listed('Reader', 'sovereign-partner');
-        $owner = $this->listed('Owner', 'sovereign-partner');
+        $reader = $this->listed('Reader', 'institutional-partner');
+        $owner = $this->listed('Owner', 'institutional-partner');
 
         $ownerless = new StoredEvent('u-1', 'companies.financials.submitted.v1', ['company_id' => 3, 'member_id' => null, 'revenue_minor' => 1], now()->toIso8601String());
         $this->assertFalse($entitlement->allows($reader, $ownerless));

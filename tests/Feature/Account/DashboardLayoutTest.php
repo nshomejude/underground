@@ -25,7 +25,7 @@ final class DashboardLayoutTest extends TestCase
         $user = User::factory()->create(['email' => 'layout@example.com']);
 
         $application = ($this->app->make(ApplyForMembership::class))(new MembershipApplicationPayload(
-            tier: Slug::fromString('principal-circle'),
+            tier: Slug::fromString('standard-company'),
             name: 'Layout Tester',
             organisation: null,
             email: EmailAddress::fromString('layout@example.com'),

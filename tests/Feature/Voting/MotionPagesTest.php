@@ -11,7 +11,7 @@ use Tests\Feature\Messaging\MessagingTestCase;
 
 final class MotionPagesTest extends MessagingTestCase
 {
-    private function verified(string $tier = 'sovereign-partner'): User
+    private function verified(string $tier = 'institutional-partner'): User
     {
         $u = $this->member('Voter', $tier);
         $u->forceFill(['email_verified_at' => now()])->save();
@@ -32,12 +32,12 @@ final class MotionPagesTest extends MessagingTestCase
     public function test_member_create_form_renders_for_eligible_member(): void
     {
         $this->actingAs($this->verified())->get(route('votes.create'))
-            ->assertOk()->assertSee('Principal Circle and above');
+            ->assertOk()->assertSee('Cooperative/Association and above', false);
     }
 
     public function test_member_create_form_forbidden_for_low_tier(): void
     {
-        $this->actingAs($this->verified('corporate-affiliate'))->get(route('votes.create'))->assertForbidden();
+        $this->actingAs($this->verified('micro-small-enterprise'))->get(route('votes.create'))->assertForbidden();
     }
 
     public function test_member_can_create_a_motion(): void
@@ -63,7 +63,7 @@ final class MotionPagesTest extends MessagingTestCase
 
         $this->actingAs($admin)->get(route('admin.motions.index'))->assertOk()->assertSee($motion->title);
         $this->actingAs($admin)->get(route('admin.motions.index', ['status' => 'open']))->assertOk();
-        $this->actingAs($admin)->get(route('admin.motions.create'))->assertOk()->assertSee('Principal Circle and above');
+        $this->actingAs($admin)->get(route('admin.motions.create'))->assertOk()->assertSee('Cooperative/Association and above', false);
         $this->actingAs($admin)->get(route('admin.motions.show', $motion))->assertOk()->assertSee($motion->title);
         $this->actingAs($admin)->get(route('admin.motions.export'))->assertOk();
     }

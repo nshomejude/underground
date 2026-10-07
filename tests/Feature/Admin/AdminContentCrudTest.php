@@ -48,7 +48,7 @@ final class AdminContentCrudTest extends TestCase
             ], ['slug', 'name', 'title', 'background', 'icon', 'position']],
             'plans' => ['plans', MembershipPlan::class, 'membership_plans', [
                 'name' => 'Gold Circle', 'slug' => 'gold-circle', 'tagline' => 'For principals',
-                'tier_slug' => 'principal-circle', 'price' => '1200', 'currency' => 'USD',
+                'tier_slug' => 'standard-company', 'price' => '1200', 'currency' => 'USD',
                 'billing_interval' => 'year', 'features' => "Forum access\nPriority desk",
                 'connection_requests_per_month' => 20, 'vote_rank' => 2,
                 'forum_access' => 'all', 'inquiry_response' => 'priority', 'position' => 1,
