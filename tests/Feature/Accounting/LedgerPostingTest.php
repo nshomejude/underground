@@ -43,6 +43,7 @@ final class LedgerPostingTest extends TestCase
 
     public function test_a_payment_event_posts_once_even_when_replayed(): void
     {
+        config(['revenue_share.post_to_ledger' => false]); // the revenue-share split posting is covered in tests/Feature/RevenueSharing
         $this->captureOutbox();
         $uuid = $this->publish('payments.payment.succeeded.v1', $this->payment());
         $this->publish('payments.payment.succeeded.v1', $this->payment(), $uuid); // same uuid
@@ -175,6 +176,7 @@ final class LedgerPostingTest extends TestCase
 
     public function test_trial_balance_totals_are_equal_and_balance_sheet_balances(): void
     {
+        config(['revenue_share.post_to_ledger' => false]); // the operator's share is covered in tests/Feature/RevenueSharing
         $this->publish('dues.invoice.issued.v1', ['invoice_id' => 'D1', 'member_id' => 7, 'year' => 2026, 'amount_minor' => 25000, 'currency' => 'XAF', 'issued_at' => '2026-03-01']);
         $this->publish('payments.payment.succeeded.v1', $this->payment());
         $this->publish('projects.expense.recorded.v1', ['expense_id' => 'E1', 'project_id' => 3, 'amount_minor' => 7000, 'currency' => 'XAF', 'category' => 'x', 'recorded_by' => 1, 'recorded_at' => '2026-03-04']);
