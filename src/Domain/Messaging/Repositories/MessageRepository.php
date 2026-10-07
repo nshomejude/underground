@@ -19,6 +19,9 @@ interface MessageRepository
     /** Marks everything the other party sent as read; returns how many changed. */
     public function markRead(int $conversationId, int $viewerId): int;
 
+    /** Highest id the other party (not `$viewerId`) has sent in the conversation, 0 when none. */
+    public function latestIdFromOtherParty(int $conversationId, int $viewerId): int;
+
     public function markReported(int $messageId, int $reporterId, ?string $reason): void;
 
     /**

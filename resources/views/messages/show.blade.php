@@ -10,6 +10,9 @@
     <script>document.body.classList.add('msg-page', 'msg-thread-page');</script>
 
     <div class="msg-layout" data-view="thread" id="msg-root"
+         data-realtime
+         data-conversation-id="{{ $conversation->id }}"
+         data-user-id="{{ auth()->id() }}"
          data-poll-url="{{ route('messages.poll', $conversation) }}"
          data-last-id="{{ $lastId }}"
          data-seen-id="{{ $seenId }}"
@@ -69,6 +72,8 @@
                     <p class="msg-hello" id="msg-hello">No messages yet. Introduce yourself and say what you would like to explore together.</p>
                 @endif
             </div>
+
+            <p class="msg-typing" id="msg-typing" aria-live="polite" hidden>{{ $otherName }} is typing…</p>
 
             <button type="button" class="msg-newpill" id="msg-newpill" hidden>New messages <x-icon name="chevron-down" /></button>
 
@@ -205,10 +210,12 @@
                     box.style.height = Math.min(box.scrollHeight, 140) + 'px';
                 }
 
-                /* ---- polling ---- */
+                /* ---- polling (fallback when the websocket is not connected) ---- */
                 var backoff = 0;
+                var socketUp = false;
                 function nextDelay() {
                     if (backoff > 0) return backoff;
+                    if (socketUp) return 60000;
                     if (document.hidden) return 30000;
                     return Date.now() - lastActivity > 120000 ? 15000 : 5000;
                 }
@@ -267,6 +274,41 @@
                     if (finePointer && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); }
                 });
                 box.addEventListener('input', updateCount);
+
+                /* ---- realtime (Echo/Reverb): new messages, read receipts, typing ---- */
+                var me = parseInt(root.dataset.userId, 10);
+                var typingEl = document.getElementById('msg-typing');
+                var typingTimer = null;
+                var lastWhisper = 0;
+                var channel = null;
+                function startRealtime() {
+                    if (channel || !window.Echo) return;
+                    channel = window.Echo.private('conversation.' + root.dataset.conversationId)
+                        .listen('.message.sent', function (e) {
+                            var m = e.message;
+                            append([{ id: m.id, mine: m.sender_id === me, html: m.html, at: m.at }]);
+                            if (m.sender_id !== me) { typingEl.hidden = true; if (!document.hidden) tick(); }
+                        })
+                        .listen('.conversation.read', function (e) {
+                            if (e.reader_id !== me && e.seen_id > seenId) { seenId = e.seen_id; updateSeen(); }
+                        })
+                        .listenForWhisper('typing', function (e) {
+                            if (e.user_id === me) return;
+                            typingEl.hidden = false;
+                            clearTimeout(typingTimer);
+                            typingTimer = setTimeout(function () { typingEl.hidden = true; }, 4000);
+                        });
+                    window.fecapmeOnSocketState(function (up) {
+                        var was = socketUp; socketUp = up;
+                        if (up && !was) { tick(); } else if (!up && was) { schedule(); }
+                    });
+                }
+                box.addEventListener('input', function () {
+                    if (!channel || !socketUp || Date.now() - lastWhisper < 2500) return;
+                    lastWhisper = Date.now();
+                    channel.whisper('typing', { user_id: me });
+                });
+                if (window.Echo) { startRealtime(); } else { window.addEventListener('fecapme:echo-ready', startRealtime); }
                 box.addEventListener('focus', function () { setTimeout(toBottom, 250); });
 
                 /* ---- report ---- */

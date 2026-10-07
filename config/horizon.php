@@ -197,6 +197,7 @@ return [
     */
 
     // default: notifications and mail. outbox: queued outbox listeners.
+    // broadcast: realtime messaging websocket events (pushed to Reverb; short, latency-sensitive).
     // webhooks: DeliverWebhook (one attempt per job; WebhookSender re-dispatches retries).
     'defaults' => [
         'default' => [
@@ -225,6 +226,19 @@ return [
             'timeout' => 60,
             'nice' => 0,
         ],
+        'broadcast' => [
+            'connection' => 'redis',
+            'queue' => ['broadcast'],
+            'balance' => 'auto',
+            'autoScalingStrategy' => 'time',
+            'maxProcesses' => 5,
+            'maxTime' => 0,
+            'maxJobs' => 0,
+            'memory' => 128,
+            'tries' => 3,
+            'timeout' => 15,
+            'nice' => 0,
+        ],
         'webhooks' => [
             'connection' => 'redis',
             'queue' => ['webhooks'],
@@ -244,12 +258,14 @@ return [
         'production' => [
             'default' => ['balanceMaxShift' => 1, 'balanceCooldown' => 3],
             'outbox' => ['balanceMaxShift' => 1, 'balanceCooldown' => 3],
+            'broadcast' => ['balanceMaxShift' => 1, 'balanceCooldown' => 3],
             'webhooks' => ['balanceMaxShift' => 1, 'balanceCooldown' => 3],
         ],
 
         'local' => [
             'default' => ['maxProcesses' => 2],
             'outbox' => ['maxProcesses' => 2],
+            'broadcast' => ['maxProcesses' => 1],
             'webhooks' => ['maxProcesses' => 1],
         ],
     ],

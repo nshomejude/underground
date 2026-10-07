@@ -10,6 +10,7 @@ use Domain\Governance\Services\MemberStandingProvider;
 use Domain\Messaging\Repositories\ConversationRepository;
 use Domain\Messaging\Repositories\MessageRepository;
 use Domain\Messaging\Services\UnreadDigestNotifier;
+use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Infrastructure\Governance\EloquentMotionRepository;
@@ -17,6 +18,8 @@ use Infrastructure\Governance\MemberAccessStandingProvider;
 use Infrastructure\Messaging\EloquentConversationRepository;
 use Infrastructure\Messaging\EloquentMessageRepository;
 use Infrastructure\Messaging\LaravelUnreadDigestNotifier;
+use Infrastructure\Messaging\Realtime\BroadcastMessagingActivity;
+use Infrastructure\Messaging\Realtime\MessagingChannels;
 use Interfaces\Http\Api\V1\Support\GovernanceMessagingOperations;
 use Shared\Api\OpenApi\Registry;
 use Shared\Events\OutboxEventPublished;
@@ -38,6 +41,11 @@ final class GovernanceMessagingServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Event::listen(OutboxEventPublished::class, [OutboxSubscriber::class, 'handle']);
+        Event::listen(OutboxEventPublished::class, BroadcastMessagingActivity::class);
+
+        // Realtime messaging: /broadcasting/auth for session users, then the private channels.
+        Broadcast::routes(['middleware' => ['web', 'auth']]);
+        MessagingChannels::register();
 
         GovernanceMessagingOperations::register($this->app->make(Registry::class));
     }
