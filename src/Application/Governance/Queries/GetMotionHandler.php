@@ -13,6 +13,7 @@ use Domain\Governance\Repositories\MotionRepository;
 use Domain\Governance\Services\MemberStandingProvider;
 use Domain\Governance\Services\MotionNarrative;
 use Domain\Governance\Services\TallyCalculator;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
  * Ballot secrecy lives here: results stay sealed until the motion closes (unless set to show live), and
@@ -20,6 +21,8 @@ use Domain\Governance\Services\TallyCalculator;
  */
 final readonly class GetMotionHandler
 {
+    private const VOTERS_PER_PAGE = 25;
+
     public function __construct(
         private MotionRepository $motions,
         private MotionPolicy $policy,
@@ -45,10 +48,9 @@ final readonly class GetMotionHandler
                 : $this->tally->tally($snapshot, $this->motions->ballots($snapshot->id));
         }
 
-        $voters = collect();
-        if ($this->policy->canSeeVoters($viewer, $snapshot)) {
-            $voters = $motion->votes()->with('user:id,name')->orderBy('id')->get();
-        }
+        $voters = $this->policy->canSeeVoters($viewer, $snapshot)
+            ? $motion->votes()->with('user:id,name')->orderBy('id')->paginate(self::VOTERS_PER_PAGE, ['*'], 'page', max(1, $query->page))
+            : new LengthAwarePaginator([], 0, self::VOTERS_PER_PAGE);
 
         return new MotionDetail(
             motion: $motion->loadCount('votes')->load('creator:id,name'),

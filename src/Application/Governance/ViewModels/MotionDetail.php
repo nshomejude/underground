@@ -6,21 +6,21 @@ namespace Application\Governance\ViewModels;
 
 use App\Models\Motion;
 use App\Models\Vote;
-use Illuminate\Support\Collection;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 /** A motion as one member sees it: what they voted, what results they may see, what they may do. */
 final readonly class MotionDetail
 {
     /**
      * @param  array<string, mixed>|null  $tally  null while results are sealed
-     * @param  Collection<int, Vote>  $voters  empty unless the viewer may see voters (never on anonymous motions)
+     * @param  LengthAwarePaginator<int, Vote>  $voters  empty unless the viewer may see voters (never on anonymous motions)
      * @param  list<array<string, mixed>>  $body
      */
     public function __construct(
         public Motion $motion,
         public ?Vote $myVote,
         public ?array $tally,
-        public Collection $voters,
+        public LengthAwarePaginator $voters,
         public bool $canVote,
         public bool $canEdit,
         public bool $canCancel,
@@ -61,7 +61,7 @@ final readonly class MotionDetail
             'rules' => $this->rules,
             'my_vote' => $this->myVote === null ? null : ['choice' => $this->myVote->choice, 'comment' => $this->myVote->comment],
             'results' => $this->tally,
-            'voters' => $this->voters->map(fn (Vote $v) => ['member_id' => $v->user_id, 'choice' => $v->choice, 'comment' => $v->comment])->values()->all(),
+            'voters' => collect($this->voters->items())->map(fn (Vote $v) => ['member_id' => $v->user_id, 'choice' => $v->choice, 'comment' => $v->comment])->values()->all(),
             'permissions' => [
                 'can_vote' => $this->canVote,
                 'can_edit' => $this->canEdit,

@@ -64,7 +64,7 @@ final class MotionAdminController extends Controller
     {
         $this->commands->dispatch(new CloseMotionIfDue($motion->id));
 
-        return view('admin.motions.show', $this->queries->ask(new GetMotionAdmin($motion->id, $request->user()->id))->toViewData());
+        return view('admin.motions.show', $this->queries->ask(new GetMotionAdmin($motion->id, $request->user()->id, max(1, $request->integer('page', 1))))->toViewData());
     }
 
     public function cancel(Request $request, Motion $motion): RedirectResponse

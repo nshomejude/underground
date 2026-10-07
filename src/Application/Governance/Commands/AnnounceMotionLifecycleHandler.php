@@ -77,7 +77,7 @@ final readonly class AnnounceMotionLifecycleHandler
                 actorUserId: null,
                 status: $motion->status,
                 outcome: (string) $motion->outcome,
-                voters: count($this->motions->ballots($id)),
+                voters: array_sum(array_column($this->motions->ballots($id), 'voters')),
                 closedEarly: $motion->closedEarly,
                 closedAt: $closedAt->toIso8601String(),
             ));

@@ -38,7 +38,7 @@ final class VoteController extends Controller
         $this->commands->dispatch(new CloseMotionIfDue($motion->id));
 
         try {
-            $detail = $this->queries->ask(new GetMotion($motion->id, $request->user()->id));
+            $detail = $this->queries->ask(new GetMotion($motion->id, $request->user()->id, max(1, $request->integer('page', 1))));
         } catch (MotionRuleViolation $e) {
             abort($e->status(), $e->getMessage());
         }
