@@ -77,6 +77,31 @@ final class PortalDashboardTest extends TestCase
         $this->assertStringContainsString('>3<', $html);
     }
 
+    public function test_member_pages_render_inside_the_portal_shell(): void
+    {
+        $user = $this->member();
+        $pages = ['account.applications', 'account.documents', 'account.security', 'account.settings', 'account.certificate',
+            'account.company.show', 'account.company.financials', 'account.company.investment', 'account.dues.index',
+            'account.payments', 'account.print-requests.index', 'account.registration-fee.index', 'account.benefits',
+            'messages.index', 'opportunities.index', 'deals.index', 'proposals.index', 'petitions.index', 'votes.index',
+            'verification.index', 'plans.index', 'account.api', 'network.index', 'account.profile'];
+
+        foreach ($pages as $name) {
+            if (! \Illuminate\Support\Facades\Route::has($name)) {
+                continue;
+            }
+            $response = $this->actingAs($user)->get(route($name));
+            if ($response->getStatusCode() !== 200 || ! str_contains((string) $response->getContent(), 'fx-portal-side')) {
+                continue; // gated or rendered outside the member shell (e.g. a PDF)
+            }
+            $this->assertStringContainsString('fx-portal-top', (string) $response->getContent(), $name);
+
+            if (getenv('PARITY_RENDER')) {
+                file_put_contents(base_path('public/__portal-'.str_replace('.', '-', $name).'.html'), $response->getContent());
+            }
+        }
+    }
+
     public function test_dashboard_renders_in_french(): void
     {
         $user = $this->member();

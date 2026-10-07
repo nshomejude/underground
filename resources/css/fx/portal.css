@@ -313,11 +313,12 @@
 
 .fx-portal-motto p {
     position: absolute;
-    left: 170px;
+    left: 166px;
     top: 66px;
     margin: 0;
-    font: 500 15px/1.4 var(--fxp-sans);
-    letter-spacing: 0.08em;
+    font: 500 14px/1.45 var(--fxp-sans);
+    letter-spacing: 0.04em;
+    white-space: nowrap;
     text-transform: uppercase;
     color: var(--fxp-gold-b);
 }
@@ -1436,4 +1437,68 @@
         opacity: 1;
         transform: none;
     }
+}
+
+/* .ac-list rows used as key/value rows (documents, applications, company):
+   the list grid would otherwise squeeze them into the 8px dot column. */
+.fx-portal .ac-list > li.ac-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 16px;
+}
+
+.fx-portal .ac-list > li.ac-row > span {
+    flex: 1 1 220px;
+    min-width: 0;
+}
+
+/* bare form controls inside portal panels get a visible field */
+.fx-portal .ac-panel :is(input:not([type='checkbox'], [type='radio'], [type='file'], [type='hidden'], [type='submit']), select, textarea) {
+    min-height: 38px;
+    padding: 7px 10px;
+    border: 1px solid #d6cfbb;
+    border-radius: 6px;
+    background-color: #fff;
+    color: var(--fxp-text);
+    font: inherit;
+}
+
+/* profile editor + profile cards (profile.css is literal dark colours) */
+.fx-portal .pc,
+.fx-portal .pf-nav a,
+.fx-portal .pf-chip span,
+.fx-portal .pc-initials {
+    background: #fff;
+    border-color: var(--fxp-line);
+    color: var(--fxp-text);
+}
+
+.fx-portal .pc-name,
+.fx-portal .pf-miss-title,
+.fx-portal .pf-miss a,
+.fx-portal .pf-sec h2 {
+    color: var(--fxp-green);
+}
+
+.fx-portal .pf-miss a {
+    border-top-color: var(--fxp-line);
+}
+
+.fx-portal .pf-miss b,
+.fx-portal .pc-initials {
+    color: var(--fxp-gold-t);
+}
+
+.fx-portal .pf-nav a:hover,
+.fx-portal .pf-nav a[aria-current] {
+    border-color: var(--fxp-gold);
+    background: #fdf6e6;
+}
+
+.fx-portal .pf-chip input:checked + span {
+    border-color: var(--fxp-green);
+    background: var(--fxp-green);
+    color: #fff;
 }
