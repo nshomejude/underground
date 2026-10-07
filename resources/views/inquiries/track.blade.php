@@ -18,10 +18,10 @@
 
     <section class="fx-pages-section fx-pages-heritage">
     <div class="fx-pages-container fx-pages-narrow fx-pages-form flex flex-col gap-10">
-        <form method="GET" action="{{ route('inquiries.track') }}" class="flex flex-col gap-3 sm:flex-row sm:items-end">
+        <form class="fx-pages-panel" method="GET" action="{{ route('inquiries.track') }}" class="flex flex-col gap-3 sm:flex-row sm:items-end">
             <div class="flex flex-1 flex-col gap-2">
                 <label for="reference" class="text-xs font-semibold uppercase tracking-widest text-body">
-                    Reference
+                    {{ __('pages.track.reference') }}
                 </label>
                 <input
                     type="text"
@@ -36,7 +36,7 @@
             </div>
 
             <x-button variant="primary" type="submit" class="w-fit">
-                Check Status
+                {{ __('pages.track.check') }}
                 <x-icon name="scan-line" class="h-3.5 w-3.5" />
             </x-button>
         </form>
@@ -57,24 +57,23 @@
 
                     <dl class="grid grid-cols-1 gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
                         <div class="flex flex-col gap-1">
-                            <dt class="text-xs font-semibold uppercase tracking-widest text-muted">Interest Area</dt>
+                            <dt class="text-xs font-semibold uppercase tracking-widest text-muted">{{ __('pages.track.interest') }}</dt>
                             <dd class="text-body">{{ $inquiry->interest->label() }}</dd>
                         </div>
                         <div class="flex flex-col gap-1">
-                            <dt class="text-xs font-semibold uppercase tracking-widest text-muted">Submitted</dt>
+                            <dt class="text-xs font-semibold uppercase tracking-widest text-muted">{{ __('pages.track.submitted') }}</dt>
                             <dd class="text-body">{{ $inquiry->submittedAt->format('j M Y') }}</dd>
                         </div>
                     </dl>
 
                     <p class="text-xs leading-relaxed text-muted">
-                        For privacy, only status is shown here. A partner will contact you directly at the
-                        email address you provided with any updates.
+                        {{ __('pages.track.privacy') }}
                     </p>
                 </div>
             @else
                 <div class="flex items-center gap-3 border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger" role="alert">
                     <x-icon name="flag" class="h-5 w-5 shrink-0" />
-                    We couldn&rsquo;t find an inquiry with that reference. Double-check it and try again.
+                    {!! __('pages.track.not_found_inquiry') !!}
                 </div>
             @endif
         @endif

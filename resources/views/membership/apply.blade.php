@@ -47,7 +47,7 @@
                 <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
                     <div class="flex flex-col gap-2">
                         <label for="applicant_name" class="text-xs font-semibold uppercase tracking-widest text-body">
-                            Full Name <span class="text-gold" aria-hidden="true">*</span>
+                            {{ __('pages.inquiries.f_name') }} <span class="text-gold" aria-hidden="true">*</span>
                             <span class="sr-only">required</span>
                         </label>
                         <input
@@ -67,7 +67,7 @@
 
                     <div class="flex flex-col gap-2">
                         <label for="organisation" class="text-xs font-semibold uppercase tracking-widest text-body">
-                            Organisation
+                            {{ __('pages.inquiries.f_org') }}
                         </label>
                         <input
                             type="text"
@@ -84,7 +84,7 @@
 
                     <div class="flex flex-col gap-2">
                         <label for="email" class="text-xs font-semibold uppercase tracking-widest text-body">
-                            Email <span class="text-gold" aria-hidden="true">*</span>
+                            {{ __('pages.inquiries.f_email') }} <span class="text-gold" aria-hidden="true">*</span>
                             <span class="sr-only">required</span>
                         </label>
                         <input
@@ -104,7 +104,7 @@
 
                     <div class="flex flex-col gap-2">
                         <label for="phone" class="text-xs font-semibold uppercase tracking-widest text-body">
-                            Phone
+                            {{ __('pages.inquiries.f_phone') }}
                         </label>
                         <input
                             type="tel"
@@ -121,7 +121,7 @@
 
                     <div class="flex flex-col gap-2 sm:col-span-2">
                         <label for="country" class="text-xs font-semibold uppercase tracking-widest text-body">
-                            Country
+                            {{ __('pages.inquiries.f_country') }}
                         </label>
                         <input
                             type="text"
@@ -140,7 +140,7 @@
                 <div class="flex flex-col gap-2">
                     <div class="flex items-baseline justify-between">
                         <label for="statement" class="text-xs font-semibold uppercase tracking-widest text-body">
-                            Statement <span class="text-gold" aria-hidden="true">*</span>
+                            {{ __('pages.membership.f_statement') }} <span class="text-gold" aria-hidden="true">*</span>
                             <span class="sr-only">required, minimum 40 characters</span>
                         </label>
                         <span
@@ -160,7 +160,7 @@
                         data-char-counter-min="40"
                         @if ($errors->has('statement')) aria-invalid="true" aria-describedby="statement-error" @endif
                         class="border border-border bg-surface px-4 py-3 text-sm text-cream placeholder:text-muted focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold"
-                        placeholder="Tell us who you represent and why this tier is the right fit."
+                        placeholder="{{ __('pages.membership.f_statement_ph') }}"
                     >{{ old('statement') }}</textarea>
                     @error('statement')
                         <p id="statement-error" class="text-xs text-danger">{{ $message }}</p>
@@ -169,7 +169,7 @@
 
                 <div>
                     <x-button variant="primary" type="submit">
-                        Submit Application
+                        {{ __('pages.membership.submit') }}
                         <x-icon name="lock" class="h-3.5 w-3.5" />
                     </x-button>
                 </div>
