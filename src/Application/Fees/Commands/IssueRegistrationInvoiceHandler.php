@@ -46,7 +46,8 @@ final class IssueRegistrationInvoiceHandler
             return null;
         }
 
-        $userId = DB::table('users')->where('email', mb_strtolower((string) $application->email))->value('id');
+        // Bind only to an account that proved it owns the email; otherwise binding happens on verification.
+        $userId = DB::table('users')->where('email', mb_strtolower((string) $application->email))->whereNotNull('email_verified_at')->value('id');
         $now = now();
         $invoice = RegistrationInvoiceRecord::query()->create([
             'number' => 'TMP-'.Str::ulid(),

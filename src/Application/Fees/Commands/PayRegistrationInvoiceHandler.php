@@ -45,11 +45,18 @@ final class PayRegistrationInvoiceHandler
         return $intentId;
     }
 
-    /** Invoices are issued at approval, possibly before the applicant has an account: match by email then. */
+    /**
+     * Ownership is the bound user_id. Invoices issued before the applicant had an account are bound
+     * when that account verifies the email (BindRegistrationInvoicesOnVerified); until then only a
+     * verified account with the same email may claim one. An unverified email never matches.
+     */
     public static function owns(RegistrationInvoiceRecord $invoice, User $user): bool
     {
-        return $invoice->user_id !== null
-            ? (int) $invoice->user_id === (int) $user->id
-            : mb_strtolower((string) $user->email) === (string) $invoice->email;
+        if ($invoice->user_id !== null) {
+            return (int) $invoice->user_id === (int) $user->id;
+        }
+
+        return $user->email_verified_at !== null
+            && mb_strtolower((string) $user->email) === (string) $invoice->email;
     }
 }
