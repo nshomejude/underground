@@ -119,6 +119,7 @@ final class FinancialsCommandsTest extends InvestmentTestCase
 
         $this->assertViolation(403, fn () => $this->bus()->dispatch(new ReviewFinancialReport($report->id, $owner->id, true)));
         $admin = $this->admin();
+        $admin->forceFill(['is_finance' => true])->save();
         $this->assertViolation(422, fn () => $this->bus()->dispatch(new ReviewFinancialReport($report->id, $admin->id, false, '')));
 
         $this->bus()->dispatch(new ReviewFinancialReport($report->id, $admin->id, false, 'Revenue looks off by 1000x'));
@@ -131,6 +132,22 @@ final class FinancialsCommandsTest extends InvestmentTestCase
         $this->submit($owner, 2024, 10_000);
         $this->bus()->dispatch(new ReviewFinancialReport($report->id, $admin->id, true));
         $this->assertDatabaseHas('company_financial_reports', ['id' => $report->id, 'status' => 'acknowledged', 'revision' => 2]);
+    }
+
+    public function test_financials_review_and_admin_list_require_the_finance_gate_not_just_admin(): void
+    {
+        $owner = $this->voter('Owner');
+        $this->companyFor($owner);
+        $this->submit($owner, 2024, 10);
+        $report = FinancialReport::query()->firstOrFail();
+
+        $plainAdmin = $this->admin();
+        $this->assertViolation(403, fn () => $this->bus()->dispatch(new ReviewFinancialReport($report->id, $plainAdmin->id, true)));
+        $this->assertViolation(403, fn () => $this->ask(new \Application\Investment\Queries\AdminListFinancials($plainAdmin->id)));
+
+        $finance = $this->admin();
+        $finance->forceFill(['is_finance' => true])->save();
+        $this->assertCount(1, $this->ask(new \Application\Investment\Queries\AdminListFinancials($finance->id)));
     }
 
     public function test_growth_trend_and_aggregates_with_small_bucket_suppression(): void
