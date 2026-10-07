@@ -52,7 +52,7 @@ final class FinanceController extends Controller
     public function index(Request $request, string $resource): View
     {
         $filters = $request->only(['journal', 'kind', 'source', 'unmatched', 'year']);
-        $page = $this->queries->ask(new ListLedger($request->user()->id, $resource, $filters, $request->query('cursor') ? (string) $request->query('cursor') : null, 50));
+        $page = $this->guard(fn () => $this->queries->ask(new ListLedger($request->user()->id, $resource, $filters, $request->query('cursor') ? (string) $request->query('cursor') : null, 50)), 'cursor');
 
         return view('admin.finance.index', [
             'resource' => $resource,
@@ -66,7 +66,7 @@ final class FinanceController extends Controller
 
     public function showEntry(Request $request, int $id): View
     {
-        return view('admin.finance.entry', ['entry' => $this->queries->ask(new GetEntry($request->user()->id, $id))]);
+        return view('admin.finance.entry', ['entry' => $this->guard(fn () => $this->queries->ask(new GetEntry($request->user()->id, $id)))]);
     }
 
     public function createEntry(Request $request): View

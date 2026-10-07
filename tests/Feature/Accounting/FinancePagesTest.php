@@ -46,6 +46,8 @@ final class FinancePagesTest extends TestCase
         $this->get('/admin/finance/entries/'.DB::table('ledger_entries')->value('id'))->assertOk()->assertSee('VT-2026-000001');
         $this->get('/admin/finance/documents/'.DB::table('ledger_documents')->value('id'))->assertOk()->assertSee('FAC-2026-000001');
         $this->get('/admin/finance/exports/sage?from=2026-01-01&to=2026-12-31')->assertOk();
+        $this->get('/admin/finance/entries/999999')->assertNotFound();
+        $this->get('/admin/finance/documents/999999')->assertNotFound();
     }
 
     public function test_manual_entry_form_reversal_and_period_close(): void

@@ -118,7 +118,7 @@ Sage journal codes must exist (create MTN and OM once), and the journal codes mu
 - **Pages.** `/admin/finance/*` requires `auth`, `admin`, `two-factor.admin` and `can:finance`.
 - **API.** `/api/v1/accounting/*` requires `throttle:api-tier` and `accounting.key:<scope>`. The key must carry `accounting:read` or `accounting:write`, and its owner must pass the `finance` gate.
   - `accounting.key` stands in for `api.key` + `api.scope`, because `api.key` rejects anyone who is not an approved member. Staff calls are not metered by `api.meter`, because member quotas don't apply to staff.
-  - Accounting keys belong to staff, not members, so they are **not** in `api.tier_scopes`. Issue them to finance staff out of band (e.g. tinker `createToken`).
+  - Accounting keys belong to staff, not members. Their scopes are registered under `api.staff_scopes`, not in the member catalogue `api.scopes` or `api.tier_scopes`, so the top member tier never receives them and no member webhook is offered. Issue staff keys out of band (e.g. tinker `createToken`).
 - **The `finance` gate.** An admin with `users.is_finance = true` passes, and so does any admin while that column doesn't exist. Defined only if `Gate::has('finance')` is false.
 - **Audit.** Every admin mutation writes a `ledger_audit` row and `accounting.audit.recorded.v1`, on top of the bus `audit_logs`.
 

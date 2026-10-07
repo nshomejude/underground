@@ -37,11 +37,12 @@ final class AccountingServiceProvider extends ServiceProvider
 
         $this->app['router']->aliasMiddleware('accounting.key', RequireFinanceScope::class);
 
-        config(['api.scopes' => (array) config('api.scopes') + [
+        // Staff-only scopes: kept out of the member catalogue (api.scopes / tier_scopes, which the
+        // top member tier receives in full) and out of member webhooks. Checked by accounting.key.
+        config(['api.staff_scopes' => (array) config('api.staff_scopes', []) + [
             'accounting:read' => 'Read the ledger, reports and exports (finance staff only)',
             'accounting:write' => 'Post entries, close periods, import statements, set budgets (finance staff only)',
         ]]);
-        config(['api.webhooks.events' => (array) config('api.webhooks.events') + ['accounting.entry.posted.v1' => 'accounting:read']]);
         config(['admin.nav' => array_merge((array) config('admin.nav', []), [
             ['label' => 'Finance', 'route' => 'admin.finance.dashboard', 'can' => 'finance'],
         ])]);
