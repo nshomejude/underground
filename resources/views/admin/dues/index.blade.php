@@ -49,7 +49,7 @@
                     <tr class="border-b border-hairline last:border-b-0 hover:bg-surface-raised">
                         <td class="px-4 py-3 text-cream">{{ $invoice->number }}</td>
                         <td class="px-4 py-3 text-cream">{{ $invoice->user?->name }}<br><span class="text-xs text-body">{{ $invoice->user?->email }}</span></td>
-                        <td class="px-4 py-3 text-body">{{ number_format($invoice->amount_minor, 0, '.', ' ') }} {{ $invoice->currency }}</td>
+                        <td class="px-4 py-3 text-body">{{ \Shared\Money\Money::format($invoice->amount_minor, $invoice->currency) }}</td>
                         <td class="px-4 py-3 text-muted">{{ $invoice->due_date->format('j M Y') }}</td>
                         <td class="px-4 py-3 text-body">{{ ucfirst($invoice->displayStatus()) }}@if ($invoice->waived_reason)<br><span class="text-xs text-muted">{{ $invoice->waived_reason }}</span>@endif</td>
                         <td class="px-4 py-3 text-right">

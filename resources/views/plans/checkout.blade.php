@@ -14,7 +14,7 @@
 
     <section class="ac-panel" style="--i:0" aria-labelledby="co-h">
         @if ($plan->price_minor !== null && $plan->currency === 'XAF' && in_array($plan->billing_interval, ['year', 'month'], true))
-            <h2 id="co-h">{{ number_format((int) $plan->price_minor, 0, '.', ' ') }} XAF {{ $plan->intervalLabel() }}</h2>
+            <h2 id="co-h">{{ \Shared\Money\Money::format((int) $plan->price_minor) }} {{ $plan->intervalLabel() }}</h2>
             <p class="ac-lead">Your plan changes as soon as the payment is confirmed. Paying again for your current plan extends it by one period.</p>
             <form method="POST" action="{{ route('plans.checkout.store', $plan->id) }}" class="ac-form">
                 @csrf

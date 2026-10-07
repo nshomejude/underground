@@ -170,6 +170,6 @@ final class PlanCheckoutTest extends DuesTestCase
         $plan = $this->sellOnline('principal-circle');
         $alice = $this->listed('Alice', 'corporate-affiliate');
 
-        $this->actingAs($alice)->get(route('plans.checkout', $plan->id))->assertOk()->assertSee('250 000 XAF');
+        $this->actingAs($alice)->get(route('plans.checkout', $plan->id))->assertOk()->assertSee('250 000 FCFA');
     }
 }

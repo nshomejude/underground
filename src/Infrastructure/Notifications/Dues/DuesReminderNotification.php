@@ -10,6 +10,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Infrastructure\Persistence\Eloquent\Dues\DuesInvoiceRecord;
+use Shared\Money\Money;
 
 /** Reminds a member of an open dues invoice (before the due date, then while overdue). */
 final class DuesReminderNotification extends Notification implements ShouldQueue
@@ -30,7 +31,7 @@ final class DuesReminderNotification extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         $overdue = $this->invoice->isOverdue();
-        $amount = number_format($this->invoice->amount_minor, 0, '.', ' ').' '.$this->invoice->currency;
+        $amount = Money::format((int) $this->invoice->amount_minor, (string) $this->invoice->currency);
         $due = $this->invoice->due_date->format('j F Y');
 
         return BrandedMessage::make(

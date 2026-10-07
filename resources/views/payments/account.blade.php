@@ -18,7 +18,7 @@
                                 <a href="{{ route('payments.status', $p['id']) }}">{{ $p['description'] ?: ucfirst(str_replace('_', ' ', $p['purpose'])) }}</a><br>
                                 <small>{{ \Illuminate\Support\Carbon::parse($p['created_at'])->format('j M Y, H:i') }}</small>
                             </span>
-                            <b>{{ number_format($p['amount_minor'], 0, '.', ' ') }} {{ $p['currency'] }}</b>
+                            <b>{{ \Shared\Money\Money::format($p['amount_minor'], $p['currency']) }}</b>
                             <x-status-badge :label="ucfirst($p['status'])" :tone="$p['status'] === 'succeeded' ? 'success' : (in_array($p['status'], ['failed', 'expired'], true) ? 'danger' : 'info')" />
                         </li>
                     @endforeach
