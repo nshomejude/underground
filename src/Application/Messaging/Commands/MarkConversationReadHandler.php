@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Application\Messaging\Commands;
 
+use Domain\Messaging\Events\ConversationRead;
 use Domain\Messaging\Exceptions\MessagingRuleViolation;
 use Domain\Messaging\Policies\MessagingPolicy;
 use Domain\Messaging\Repositories\ConversationRepository;
 use Domain\Messaging\Repositories\MessageRepository;
+use Shared\Outbox\Outbox;
 
 final readonly class MarkConversationReadHandler
 {
@@ -15,6 +17,7 @@ final readonly class MarkConversationReadHandler
         private ConversationRepository $conversations,
         private MessageRepository $messages,
         private MessagingPolicy $policy,
+        private Outbox $outbox,
     ) {}
 
     public function __invoke(MarkConversationRead $command): int
@@ -23,6 +26,18 @@ final readonly class MarkConversationReadHandler
 
         $this->policy->assertCanAccess($conversation, $command->viewerId);
 
-        return $this->messages->markRead($conversation->id, $command->viewerId);
+        $count = $this->messages->markRead($conversation->id, $command->viewerId);
+
+        if ($count > 0) {
+            $this->outbox->record(new ConversationRead(
+                conversationId: $conversation->id,
+                readerId: $command->viewerId,
+                otherPartyId: $conversation->otherParty($command->viewerId),
+                seenMessageId: $this->messages->latestIdFromOtherParty($conversation->id, $command->viewerId),
+                count: $count,
+            ));
+        }
+
+        return $count;
     }
 }

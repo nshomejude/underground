@@ -48,6 +48,14 @@ final class EloquentMessageRepository implements MessageRepository
             ->update(['read_at' => now()]);
     }
 
+    public function latestIdFromOtherParty(int $conversationId, int $viewerId): int
+    {
+        return (int) Message::query()
+            ->where('conversation_id', $conversationId)
+            ->where('sender_id', '!=', $viewerId)
+            ->max('id');
+    }
+
     public function markReported(int $messageId, int $reporterId, ?string $reason): void
     {
         Message::query()->whereKey($messageId)->update([
