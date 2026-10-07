@@ -37,6 +37,8 @@ RUN composer install \
 # ---------------------------------------------------------------------------
 FROM php:8.3-cli-alpine AS app
 
+# PostgreSQL is the database. pdo_mysql stays only for `db:copy-from-mysql`
+# during the cutover (docs/runbooks/postgres-cutover.md); drop it once MySQL is retired.
 RUN apk add --no-cache \
         libzip \
         icu-libs \
