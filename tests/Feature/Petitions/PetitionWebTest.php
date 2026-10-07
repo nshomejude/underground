@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Petitions;
 
 use App\Models\User;
+use Illuminate\Support\Facades\Route;
 use Infrastructure\Petitions\Models\PetitionCertificateModel;
 use Infrastructure\Petitions\Models\PetitionModel;
 
@@ -69,6 +70,15 @@ final class PetitionWebTest extends PetitionsTestCase
         $this->assertStringStartsWith('%PDF', (string) $response->getContent());
         $this->assertSame(PetitionCertificateModel::query()->firstOrFail()->pdf_sha256, $response->headers->get('X-Content-SHA256'));
 
+        // Issuing is a state change: a GET never issues (no cross-site trigger), only the POST form does.
+        $issued = fn (): int => PetitionCertificateModel::query()->whereNotNull('signature_id')->count();
+        $this->actingAs($ada)->get(route('petitions.participation', $petition->slug))->assertNotFound();
+        $this->assertSame(0, $issued());
+        $this->assertSame(['POST'], Route::getRoutes()->getByName('petitions.participation.issue')->methods());
+        $this->assertContains('web', Route::getRoutes()->getByName('petitions.participation.issue')->gatherMiddleware());
+        $this->actingAs($ada)->post(route('petitions.participation.issue', $petition->slug))
+            ->assertRedirect(route('petitions.participation', $petition->slug));
+        $this->assertSame(1, $issued());
         $this->actingAs($ada)->get(route('petitions.participation', $petition->slug))->assertOk()->assertHeader('Content-Type', 'application/pdf');
 
         $this->actingAs($this->voter('Stranger'))->get(route('petitions.certificate', $petition->slug))->assertNotFound();

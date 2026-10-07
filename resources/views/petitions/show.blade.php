@@ -68,7 +68,10 @@
                         <a class="vt-btn" href="{{ route('petitions.certificate', $petition->slug) }}"><x-icon name="download" />Petition record (PDF)</a>
                     @endif
                     @if ($view->canDownloadParticipation)
-                        <a class="vt-btn" href="{{ route('petitions.participation', $petition->slug) }}"><x-icon name="download" />My participation certificate (PDF)</a>
+                        <form method="post" action="{{ route('petitions.participation.issue', $petition->slug) }}">
+                            @csrf
+                            <button type="submit" class="vt-btn"><x-icon name="download" />My participation certificate (PDF)</button>
+                        </form>
                     @endif
                 </div>
                 @if ($view->recordCertificate)

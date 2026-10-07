@@ -19,6 +19,8 @@ Route::middleware('auth')->prefix('petitions')->name('petitions.')->group(functi
     Route::delete('/{slug}/sign', [PetitionController::class, 'unsign'])->where('slug', '[a-z0-9-]{1,120}')->middleware('throttle:20,1')->name('unsign');
     Route::get('/{slug}/certificate', [PetitionController::class, 'certificate'])->where('slug', '[a-z0-9-]{1,120}')->middleware('throttle:30,1')->name('certificate');
     Route::get('/{slug}/participation-certificate', [PetitionController::class, 'participation'])->where('slug', '[a-z0-9-]{1,120}')->middleware('throttle:30,1')->name('participation');
+    // Issuing is a state change: POST + CSRF only. The GET above serves an already-issued PDF.
+    Route::post('/{slug}/participation-certificate', [PetitionController::class, 'issueParticipation'])->where('slug', '[a-z0-9-]{1,120}')->middleware('throttle:30,1')->name('participation.issue');
 });
 
 Route::prefix('admin/petitions')->middleware(['auth', 'admin', 'two-factor.admin'])->name('admin.petitions.')->group(function (): void {

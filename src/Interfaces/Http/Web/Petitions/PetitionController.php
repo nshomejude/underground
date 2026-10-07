@@ -108,12 +108,19 @@ final class PetitionController extends Controller
         return self::pdf($this->ask(new GetCertificatePdf($slug, (int) $request->user()->id, GetCertificatePdf::RECORD, (bool) $request->user()->is_admin)));
     }
 
+    /** Serves the signer's participation certificate once issued; a GET never issues one. */
     public function participation(Request $request, string $slug): Response
+    {
+        return self::pdf($this->ask(new GetCertificatePdf($slug, (int) $request->user()->id, GetCertificatePdf::PARTICIPATION)));
+    }
+
+    /** Issues (idempotently) the signer's participation certificate, then hands over to the download. */
+    public function issueParticipation(Request $request, string $slug): RedirectResponse
     {
         $view = $this->view($request, $slug);
         $this->run(new IssueSignatoryCertificate($view->petition->id, (int) $request->user()->id));
 
-        return self::pdf($this->ask(new GetCertificatePdf($slug, (int) $request->user()->id, GetCertificatePdf::PARTICIPATION)));
+        return redirect()->route('petitions.participation', $slug);
     }
 
     /** @param array{filename: string, bytes: string, sha256: string} $file */
