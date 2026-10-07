@@ -49,7 +49,7 @@ final class BenefitAdminController extends Controller
 
     public function create(): View
     {
-        return view('admin.benefits.form', ['benefit' => new Benefit(['currency' => 'XAF', 'min_tier_rank' => 1, 'requires_good_standing' => true]), 'partners' => $this->partners()]);
+        return view('admin.benefits.form', ['benefit' => new Benefit(['currency' => 'XAF', 'min_tier_rank' => 1, 'requires_good_standing' => true, 'terms' => null, 'description' => null]), 'partners' => $this->partners()]);
     }
 
     public function store(Request $request): RedirectResponse

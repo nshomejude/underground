@@ -15,6 +15,8 @@ use Shared\Api\Http\AuthenticateApiKey;
 use Shared\Api\Http\ETag;
 use Shared\Api\Http\RequireScope;
 use Shared\Api\ProblemRenderer;
+use Shared\Exceptions\DomainRuleViolation;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -52,6 +54,12 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         // RFC 7807 application/problem+json for everything under /api/*.
         $exceptions->render(fn (Throwable $e, Request $request) => (new ProblemRenderer)->render($e, $request));
+
+        // On web pages a "not found" / "forbidden" / "slow down" business rule is a plain 404 / 403 / 429
+        // page, not a 500. The API keeps the rich problem+json from ProblemRenderer above.
+        $exceptions->map(DomainRuleViolation::class, static fn (DomainRuleViolation $e): Throwable => ! request()->is('api/*') && in_array($e->status(), [403, 404, 429], true)
+            ? new HttpException($e->status(), $e->getMessage(), $e)
+            : $e);
 
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),

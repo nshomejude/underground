@@ -14,6 +14,7 @@ use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\MembershipPlanSeeder;
 use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
@@ -26,6 +27,8 @@ use Tests\Feature\Messaging\MessagingTestCase;
 final class EveryPageTest extends MessagingTestCase
 {
     use RefreshDatabase;
+
+    private ExceptionHandler $realHandler;
 
     public function test_no_page_returns_a_server_error(): void
     {
@@ -57,6 +60,7 @@ final class EveryPageTest extends MessagingTestCase
         ];
 
         $bad = [];
+        $this->realHandler = $this->app->make(ExceptionHandler::class);
         $this->withoutExceptionHandling();
         foreach ([null, $a, $admin] as $actor) {
             if ($actor) {
@@ -74,8 +78,6 @@ final class EveryPageTest extends MessagingTestCase
                 }
                 $url = preg_replace_callback('#\{(\w+)\??\}#', fn ($m) => (string) ($values[$m[1]] ?? 1), $uri);
                 try {
-                    file_put_contents('C:/laragon/www/crawl.log', $url.'
-', FILE_APPEND);
                     $res = $this->get('/'.ltrim($url, '/'));
                     if (method_exists($res, 'status') && $res->status() >= 500) {
                         $bad[] = ($actor?->name ?? 'guest').' '.$url.' '.$res->status();
@@ -84,11 +86,26 @@ final class EveryPageTest extends MessagingTestCase
                     if ($e instanceof HttpExceptionInterface || $e instanceof AuthenticationException || $e instanceof AuthorizationException || $e instanceof ValidationException) {
                         continue;
                     }
+                    // Domain exceptions that the app deliberately renders as 4xx (RuleViolation 404 for an
+                    // unknown {id}, SubmissionNotFound, ...) are not failures; only real 5xx are.
+                    if ($this->renderedStatus($e) < 500) {
+                        continue;
+                    }
                     $bad[] = ($actor?->name ?? 'guest').' '.$url.' '.get_class($e).': '.substr($e->getMessage(), 0, 200);
                 }
             }
         }
 
         $this->assertSame([], $bad, implode("\n", $bad));
+    }
+
+    /** The status the app's exception handler would answer with for this exception. */
+    private function renderedStatus(\Throwable $e): int
+    {
+        try {
+            return $this->realHandler->render(request(), $e)->getStatusCode();
+        } catch (\Throwable) {
+            return 500;
+        }
     }
 }
