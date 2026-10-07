@@ -169,6 +169,8 @@ final class FinancialsCommandsTest extends InvestmentTestCase
         $this->assertSame(73.2, $mine['trend']['cagr']);
 
         $investor = $this->investor();
+        config(['investment.growth.rounding_minor' => 100]);
+        $this->artisan('investment:snapshot-growth')->assertSuccessful();
         $bySector = $this->ask(new CompanyGrowth($investor->id, 'sector', 2024));
         $agri = collect($bySector['data'])->firstWhere('bucket', 'agriculture');
         $energy = collect($bySector['data'])->firstWhere('bucket', 'energy');
@@ -188,6 +190,54 @@ final class FinancialsCommandsTest extends InvestmentTestCase
         $this->assertSame(1, collect($this->ask(new CompanyGrowth($admin->id, 'sector', 2024, suppress: false))['data'])->firstWhere('bucket', 'energy')['companies']);
         $perCompany = collect($this->ask(new CompanyGrowth($admin->id, 'company'))['data'])->firstWhere('name', 'Agro 1 SARL');
         $this->assertSame(73.2, $perCompany['cagr_pct']);
+    }
+
+    public function test_partner_growth_aggregates_resist_differencing(): void
+    {
+        config(['investment.growth.rounding_minor' => 1_000_000, 'investment.growth.dominance_pct' => 50]);
+        $owners = [];
+        foreach (range(1, 6) as $i) {
+            $owners[$i] = $this->voter("Owner {$i}");
+            $this->companyFor($owners[$i], ['legal_name' => "Co {$i} SARL", 'region' => 'littoral', 'size_band' => $i <= 5 ? 'small' : 'medium'], $i <= 5 ? ['agriculture'] : ['energy']);
+        }
+        // Agriculture: five comparable companies. Region "littoral" also holds a giant (energy, medium).
+        foreach (range(1, 5) as $i) {
+            $this->submit($owners[$i], 2024, 10_400_000 + $i * 100_000, 1_234_567);
+        }
+        $this->submit($owners[6], 2024, 900_000_000, 50_000_000);
+        $this->artisan('investment:snapshot-growth')->assertSuccessful();
+
+        $investor = $this->investor();
+        $agri = collect($this->ask(new CompanyGrowth($investor->id, 'sector', 2024))['data'])->firstWhere('bucket', 'agriculture');
+        // Totals are rounded to the configured unit: one company's exact figure cannot be read off.
+        $this->assertSame(54_000_000, $agri['revenue_total_minor']);
+        $this->assertSame(0, $agri['revenue_total_minor'] % 1_000_000);
+        $this->assertSame(0, $agri['net_profit_total_minor'] % 1_000_000);
+        $this->assertSame(0, $agri['revenue_median_minor'] % 1_000_000);
+
+        // Dominance: one company is > 50 % of the littoral bucket, so it is suppressed for partners.
+        $littoral = collect($this->ask(new CompanyGrowth($investor->id, 'region', 2024))['data'])->firstWhere('bucket', 'littoral');
+        $this->assertTrue($littoral['suppressed']);
+        $this->assertArrayNotHasKey('revenue_total_minor', $littoral);
+
+        // Served from the snapshot, not live: a new submission is invisible to partners until the next run.
+        $late = $this->voter('Late');
+        $this->companyFor($late, ['legal_name' => 'Late SARL', 'region' => 'centre', 'size_band' => 'small'], ['agriculture']);
+        $this->submit($late, 2024, 11_000_000);
+        $this->assertSame(5, collect($this->ask(new CompanyGrowth($investor->id, 'sector', 2024))['data'])->firstWhere('bucket', 'agriculture')['companies']);
+        $this->assertNotNull($this->ask(new CompanyGrowth($investor->id, 'sector', 2024))['meta']['snapshot_at']);
+
+        // Staff keep the live, exact view.
+        $this->assertSame(6, collect($this->ask(new CompanyGrowth($this->admin()->id, 'sector', 2024, suppress: false))['data'])->firstWhere('bucket', 'agriculture')['companies']);
+
+        $this->artisan('investment:snapshot-growth')->assertSuccessful();
+        $this->assertSame(6, collect($this->ask(new CompanyGrowth($investor->id, 'sector', 2024))['data'])->firstWhere('bucket', 'agriculture')['companies']);
+    }
+
+    public function test_the_growth_snapshot_is_scheduled(): void
+    {
+        $events = collect($this->app->make(Schedule::class)->events())->map(fn ($e) => (string) $e->command);
+        $this->assertTrue($events->contains(fn (string $c) => str_contains($c, 'investment:snapshot-growth')));
     }
 
     public function test_yearly_reminders_are_queued_for_companies_without_a_submission(): void
