@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Feature\RevenueSharing;
 
+use App\Models\User;
 use Application\Accounting\Queries\GetFinanceReport;
 use Application\RevenueSharing\Commands\RecordSettlement;
 use Application\RevenueSharing\Commands\SetSplitRule;
 use Application\RevenueSharing\Queries\GetBeneficiaryStatement;
 use Application\RevenueSharing\Queries\GetRevenueShareSummary;
 use Application\RevenueSharing\Services\Balances;
-use App\Models\User;
 use Domain\Shared\Exceptions\RuleViolation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
