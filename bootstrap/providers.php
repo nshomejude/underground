@@ -2,6 +2,7 @@
 
 use App\Providers\AppServiceProvider;
 use App\Providers\HorizonServiceProvider;
+use Infrastructure\Providers\DuesServiceProvider;
 use Shared\Contracts\ContractsServiceProvider;
 use Shared\SharedServiceProvider;
 
@@ -11,5 +12,5 @@ return [
     SharedServiceProvider::class,
     ContractsServiceProvider::class,
     // ERP context providers go below (one line each).
-    Infrastructure\Providers\DuesServiceProvider::class,
+    DuesServiceProvider::class,
 ];
