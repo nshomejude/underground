@@ -1,43 +1,63 @@
-<x-account.shell title="Companies" active="companies">
-    @include('companies.partials.styles')
-    <header class="ac-top"><div><p class="ac-eyebrow">Member Network</p><h1>Company registry</h1></div></header>
+<x-account.shell :title="__('directory.eyebrow')" active="companies">
+    @vite('resources/css/fx/directory.css')
+    <div class="fx-directory">
+        <div class="fx-directory-wrap">
+            <header class="fx-directory-head">
+                <div class="fx-directory-title">
+                    <p class="fx-directory-eyebrow">{{ __('directory.eyebrow') }}</p>
+                    <h1 class="fx-directory-h1">{{ __('directory.title') }}</h1>
+                </div>
+                <p class="fx-directory-lead">{{ __('directory.lead') }}</p>
+            </header>
 
-    <div class="ac-narrow">
-        <form method="GET" action="{{ route('companies.index') }}" class="ac-panel">
-            <div class="co-grid">
-                <label class="co-field">Search<input type="search" name="q" value="{{ $filters['q'] }}" placeholder="Name, city, product"></label>
-                <label class="co-field">Sector
-                    <select name="sector"><option value="">All sectors</option>@foreach ($sectors as $slug => $name)<option value="{{ $slug }}" @selected($filters['sector'] === $slug)>{{ $name }}</option>@endforeach</select>
+            <form method="GET" action="{{ route('companies.index') }}" class="fx-directory-filters" role="search">
+                <label class="fx-directory-field">
+                    <span class="sr-only">{{ __('directory.search_placeholder') }}</span>
+                    <x-icon name="search" />
+                    <input class="fx-directory-input" type="search" name="q" value="{{ $filters['q'] }}" placeholder="{{ __('directory.search_placeholder') }}">
                 </label>
-                <label class="co-field">Region
-                    <select name="region"><option value="">All regions</option>@foreach ($regions as $key => $name)<option value="{{ $key }}" @selected($filters['region'] === $key)>{{ $name }}</option>@endforeach</select>
+                <label>
+                    <span class="sr-only">{{ __('directory.sectors') }}</span>
+                    <select class="fx-directory-select" name="sector"><option value="">{{ __('directory.all_sectors') }}</option>@foreach ($sectors as $slug => $name)<option value="{{ $slug }}" @selected($filters['sector'] === $slug)>{{ $name }}</option>@endforeach</select>
                 </label>
-            </div>
-            @error('region')<p class="co-err">{{ $message }}</p>@enderror
-            <div class="co-actions"><button class="ac-btn ac-fit" type="submit">Filter</button>@if (array_filter($filters))<a href="{{ route('companies.index') }}">Clear</a>@endif</div>
-        </form>
+                <label>
+                    <span class="sr-only">{{ __('directory.location') }}</span>
+                    <select class="fx-directory-select" name="region"><option value="">{{ __('directory.all_regions') }}</option>@foreach ($regions as $key => $name)<option value="{{ $key }}" @selected($filters['region'] === $key)>{{ $name }}</option>@endforeach</select>
+                </label>
+                <button class="fx-directory-btn fx-directory-btn--primary" type="submit">{{ __('directory.search') }}</button>
+                @if (array_filter($filters))<a class="fx-directory-clear" href="{{ route('companies.index') }}">{{ __('directory.clear') }}</a>@endif
+            </form>
+            @error('region')<p class="fx-directory-error">{{ $message }}</p>@enderror
 
-        @if ($page['data'] === [])
-            <div class="ac-panel ac-stack">
-                <div class="ac-ph"><x-icon name="building-2" class="ac-pi" /><h3 class="ac-h3">No companies found</h3></div>
-                <p class="ac-lead">No listed company matches these filters yet.</p>
-            </div>
-        @else
-            <div class="ac-panel ac-stack">
-                <ul class="ac-list">
+            @if ($page['data'] === [])
+                <div class="fx-directory-empty">
+                    <x-icon name="building-2" />
+                    <h2>{{ __('directory.empty_title') }}</h2>
+                    <p class="fx-directory-lead" style="margin:0 auto">{{ __('directory.empty_text') }}</p>
+                </div>
+            @else
+                <ul class="fx-directory-grid">
                     @foreach ($page['data'] as $c)
-                        <li class="ac-row">
-                            <span>
-                                <a href="{{ route('companies.show', $c['slug']) }}" data-company="{{ $c['slug'] }}"><b>{{ $c['name'] }}</b></a><br>
-                                <small class="co-muted">{{ collect([$c['city'], $c['region_name']])->filter()->implode(', ') }}@if ($c['sectors']) · {{ collect($c['sectors'])->pluck('name')->take(3)->implode(', ') }}@endif</small>
-                            </span>
+                        <li>
+                            <article class="fx-directory-card">
+                                <div class="fx-directory-logo">
+                                    @if ($c['logo_url'])<img src="{{ $c['logo_url'] }}" alt="" width="56" height="56" loading="lazy">@else<x-icon name="building-2" />@endif
+                                </div>
+                                <h2 class="fx-directory-name">{{ $c['name'] }}</h2>
+                                <span class="fx-directory-badge"><x-icon name="badge-check" />{{ __('directory.verified') }}</span>
+                                @if ($c['sectors'])<p class="fx-directory-meta">{{ collect($c['sectors'])->pluck('name')->take(2)->implode(', ') }}</p>@endif
+                                <p class="fx-directory-meta">{{ collect([$c['region_name'], $c['city']])->filter()->implode(', ') }}</p>
+                                <a class="fx-directory-link" href="{{ route('companies.show', $c['slug']) }}" data-company="{{ $c['slug'] }}">{{ __('directory.view_profile') }} <x-icon name="arrow-right" /><span class="sr-only">: {{ $c['name'] }}</span></a>
+                            </article>
                         </li>
                     @endforeach
                 </ul>
                 @if ($page['meta']['next_cursor'] ?? null)
-                    <a class="ac-btn ac-fit" href="{{ route('companies.index', array_filter($filters) + ['cursor' => $page['meta']['next_cursor']]) }}">More companies</a>
+                    <div class="fx-directory-more">
+                        <a class="fx-directory-btn fx-directory-btn--outline" href="{{ route('companies.index', array_filter($filters) + ['cursor' => $page['meta']['next_cursor']]) }}">{{ __('directory.more') }} <x-icon name="arrow-right" /></a>
+                    </div>
                 @endif
-            </div>
-        @endif
+            @endif
+        </div>
     </div>
 </x-account.shell>
