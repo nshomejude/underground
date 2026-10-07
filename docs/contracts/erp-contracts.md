@@ -89,6 +89,8 @@ Base branch: `hardening-scale-postgres`. Every ERP agent branches from it and fo
 **Projects (agent 9):**
 - `projects.contribution.confirmed.v1`: `contribution_id, project_id (int), member_id (int|null), amount_minor, currency, intent_id, confirmed_at`
 - `projects.expense.recorded.v1`: `expense_id, project_id, amount_minor, currency, category, recorded_by (int), recorded_at`
+- Additional (agent 9, additive): `projects.project.status_changed.v1`: `project_id (int), from, to, actor_id (int|null)`; `projects.project.funding_goal_reached.v1`: `project_id (int), goal_minor, raised_minor, currency`; `projects.project.funding_changed.v1`, `projects.update.published.v1`, `projects.kpi.reading_recorded.v1`, `projects.beneficiaries.recorded.v1` (audit events, payload includes `project_id`).
+- Contribution confirmation is emitted for online payments and for finance-recorded `manual`/`grant` contributions (`intent_id` is null for the latter). Expenses above `PROJECTS_EXPENSE_SECOND_APPROVAL_MINOR` emit `expense.recorded` only once a second finance admin approves them.
 
 **Companies (agent 3):**
 - `companies.company.registered.v1`: `company_id (int), member_id (int), name, sector_slugs (list), region`

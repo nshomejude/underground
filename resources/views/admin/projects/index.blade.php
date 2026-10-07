@@ -31,6 +31,9 @@
                         </td>
                         <td class="px-4 py-3">
                             <div class="flex items-center justify-end gap-4">
+                                <a href="{{ route('admin.projects.transparency.show', $project->slug->value) }}" class="text-xs font-semibold uppercase tracking-wider text-gold hover:text-gold-bright">
+                                    Funding
+                                </a>
                                 <a href="{{ route('admin.projects.edit', $project->slug->value) }}" class="text-xs font-semibold uppercase tracking-wider text-gold hover:text-gold-bright">
                                     Edit
                                 </a>
