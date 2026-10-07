@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -22,6 +23,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Locale-aware formatting helpers (fr-CM default), see App\Support\Format.
+        Blade::directive('date', fn (string $e): string => "<?php echo e(\\App\\Support\\Format::date({$e})); ?>");
+        Blade::directive('number', fn (string $e): string => "<?php echo e(\\App\\Support\\Format::number({$e})); ?>");
+        Blade::directive('money', fn (string $e): string => "<?php echo e(\\App\\Support\\Format::money({$e})); ?>");
+
         // Backs the `admin` route middleware alias (see bootstrap/app.php):
         // logged-in staff with is_admin=true may pass, everyone else is
         // refused. Guests never reach the Gate check at all — the `auth`
