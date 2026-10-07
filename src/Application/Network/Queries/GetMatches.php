@@ -7,5 +7,6 @@ namespace Application\Network\Queries;
 /** The best matches for a member, highest score first. */
 final readonly class GetMatches
 {
-    public function __construct(public int $viewerId, public int $limit = 24) {}
+    /** @param  string  $surface  where the matches are shown (impressions are logged per surface) */
+    public function __construct(public int $viewerId, public int $limit = 24, public string $surface = 'matches_page') {}
 }
