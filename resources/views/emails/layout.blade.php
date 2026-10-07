@@ -100,7 +100,7 @@
                             </div>
                             <div style="padding-top:12px;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:18px;color:#A9B2A8;">
                                 {{ $footerNote ?? __('documents.email.footer_note') }}<br>
-                                &copy; {{ now()->year }} {{ config('app.legal_name') }}. {{ __('documents.email.rights') }}
+                                &copy; {{ now()->year }} {{ config('app.legal_name') }}. {{ __('documents.email.rights') }} &middot; Powered by <a href="https://opesware.com" style="color:#A9B2A8;text-decoration:none;">opesware.com</a>
                             </div>
                         </td>
                     </tr>
