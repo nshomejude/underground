@@ -31,6 +31,8 @@
         ['key' => 'benefits', 'label' => 'Benefits', 'icon' => 'award', 'route' => 'account.benefits'],
         ['key' => 'opportunities', 'label' => 'Opportunities', 'icon' => 'briefcase', 'route' => 'opportunities.index'],
         ['key' => 'deals', 'label' => 'Deals', 'icon' => 'handshake', 'route' => 'deals.index'],
+        ['key' => 'registration-fee', 'label' => 'Registration fee', 'icon' => 'credit-card', 'route' => 'account.registration-fee.index'],
+        ['key' => 'print-requests', 'label' => 'Printing', 'icon' => 'file-text', 'route' => 'account.print-requests.index'],
     ];
     foreach ($optional as $item) {
         if ($has($item['route'])) {

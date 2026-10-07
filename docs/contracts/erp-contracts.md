@@ -129,6 +129,14 @@ Base branch: `hardening-scale-postgres`. Every ERP agent branches from it and fo
 - `companies.financials.submitted.v1`: `company_id (int), member_id (int|null, the company owner), fiscal_year (int), revenue_minor (int|null), net_profit_minor (int|null), currency, revision (int)`. Emitted again for each corrected revision; consumers keep the highest revision per company and year.
 - Admin audit events (not webhooks): `investment.opportunity.moderated.v1`, `investment.investor.reviewed.v1`, `companies.financials.reviewed.v1`.
 
+**Fees and printing (fees agent A):** fee codes `registration_fee`, `membership_fee`, `certificate_print_security_paper`, `certificate_print_framed`, `card_print`. Payment purposes: `registration` (payable_type `registration_invoice`), `dues` (membership fee, payable_type `dues_invoice`), `certificate_printing` and `card_printing` (payable_type `print_request`). Every payment description contains its fee code.
+- `fees.registration.invoiced.v1`: `invoice_id, member_id (int|null), amount_minor, currency, application_reference, tier`
+- `fees.registration.paid.v1`: `invoice_id, member_id, amount_minor, currency, intent_id`
+- `printing.request.created.v1`: `request_id, member_id (int), document, fee_code, amount_minor, currency`
+- `printing.request.paid.v1`: `request_id, member_id, fee_code, amount_minor, currency, intent_id`
+- `printing.request.status_changed.v1`: `request_id, member_id, from, to, note|null`
+- Audit only (not webhooks): `fees.price.updated.v1` (`fee_code, scope, from_minor, to_minor, currency, actor_id`), `fees.registration.waived.v1` (`invoice_id, member_id, reason`).
+
 **Accounting (agent 10)** consumes: payment succeeded/refunded, dues issued/paid, plan subscription activated, project contribution confirmed and expense recorded. It emits `accounting.entry.posted.v1`: `entry_id, journal, total_minor, currency, source_type, source_id`.
   - Also emitted: `accounting.period.closed.v1` (`period_id, year, month`) and `accounting.audit.recorded.v1` (`action, subject_type, subject_id`).
   - `source_type` is the consumed event type, `manual` or `reversal`. `source_id` is the business id: `intent_id` for payments, `invoice_id`, `subscription_id`, `contribution_id` or `expense_id`.

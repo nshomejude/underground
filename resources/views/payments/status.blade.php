@@ -10,7 +10,7 @@
         <div class="ac-panel ac-stack" id="payment-status" data-poll-url="{{ route('payments.status.poll', $payment['id']) }}" data-open="{{ $open ? '1' : '0' }}">
             <div class="ac-ph">
                 <x-icon name="credit-card" class="ac-pi" />
-                <h3 class="ac-h3">{{ number_format($payment['amount_minor'], 0, '.', ' ') }} {{ $payment['currency'] }}</h3>
+                <h3 class="ac-h3">{{ \Shared\Money\Money::format($payment['amount_minor'], $payment['currency']) }}</h3>
             </div>
 
             <ul class="ac-list">

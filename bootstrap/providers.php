@@ -14,6 +14,7 @@ use Infrastructure\Providers\OpportunitiesServiceProvider;
 use Infrastructure\Projects\ProjectsServiceProvider;
 use Infrastructure\Providers\AccountingServiceProvider;
 use Infrastructure\Providers\RevenueSharingServiceProvider;
+use Infrastructure\Providers\FeesServiceProvider;
 use Shared\Contracts\ContractsServiceProvider;
 use Shared\SharedServiceProvider;
 
@@ -35,4 +36,5 @@ return [
     ProjectsServiceProvider::class,
     AccountingServiceProvider::class,
     RevenueSharingServiceProvider::class,
+    FeesServiceProvider::class,
 ];

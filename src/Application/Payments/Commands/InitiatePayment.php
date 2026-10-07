@@ -11,7 +11,7 @@ namespace Application\Payments\Commands;
  */
 final readonly class InitiatePayment
 {
-    public const PURPOSES = ['dues', 'plan_subscription', 'project_contribution', 'donation'];
+    public const PURPOSES = ['dues', 'plan_subscription', 'project_contribution', 'donation', 'registration', 'certificate_printing', 'card_printing'];
 
     public const CHANNELS = ['mtn_momo', 'orange_money'];
 

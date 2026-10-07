@@ -16,7 +16,7 @@ use Shared\Api\OpenApi\Registry;
 /**
  * Investment context (ERP agent 11): funding rounds and data rooms, verified investors, annual company
  * financials and growth analytics. Registers routes, scopes, webhook events, OpenAPI operations, the
- * yearly reminder schedule and the admin nav entries.
+ * yearly reminder schedule.
  */
 final class InvestmentServiceProvider extends ServiceProvider
 {

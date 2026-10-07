@@ -77,7 +77,7 @@ final class DuesApiAdminTest extends DuesTestCase
 
     public function test_admin_manages_schedules_issues_waives_and_exports(): void
     {
-        $admin = User::factory()->create(['is_admin' => true]);
+        $admin = User::factory()->create(['is_admin' => true, 'is_finance' => true]); // dues pages sit behind the finance gate
         $alice = $this->member('Alice', 'corporate-affiliate');
 
         $this->actingAs($alice)->get(route('admin.dues.index'))->assertForbidden();

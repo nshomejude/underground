@@ -27,7 +27,7 @@
             @php($status = $invoice->displayStatus())
             <section class="ac-panel" style="--i:{{ $loop->iteration }}" aria-labelledby="inv-{{ $invoice->id }}">
                 <p class="ac-eyebrow">{{ $invoice->number }}</p>
-                <h2 id="inv-{{ $invoice->id }}">{{ $invoice->year }} dues: {{ number_format($invoice->amount_minor, 0, '.', ' ') }} {{ $invoice->currency }}</h2>
+                <h2 id="inv-{{ $invoice->id }}">{{ $invoice->year }} dues: {{ \Shared\Money\Money::format($invoice->amount_minor, $invoice->currency) }}</h2>
                 <p><span class="pl-status pl-status-{{ $status }}">{{ ucfirst($status) }}</span></p>
                 <p class="ac-lead">
                     Due {{ $invoice->due_date->format('j M Y') }}
@@ -45,7 +45,7 @@
                             <option value="mtn_momo">MTN Mobile Money</option>
                             <option value="orange_money">Orange Money</option>
                         </select>
-                        <button type="submit" class="ac-btn">Pay {{ number_format($invoice->amount_minor, 0, '.', ' ') }} {{ $invoice->currency }}</button>
+                        <button type="submit" class="ac-btn">Pay {{ \Shared\Money\Money::format($invoice->amount_minor, $invoice->currency) }}</button>
                     </form>
                 @endif
             </section>

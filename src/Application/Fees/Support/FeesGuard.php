@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Application\Fees\Support;
+
+use App\Models\User;
+use Domain\Shared\Exceptions\RuleViolation;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+
+/** Authorisation and the audit trail for the fees context. */
+final class FeesGuard
+{
+    public function assertAdmin(int $actorId): User
+    {
+        $user = User::query()->find($actorId);
+        if ($user === null || ! $user->is_admin) {
+            throw RuleViolation::forbidden('Only staff may do this.');
+        }
+
+        return $user;
+    }
+
+    /** Refunds move money: the finance gate (defined by the Payments context) applies. */
+    public function assertFinance(int $actorId): User
+    {
+        $user = $this->assertAdmin($actorId);
+        if (! Gate::forUser($user)->allows('finance')) {
+            throw RuleViolation::forbidden('Only finance staff may refund.');
+        }
+
+        return $user;
+    }
+
+    public function history(string $subjectType, string|int $subjectId, string $action, ?string $from, ?string $to, ?int $actorId, ?string $note = null): void
+    {
+        DB::table('fee_history')->insert([
+            'subject_type' => $subjectType,
+            'subject_id' => (string) $subjectId,
+            'action' => $action,
+            'from_value' => $from,
+            'to_value' => $to,
+            'actor_id' => $actorId,
+            'note' => $note === null ? null : mb_substr($note, 0, 500),
+            'created_at' => now(),
+        ]);
+    }
+}

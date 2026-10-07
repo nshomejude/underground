@@ -7,6 +7,7 @@ namespace App\Models;
 use Database\Factories\MembershipPlanFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Shared\Money\Money;
 
 final class MembershipPlan extends Model
 {
@@ -65,6 +66,11 @@ final class MembershipPlan extends Model
     {
         if (! $this->hasPrice()) {
             return 'By application';
+        }
+
+        // FCFA plans carry whole francs in price_minor: one shared format ("10 000 FCFA").
+        if ($this->currency === 'XAF' && $this->price_minor !== null) {
+            return Money::format((int) $this->price_minor);
         }
 
         $amount = $this->price_cents % 100 === 0

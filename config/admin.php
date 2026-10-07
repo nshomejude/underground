@@ -48,6 +48,8 @@ return [
         ['group' => 'Members & Dues', 'label' => 'Membership Plans', 'route' => 'admin.plans.index', 'icon' => 'gem'],
         ['group' => 'Members & Dues', 'label' => 'Plan Requests', 'route' => 'admin.plan-requests.index', 'icon' => 'credit-card'],
         ['group' => 'Members & Dues', 'label' => 'Dues', 'route' => 'admin.dues.index', 'icon' => 'credit-card'],
+        ['group' => 'Members & Dues', 'label' => 'Fees', 'route' => 'admin.fees.index', 'icon' => 'coins'],
+        ['group' => 'Members & Dues', 'label' => 'Print requests', 'route' => 'admin.print-requests.index', 'icon' => 'library'],
 
         ['group' => 'Governance', 'label' => 'Motions', 'route' => 'admin.motions.index', 'icon' => 'check-circle'],
         ['group' => 'Governance', 'label' => 'Proposals', 'route' => 'admin.proposals.index', 'icon' => 'file-text'],

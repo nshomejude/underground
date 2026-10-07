@@ -19,7 +19,7 @@ final class PaymentPagesTest extends PaymentsTestCase
         $id = $this->initiate($payer);
 
         $this->actingAs($payer)->get("/payments/{$id}")
-            ->assertOk()->assertSee('5 000 XAF')->assertSee('Approve the payment on your phone')->assertDontSee('677123456');
+            ->assertOk()->assertSee('5 000 FCFA')->assertSee('Approve the payment on your phone')->assertDontSee('677123456');
         $this->getJson("/payments/{$id}/poll")->assertOk()->assertJsonPath('data.status', 'processing');
 
         FakeGateway::settle('fake-'.$id, ProviderStatus::SUCCEEDED);
