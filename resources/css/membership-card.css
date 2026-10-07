@@ -4,8 +4,8 @@
  * An ID-1 (85.6 x 54 mm, 1.586:1) credential rendered as a physical object.
  * Everything is sized in container-query units (cqw = 1% of the card's own
  * width) so the card scales as one piece at any width, with a floor on text
- * so it stays legible on a phone. Three tiers share one chassis and differ
- * by finish: Sovereign (platinum), Principal (gold), Corporate (bronze).
+ * so it stays legible on a phone. Every tier shares one chassis; the finish
+ * follows the tier's access level: platinum (3), gold (2), bronze (1).
  */
 
 .mc {
@@ -14,7 +14,7 @@
 
 /* -- finishes -------------------------------------------------------------- */
 
-.mc-tier-sovereign {
+.mc-tier-platinum {
     --mc-foil-a: #7d7a73;
     --mc-foil-b: #fbf8f1;
     --mc-foil-c: #c9c4b8;
@@ -24,7 +24,7 @@
     --mc-base-2: #0c0b0e;
 }
 
-.mc-tier-principal {
+.mc-tier-gold {
     --mc-foil-a: #6b5427;
     --mc-foil-b: #fff1c9;
     --mc-foil-c: #c9a25a;
@@ -34,7 +34,7 @@
     --mc-base-2: #101012;
 }
 
-.mc-tier-corporate {
+.mc-tier-bronze {
     --mc-foil-a: #5d4630;
     --mc-foil-b: #f0d9b8;
     --mc-foil-c: #b98d5a;

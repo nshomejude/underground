@@ -12,7 +12,7 @@
             An account lets you sign in to track a membership application and, once approved,
             carry your permanent membership card. Registering does not itself grant membership
             &mdash; see <a href="{{ route('membership.index') }}" class="text-gold underline decoration-gold/40 underline-offset-4 hover:text-gold-bright">Membership</a>
-            to apply for a vetted tier.
+            to apply for a membership category.
         </p>
 
         <form method="POST" action="{{ route('register') }}" novalidate class="flex flex-col gap-6">

@@ -32,7 +32,7 @@
         <dl class="grid grid-cols-1 gap-x-8 gap-y-4 text-sm sm:grid-cols-2">
             <div class="flex flex-col gap-1">
                 <dt class="text-xs uppercase tracking-wide text-muted">Tier</dt>
-                <dd class="text-body">{{ $application->tier->value }}</dd>
+                <dd class="text-body">{{ collect($tiers)->first(fn ($t) => $t->slug->value === $application->tier->value)?->name ?? $application->tier->value }}</dd>
             </div>
             <div class="flex flex-col gap-1">
                 <dt class="text-xs uppercase tracking-wide text-muted">Email</dt>
@@ -62,6 +62,25 @@
             <span class="text-xs uppercase tracking-wide text-muted">Statement</span>
             <p class="whitespace-pre-line text-sm leading-relaxed text-body">{{ $application->statement }}</p>
         </div>
+
+        @php
+            $tierOptions = collect($tiers)->mapWithKeys(fn ($t) => [$t->slug->value => $t->name.($t->selfApply ? '' : ' (admin-assigned)')])->all();
+        @endphp
+
+        @if ($application->status()->value !== 'declined')
+            <form method="POST" action="{{ route('admin.applications.tier', $application->reference->value) }}" class="flex flex-wrap items-end gap-3 border-t border-hairline pt-6">
+                @csrf
+                <div class="flex min-w-[16rem] flex-col gap-1.5">
+                    <label for="tier" class="text-[13px] font-medium text-body">Membership tier</label>
+                    <select name="tier" id="tier" required class="rounded-adm border border-hairline bg-surface px-3 py-2 text-sm text-cream focus:border-gold focus:outline-none focus:ring-2 focus:ring-gold/25">
+                        @foreach ($tierOptions as $slug => $label)
+                            <option value="{{ $slug }}" @selected($application->tier->value === $slug)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <x-button type="submit" variant="secondary">Change tier</x-button>
+            </form>
+        @endif
 
         @unless ($application->status()->isTerminal())
             <div class="flex flex-wrap gap-3 border-t border-hairline pt-6">

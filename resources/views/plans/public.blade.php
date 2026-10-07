@@ -1,11 +1,11 @@
-<x-layout title="Membership plans" description="Compare the three FECAPME membership tiers: card, directory, connections, voting and forums. Every tier: 10 000 FCFA registration and 50 000 FCFA per year.">
+<x-layout title="Membership plans" description="Compare the FECAPME membership categories: card, directory, connections, voting and forums. Every tier: 10 000 FCFA registration and 50 000 FCFA per year.">
     <section class="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
         <x-section-heading tag="h1" eyebrow="Membership">
             Membership plans
         </x-section-heading>
 
         <p class="max-w-2xl text-base leading-relaxed text-body">
-            Three tiers, each with its own card. Membership is by application and reviewed personally,
+            One plan per membership category, each with its own certificate and card. Membership is by application and reviewed,
             so there is no public checkout: terms are agreed with approved members.
         </p>
 

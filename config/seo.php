@@ -63,7 +63,7 @@ return [
         'sectors.index' => 'The six sectors FECAPME serves: government, energy, infrastructure, defense and security, technology, and finance and investments.',
         'engagement-models.index' => 'Four ways to engage FECAPME: advisory retainers, project engagements, government affairs support and crisis management.',
         'global-reach' => 'FECAPME’s global reach: headquarters in Washington, D.C. with offices in Douala, Abidjan, Lagos and Paris serving North America, Africa and Europe.',
-        'membership.index' => 'FECAPME membership tiers for sovereign partners, principals and corporate affiliates, reviewed personally by a partner before any tier is granted.',
+        'membership.index' => 'FECAPME membership categories for micro and small enterprises, startups, companies, cooperatives and institutional partners, each with its own membership certificate.',
         'membership.cards' => 'A preview of the FECAPME membership cards extended to approved members.',
         'inquiries.create' => 'Submit a confidential inquiry to FECAPME. A partner reviews every inquiry personally and nothing you share leaves the firm.',
     ],

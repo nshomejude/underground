@@ -6,7 +6,7 @@
 @endphp
 
 <x-admin.field name="name" label="Name" :value="$plan->name" />
-<x-admin.field name="slug" label="Slug" :value="$plan->slug" placeholder="principal-circle" />
+<x-admin.field name="slug" label="Slug" :value="$plan->slug" placeholder="standard-company" />
 <x-admin.field name="tagline" label="Tagline" :value="$plan->tagline" :required="false" />
 
 <div class="flex flex-col gap-1.5">

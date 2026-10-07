@@ -124,9 +124,9 @@
                 <p class="ac-eyebrow">Membership</p>
                 <h2 id="h-card">You're not yet a member</h2>
                 <p class="ac-lead">
-                    FECAPME extends three vetted tiers to governments, principals, and corporate
-                    institutions. There is no public checkout &mdash; every application is reviewed by a
-                    partner before a tier is granted. Once approved, your permanent membership card will
+                    FECAPME offers membership to micro and small enterprises, startups, companies,
+                    cooperatives and institutional partners. Every application is reviewed by the
+                    federation before membership is granted. Once approved, your permanent membership card will
                     appear here.
                 </p>
                 <a href="{{ route('membership.index') }}" class="ac-btn ac-btn-solid ac-fit">Explore Membership <x-icon name="plus" /></a>

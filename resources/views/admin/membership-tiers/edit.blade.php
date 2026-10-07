@@ -7,7 +7,9 @@
         <x-admin.field name="slug" label="Slug" :value="$tier->slug->value" />
         <x-admin.textarea-field name="audience" label="Audience" rows="3" :value="$tier->audience" />
         <x-admin.select-field name="icon" label="Icon" :options="\App\Support\IconLibrary::NAMES" :value="$tier->icon" />
+        <x-admin.field name="certificate_title" label="Certificate title" :value="$tier->certificateTitle" placeholder="{{ $tier->certificateTitle() }}" />
         <x-admin.field name="position" label="Position" type="number" :value="$tier->position" />
+        <x-admin.checkbox-field name="self_apply" label="Open to public applications (untick for admin-assigned tiers such as Honorary/Special)" :checked="$tier->selfApply" />
 
         <div class="flex items-center gap-4 pt-2">
             <x-button variant="primary" type="submit">Save Changes</x-button>

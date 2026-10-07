@@ -3,7 +3,7 @@
         <div>
             <p class="ac-eyebrow">Member Area</p>
             <h1>Membership plans</h1>
-            <p class="ac-sub">Compare the three tiers and ask to move up.</p>
+            <p class="ac-sub">Compare the membership categories and ask to move up.</p>
         </div>
         @if ($isMember)
             <a href="{{ route('plans.requests') }}" class="ac-btn">My requests</a>

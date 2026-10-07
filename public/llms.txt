@@ -16,7 +16,7 @@ General contact: info@fecapme.example | +1-571-508-9170
 
 ## Working with FECAPME
 - [Confidential inquiry](https://fecapme.example/confidential-inquiry): the secure channel for new mandates, reviewed personally by a partner
-- [Membership](https://fecapme.example/membership): vetted tiers for sovereign partners, principals and corporate affiliates
+- [Membership](https://fecapme.example/membership): membership categories for micro/small enterprises, startups, companies, cooperatives and institutional partners
 - [Contact](https://fecapme.example/contact): offices and departmental mailboxes (partnerships, proposals, projects, media, policy, business)
 
 ## Optional

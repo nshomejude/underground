@@ -40,10 +40,11 @@
     $flipId = 'membership-card-'.\Illuminate\Support\Str::random(10);
     $uvId = 'membership-card-uv-'.\Illuminate\Support\Str::random(10);
 
-    $finish = match ($tier->slug->value) {
-        'sovereign-partner' => 'sovereign',
-        'corporate-affiliate' => 'corporate',
-        default => 'principal',
+    // Finish follows the tier's access level: 3 platinum, 2 gold, 1 bronze.
+    $finish = match ((int) config('network.tier_ranks.'.$tier->slug->value, 1)) {
+        3 => 'platinum',
+        2 => 'gold',
+        default => 'bronze',
     };
 
     $since = strtoupper($issuedOn->format('M Y'));
@@ -101,7 +102,7 @@
                 @endforeach
             </svg>
 
-            @if ($finish === 'sovereign')
+            @if ($finish === 'platinum')
                 <svg class="mc-motif" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">
                     <circle cx="100" cy="100" r="92" /><circle cx="100" cy="100" r="76" />
                     @for ($i = 0; $i < 36; $i++)
@@ -109,7 +110,7 @@
                         <line x1="{{ round(100 + 80 * cos($a), 2) }}" y1="{{ round(100 + 80 * sin($a), 2) }}" x2="{{ round(100 + 88 * cos($a), 2) }}" y2="{{ round(100 + 88 * sin($a), 2) }}" />
                     @endfor
                 </svg>
-            @elseif ($finish === 'corporate')
+            @elseif ($finish === 'bronze')
                 <svg class="mc-motif" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">
                     @for ($i = 0; $i <= 8; $i++)
                         <line x1="0" y1="{{ $i * 25 }}" x2="200" y2="{{ $i * 25 }}" /><line x1="{{ $i * 25 }}" y1="0" x2="{{ $i * 25 }}" y2="200" />

@@ -53,7 +53,7 @@
                         <option value="{{ $rank }}" @selected($tier === $rank)>{{ $label }}</option>
                     @endforeach
                 </select>
-                <p class="vt-hint" id="mt-tier-hint">Principal Circle and above can vote on motions limited to that tier; "All members" means every verified member.</p>
+                <p class="vt-hint" id="mt-tier-hint">Level 2 members (Standard Company, Cooperative/Association) and above can vote on motions limited to that level; "All members" means every verified member.</p>
                 @error('min_tier_rank')<p class="vt-err">{{ $message }}</p>@enderror
             </div>
         </div>

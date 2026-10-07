@@ -135,7 +135,7 @@
                     ['label' => 'Metrics', 'description' => 'Update the headline metrics shown to members.', 'route' => 'admin.metrics.index', 'icon' => 'target'],
                     ['label' => 'Engagement Models', 'description' => 'Curate the ways members engage with the network.', 'route' => 'admin.engagement-models.index', 'icon' => 'handshake'],
                     ['label' => 'Pillars', 'description' => 'Manage the organization\'s foundational pillars.', 'route' => 'admin.pillars.index', 'icon' => 'landmark'],
-                    ['label' => 'Membership Tiers', 'description' => 'Manage the vetted tiers shown on /membership.', 'route' => 'admin.membership-tiers.index', 'icon' => 'flag'],
+                    ['label' => 'Membership Tiers', 'description' => 'Manage the membership categories, certificate titles and which are open to applications.', 'route' => 'admin.membership-tiers.index', 'icon' => 'flag'],
                     ['label' => 'Team', 'description' => 'Manage the leadership bios shown on /team.', 'route' => 'admin.team.index', 'icon' => 'users'],
                     ['label' => 'Partners', 'description' => 'Manage the partner categories shown on /partners.', 'route' => 'admin.partners.index', 'icon' => 'building-2'],
                     ['label' => 'Portfolio', 'description' => 'Manage the past engagements shown on /portfolio.', 'route' => 'admin.portfolio.index', 'icon' => 'check-circle'],

@@ -7,7 +7,7 @@
         <p class="max-w-2xl text-base leading-relaxed text-body">
             Every application that clears review is issued a permanent FECAPME membership
             card &mdash; carried, never advertised. Shown below is one illustrative card per
-            vetted tier. Select "View Back" on a card to see its verification face.
+            membership category. Select "View Back" on a card to see its verification face.
         </p>
 
         <div class="grid gap-16 sm:grid-cols-1 lg:grid-cols-3 lg:gap-10">
@@ -26,9 +26,9 @@
         </div>
 
         <p class="max-w-2xl text-xs leading-relaxed text-muted">
-            Illustrative data only. No application on this page corresponds to a real member,
-            institution, or government &mdash; see <a href="{{ route('membership.index') }}" class="text-gold underline decoration-gold/40 underline-offset-4 hover:text-gold-bright">Membership</a>
-            to apply for one of the three vetted tiers.
+            Illustrative data only. No card on this page corresponds to a real member or
+            organisation &mdash; see <a href="{{ route('membership.index') }}" class="text-gold underline decoration-gold/40 underline-offset-4 hover:text-gold-bright">Membership</a>
+            to apply for the membership category that fits you.
         </p>
     </section>
 </x-layout>

@@ -5,9 +5,10 @@
         </x-section-heading>
 
         <p class="max-w-2xl text-base leading-relaxed text-body">
-            FECAPME extends three vetted tiers to governments, principals, and corporate
-            institutions. There is no public checkout &mdash; every application is reviewed by a partner
-            before a tier is granted.
+            FECAPME welcomes micro and small enterprises, startups, established companies,
+            cooperatives and institutional partners. Choose the membership category that fits you;
+            every application is reviewed by the federation before membership is granted. Each
+            category comes with its own membership certificate.
         </p>
 
         <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -31,7 +32,7 @@
         </div>
 
         <div class="flex flex-col gap-4 border-t border-border pt-8 sm:flex-row sm:items-center sm:justify-between">
-            <p class="text-sm text-body">Curious what membership itself looks like once granted? You can also <a href="{{ route('plans.public') }}" class="text-gold underline decoration-gold/40 underline-offset-4 hover:text-gold-bright">compare the three plans side by side</a>.</p>
+            <p class="text-sm text-body">Curious what membership itself looks like once granted? You can also <a href="{{ route('plans.public') }}" class="text-gold underline decoration-gold/40 underline-offset-4 hover:text-gold-bright">compare the membership categories side by side</a>.</p>
             <x-button variant="secondary" href="{{ route('membership.cards') }}" class="w-fit">
                 View Sample Membership Cards
                 <x-icon name="chevron-right" class="h-3.5 w-3.5" />

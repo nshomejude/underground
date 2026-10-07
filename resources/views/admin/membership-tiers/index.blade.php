@@ -21,7 +21,7 @@
                 @forelse ($tiers as $tier)
                     <tr class="border-b border-hairline transition-colors last:border-b-0 hover:bg-surface-raised">
                         <td class="px-4 py-3 text-muted">{{ $tier->position }}</td>
-                        <td class="px-4 py-3 text-cream">{{ $tier->name }}</td>
+                        <td class="px-4 py-3 text-cream">{{ $tier->name }}<span class="block text-xs text-muted">{{ $tier->certificateTitle() }} &middot; rank {{ (int) config('network.tier_ranks.'.$tier->slug->value, 1) }}{{ $tier->selfApply ? '' : ' · admin-assigned only' }}</span></td>
                         <td class="px-4 py-3 text-body">{{ $tier->audience }}</td>
                         <td class="px-4 py-3">
                             <span class="inline-flex items-center gap-1.5 text-body">

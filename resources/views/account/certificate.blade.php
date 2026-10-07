@@ -58,7 +58,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <x-seo-head title="Certificate of Membership" description="Your FECAPME certificate of membership." :site-setting="app(\Domain\Content\Repositories\SiteSettingRepository::class)->current()" />
+    <x-seo-head :title="$certificateTitle" description="Your FECAPME membership certificate." :site-setting="app(\Domain\Content\Repositories\SiteSettingRepository::class)->current()" />
 
     @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
         @fonts
@@ -97,6 +97,7 @@
         .lead { font:500 11pt 'Instrument Sans'; letter-spacing:.32em; text-transform:uppercase; color:var(--label); margin:1mm 0 0; }
         .name { font:500 36pt/1.1 'Playfair Display',serif; font-style:italic; margin:2mm 0 0; color:var(--ink); max-width:210mm; }
         .name.long { font-size:25pt; }
+        .cert h1.long { font-size:24pt; }
         .name::after { content:""; display:block; width:150mm; height:.3mm; margin:1.5mm auto 0; background:linear-gradient(90deg,transparent,var(--gold),transparent); }
         .body { font:400 11.5pt/1.5 'Instrument Sans'; max-width:170mm; margin:2.5mm 0 0; }
         .body strong { font-family:'Playfair Display',serif; font-size:13pt; letter-spacing:.04em; }
@@ -180,7 +181,7 @@
 
                 <div class="content">
                     <p class="brand"><b>FECAPME</b></p>
-                    <h1 class="foil">Certificate of Membership</h1>
+                    <h1 class="foil{{ mb_strlen($certificateTitle) > 34 ? ' long' : '' }}">{{ $certificateTitle }}</h1>
                     <div class="orn"><i></i><s></s><i></i></div>
                     <p class="lead">This certifies that</p>
                     <div class="name{{ $longName ? ' long' : '' }}">{{ $holder }}</div>
@@ -215,7 +216,7 @@
             </div>
         </div>
     </main>
-    <p class="cert-note">Certificate of Membership for {{ $holder }}, {{ $tierName }}. Serial {{ $certificate->serial }}, valid through {{ $through }}. Anyone can verify it by scanning the QR code.</p>
+    <p class="cert-note">{{ $certificateTitle }} for {{ $holder }}, {{ $tierName }}. Serial {{ $certificate->serial }}, valid through {{ $through }}. Anyone can verify it by scanning the QR code.</p>
 
     <script>
         (function () {
