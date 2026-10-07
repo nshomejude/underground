@@ -4,9 +4,12 @@
 <meta charset="utf-8">
 <title>Petition record {{ $serial }}</title>
 <style>
-    @page { margin: 28mm 20mm; }
+    @page { margin: 26mm 20mm 22mm; }
     body { font-family: DejaVu Sans, sans-serif; font-size: 10.5pt; color: #1b1b1b; }
-    h1 { font-size: 20pt; margin: 0 0 4mm; color: #0b3d2e; }
+    .rule { position: fixed; left: -12mm; right: -12mm; top: -18mm; bottom: -14mm; border: 1.6mm solid #003726; }
+    .rule-in { position: fixed; left: -9mm; right: -9mm; top: -15mm; bottom: -11mm; border: 0.5mm solid #c98d18; }
+    .emblem { width: 18mm; height: 18mm; float: left; margin-right: 4mm; }
+    h1 { font-family: DejaVu Serif, serif; font-size: 20pt; margin: 0 0 4mm; color: #003726; }
     .eyebrow { font-size: 8pt; letter-spacing: 2px; text-transform: uppercase; color: #8a6d2f; }
     table.meta { width: 100%; border-collapse: collapse; margin: 6mm 0; }
     table.meta td { padding: 2mm 3mm; border-bottom: 1px solid #ddd; vertical-align: top; }
@@ -20,7 +23,10 @@
 </style>
 </head>
 <body>
+    <div class="rule"></div><div class="rule-in"></div>
     <img class="qr" src="{{ $qrSvg }}" alt="QR code">
+    @php($emblem = \App\Services\Certificates\MembershipCertificateSheet::art()['emblem'])
+    @if ($emblem)<img class="emblem" src="{{ $emblem }}" alt="FECAPME">@endif
     <div class="eyebrow">{{ config('app.legal_name') }} · Petition record certificate</div>
     <h1>{{ $petition->title }}</h1>
     <p>{{ $petition->summary }}</p>
