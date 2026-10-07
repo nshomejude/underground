@@ -115,6 +115,13 @@ Base branch: `hardening-scale-postgres`. Every ERP agent branches from it and fo
   - API scopes: `accounting:read` and `accounting:write`. They are for finance staff only, live in `api.staff_scopes` (not `api.scopes`) and are checked by the `accounting.key` middleware.
   - Posting rules, the logical-account map (SYSCOHADA/SYCEBNL) and the Sage export layout are in `docs/accounting/README.md`.
 
+**Revenue sharing (FECAPME / Opesware, `RevenueSharing` context)** consumes `payments.payment.succeeded.v1` and `payments.payment.refunded.v1`, keyed on `purpose` (`registration`, `dues`, `plan_subscription` → operator 72 %; `certificate_printing`, `card_printing` → operator 100 %; `project_contribution`, `donation` and unknown purposes → FECAPME 100 %, unknown flagged `unmapped`). It emits:
+  - `revenue_share.allocation.recorded.v1`: `source_event_id, kind (allocation|reversal), intent_id, purpose, channel (mtn|orange|manual), gross_minor (int, negative for a refund), currency, occurred_on, unmapped (bool), member_id (int|null), shares (list of {beneficiary, amount_minor (int), percent_bp (int), rule_id|null})`
+  - `revenue_share.settlement.recorded.v1`: `settlement_id, beneficiary, amount_minor (int), currency, settled_on, method (bank|mtn|orange|cash), reference`
+  - `revenue_share.rule.changed.v1`: `rule_id, purpose, effective_from, shares ({beneficiary: percent_bp})`
+  - Ledger: allocation Dr `operator_revenue_share` / Cr `opesware_payable` (reversal mirrored); settlement Dr `opesware_payable` / Cr `bank|mtn_clearing|orange_clearing|cash`. Source types are the two event types above.
+  - API scopes `revenue_share:read` / `revenue_share:write` are staff scopes (`api.staff_scopes`), checked by the `revenue_share.key` middleware (finance gate, or an operator user for reads).
+
 ## 5. Definition of done (production-ready)
 
 - [ ] Domain rules unit-tested.
