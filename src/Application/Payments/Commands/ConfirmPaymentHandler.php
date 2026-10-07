@@ -85,7 +85,9 @@ final readonly class ConfirmPaymentHandler
             return;
         }
 
-        $amountMatches = $status->amountMinor === null || $status->amountMinor === $intent->amountMinor;
+        // A provider that does not report the amount cannot prove the payer paid in full:
+        // never credit on a missing amount (Orange reports the amount it was queried with).
+        $amountMatches = $status->amountMinor !== null && $status->amountMinor === $intent->amountMinor;
         $currencyMatches = $status->currency === null || strtoupper($status->currency) === $intent->currency;
 
         if (! $amountMatches || ! $currencyMatches) {

@@ -173,6 +173,20 @@ final class PaymentLifecycleTest extends PaymentsTestCase
         $this->assertSame('amount_mismatch', DB::table('reconciliation_exceptions')->where('intent_id', $id)->value('kind'));
     }
 
+    public function test_a_success_without_a_provider_amount_is_not_credited(): void
+    {
+        $id = $this->initiate(User::factory()->create());
+        FakeGateway::settle('fake-'.$id, ProviderStatus::SUCCEEDED);
+        // Simulate MTN omitting amount/currency in its status body.
+        $key = 'payments:fake:fake-'.$id;
+        \Illuminate\Support\Facades\Cache::put($key, ['amount' => null, 'currency' => null] + \Illuminate\Support\Facades\Cache::get($key), now()->addDay());
+
+        $this->notify($id)->assertOk();
+
+        $this->assertSame('processing', $this->intentRow($id)->status);
+        $this->assertSame('amount_mismatch', DB::table('reconciliation_exceptions')->where('intent_id', $id)->value('kind'));
+    }
+
     public function test_stale_intents_expire_and_late_successes_are_flagged(): void
     {
         $id = $this->initiate(User::factory()->create());
