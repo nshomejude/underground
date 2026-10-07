@@ -98,6 +98,24 @@ final class DemoDataSeeder extends Seeder
             return;
         }
 
+        // The seeder acts as staff programmatically; admin 2FA is a login-time control, so it is
+        // relaxed for this process only and restored afterwards. Queued listeners run inline so the
+        // outbox chain (payment -> dues/projects -> ledger/revenue share/analytics) completes here.
+        $previous = [config('auth.require_admin_two_factor'), config('queue.default')];
+        config(['auth.require_admin_two_factor' => false, 'queue.default' => 'sync']);
+
+        try {
+            $this->seedAll($bus);
+        } finally {
+            config(['auth.require_admin_two_factor' => $previous[0], 'queue.default' => $previous[1]]);
+            Auth::guard()->forgetUser();
+        }
+
+        $this->command?->info('Demo data seeded. Log in as '.self::OWNER_EMAIL.' / '.self::PASSWORD.' or admin@underground.example.');
+    }
+
+    private function seedAll(CommandBus $bus): void
+    {
         $this->bus = $bus;
         $this->baseline();
         config(['payments.default' => 'fake', 'payments.channels' => ['mtn_momo' => null, 'orange_money' => null]]);
@@ -123,9 +141,6 @@ final class DemoDataSeeder extends Seeder
         $this->accounting($admin);
         $this->revenueShare($admin, $operator);
         $this->relay();
-
-        Auth::guard()->forgetUser();
-        $this->command?->info('Demo data seeded. Log in as '.self::OWNER_EMAIL.' / '.self::PASSWORD.' or admin@underground.example.');
     }
 
     /** Reference data the demo depends on (tiers, sectors, plans, admin). */
