@@ -22,6 +22,7 @@
         ['key' => 'plans', 'label' => 'Plans & Upgrade', 'icon' => 'gem', 'route' => 'plans.index'],
         ['key' => 'dues', 'label' => 'Dues', 'icon' => 'credit-card', 'route' => 'account.dues.index'],
         ['key' => 'api', 'label' => 'API & Webhooks', 'icon' => 'key-round', 'route' => 'account.api'],
+        ['key' => 'payments', 'label' => 'Payments', 'icon' => 'credit-card', 'route' => 'account.payments'],
     ];
     foreach ($optional as $item) {
         if ($has($item['route'])) {
