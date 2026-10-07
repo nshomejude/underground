@@ -1,14 +1,14 @@
-<x-layout title="Reset Password">
+<x-layout :title="__('auth_pages.reset.title')">
     <section class="mx-auto flex max-w-md flex-col gap-10 px-4 py-16 sm:px-6 lg:py-24">
-        <a href="{{ url('/') }}" class="mx-auto inline-flex" aria-label="FECAPME home">
+        <a href="{{ url('/') }}" class="mx-auto inline-flex" aria-label="{{ __('auth_pages.home') }}">
             <x-seal :size="112" />
         </a>
-        <x-section-heading tag="h1" eyebrow="Member Account">
-            Reset Password
+        <x-section-heading tag="h1" :eyebrow="__('auth_pages.eyebrow')">
+            {{ __('auth_pages.reset.title') }}
         </x-section-heading>
 
         <p class="text-sm leading-relaxed text-body">
-            Choose a new password for your account.
+            {{ __('auth_pages.reset.intro') }}
         </p>
 
         @if ($errors->has('email'))
@@ -24,8 +24,8 @@
 
             <div class="flex flex-col gap-2">
                 <label for="email" class="text-xs font-semibold uppercase tracking-widest text-body">
-                    Email <span class="text-gold" aria-hidden="true">*</span>
-                    <span class="sr-only">required</span>
+                    {{ __('auth_pages.email') }} <span class="text-gold" aria-hidden="true">*</span>
+                    <span class="sr-only">{{ __('auth_pages.required') }}</span>
                 </label>
                 <input
                     type="email"
@@ -41,8 +41,8 @@
 
             <div class="flex flex-col gap-2">
                 <label for="password" class="text-xs font-semibold uppercase tracking-widest text-body">
-                    New Password <span class="text-gold" aria-hidden="true">*</span>
-                    <span class="sr-only">required</span>
+                    {{ __('auth_pages.reset.new') }} <span class="text-gold" aria-hidden="true">*</span>
+                    <span class="sr-only">{{ __('auth_pages.required') }}</span>
                 </label>
                 <input
                     type="password"
@@ -60,8 +60,8 @@
 
             <div class="flex flex-col gap-2">
                 <label for="password_confirmation" class="text-xs font-semibold uppercase tracking-widest text-body">
-                    Confirm New Password <span class="text-gold" aria-hidden="true">*</span>
-                    <span class="sr-only">required</span>
+                    {{ __('auth_pages.reset.confirm') }} <span class="text-gold" aria-hidden="true">*</span>
+                    <span class="sr-only">{{ __('auth_pages.required') }}</span>
                 </label>
                 <input
                     type="password"
@@ -74,7 +74,7 @@
             </div>
 
             <x-button variant="primary" type="submit">
-                Reset Password
+                {{ __('auth_pages.reset.title') }}
                 <x-icon name="lock" class="h-3.5 w-3.5" />
             </x-button>
         </form>

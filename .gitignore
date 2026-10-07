@@ -31,3 +31,8 @@ Thumbs.db
 /database/*.sqlite
 .claude/
 storage/framework/views_w*/
+
+# design QA harness outputs (agent 10)
+/docs/design/parity-report/raw/
+/docs/design/qa/*.png
+/docs/design/qa/*-profile/

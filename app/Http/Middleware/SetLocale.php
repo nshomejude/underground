@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use Closure;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cookie;
@@ -60,7 +61,11 @@ class SetLocale
 
         $user = $request->user();
         if ($user !== null && $user->getAttribute('locale') !== $locale) {
-            $user->forceFill(['locale' => $locale])->saveQuietly();
+            try {
+                $user->forceFill(['locale' => $locale])->saveQuietly();
+            } catch (QueryException) {
+                // Column not migrated yet: session + cookie still carry the choice.
+            }
         }
     }
 
