@@ -31,41 +31,60 @@ final class Rollup
         });
     }
 
-    /** @return list<array{email: string, tier: string, rank: int, approved_at: Carbon}> */
-    public function approvedMembers(?Carbon $asOf = null): array
+    /**
+     * Approved members per tier rank (as of now), counted in SQL.
+     *
+     * @return array<int, int> rank => members
+     */
+    private function membersPerRank(): array
     {
         $ranks = (array) config('network.tier_ranks', []);
+        $out = [];
 
-        return DB::table('membership_applications as a')
+        DB::table('membership_applications as a')
             ->join('membership_tiers as t', 't.id', '=', 'a.tier_id')
             ->where('a.status', 'approved')
-            ->when($asOf, fn ($q, $at) => $q->where('a.updated_at', '<=', $at))
-            ->orderBy('a.id')
-            ->get(['a.email', 'a.country', 'a.updated_at', 't.slug'])
-            ->map(static fn (object $r): array => [
-                'email' => mb_strtolower((string) $r->email),
-                'country' => $r->country,
-                'tier' => (string) $r->slug,
-                'rank' => (int) ($ranks[$r->slug] ?? 1),
-                'approved_at' => Carbon::parse($r->updated_at),
-            ])->all();
+            ->groupBy('t.slug')
+            ->selectRaw('t.slug, count(*) as n')
+            ->get()
+            ->each(function (object $r) use ($ranks, &$out): void {
+                $rank = (int) ($ranks[$r->slug] ?? 1);
+                $out[$rank] = ($out[$rank] ?? 0) + (int) $r->n;
+            });
+
+        return $out;
     }
 
+    /**
+     * Members by tier, region and sector. The database aggregates the approved
+     * applications (one row per tier x city x country x sector list, with total
+     * and "approved that day" counts), so PHP only maps the few distinct
+     * combinations to regions and sectors instead of loading every member.
+     */
     private function members(Carbon $day, Carbon $end): void
     {
-        $members = $this->approvedMembers($end);
-        $profiles = $this->profilesByEmail(array_column($members, 'email'));
+        $sectorsKey = DB::getDriverName() === 'pgsql' ? 'p.sectors::text' : 'p.sectors';
         $rows = [];
 
-        foreach ($members as $m) {
-            $profile = $profiles[$m['email']] ?? null;
-            $isNew = $m['approved_at']->betweenIncluded($day, $end);
-            $sectors = $profile['sectors'] ?? [];
+        $groups = DB::table('membership_applications as a')
+            ->join('membership_tiers as t', 't.id', '=', 'a.tier_id')
+            ->leftJoin('users as u', 'u.email', '=', 'a.email') // both stored lowercased
+            ->leftJoin('member_profiles as p', 'p.user_id', '=', 'u.id')
+            ->where('a.status', 'approved')
+            ->where('a.updated_at', '<=', $end)
+            ->groupBy('t.slug', 'p.city', DB::raw('coalesce(p.country, a.country)'), DB::raw($sectorsKey))
+            ->selectRaw("t.slug as tier, p.city as city, coalesce(p.country, a.country) as country, {$sectorsKey} as sectors, count(*) as total, sum(case when a.updated_at >= ? then 1 else 0 end) as fresh", [$day])
+            ->get();
 
-            $this->tally($rows, 'tier', $m['tier'], $isNew);
-            $this->tally($rows, 'region', $this->regions->of($profile['city'] ?? null, $profile['country'] ?? $m['country']), $isNew);
+        foreach ($groups as $g) {
+            $total = (int) $g->total;
+            $fresh = (int) $g->fresh;
+            $sectors = $this->sectorsOf($g->sectors);
+
+            $this->tally($rows, 'tier', (string) $g->tier, $total, $fresh);
+            $this->tally($rows, 'region', $this->regions->of($g->city, $g->country), $total, $fresh);
             foreach ($sectors === [] ? ['unspecified'] : $sectors as $sector) {
-                $this->tally($rows, 'sector', (string) $sector, $isNew);
+                $this->tally($rows, 'sector', $sector, $total, $fresh);
             }
         }
 
@@ -79,41 +98,21 @@ final class Rollup
     }
 
     /** @param array<string, array<string, mixed>> $rows */
-    private function tally(array &$rows, string $dimension, string $bucket, bool $isNew): void
+    private function tally(array &$rows, string $dimension, string $bucket, int $total, int $fresh): void
     {
         $bucket = mb_substr($bucket, 0, 96);
         $key = $dimension.'|'.$bucket;
         $rows[$key] ??= ['dimension' => $dimension, 'bucket' => $bucket, 'new_count' => 0, 'total_count' => 0];
-        $rows[$key]['total_count']++;
-        if ($isNew) {
-            $rows[$key]['new_count']++;
-        }
+        $rows[$key]['total_count'] += $total;
+        $rows[$key]['new_count'] += $fresh;
     }
 
-    /**
-     * @param  list<string>  $emails
-     * @return array<string, array{sectors: list<string>, city: ?string, country: ?string}>
-     */
-    private function profilesByEmail(array $emails): array
+    /** @return list<string> distinct, non-empty sector slugs of a stored profile sector list */
+    private function sectorsOf(mixed $raw): array
     {
-        $out = [];
+        $sectors = is_string($raw) ? json_decode($raw, true) : $raw;
 
-        foreach (array_chunk(array_unique($emails), 500) as $chunk) {
-            DB::table('users as u')
-                ->join('member_profiles as p', 'p.user_id', '=', 'u.id')
-                ->whereIn('u.email', $chunk)
-                ->get(['u.email', 'p.sectors', 'p.city', 'p.country'])
-                ->each(function (object $r) use (&$out): void {
-                    $sectors = is_string($r->sectors) ? json_decode($r->sectors, true) : $r->sectors;
-                    $out[mb_strtolower((string) $r->email)] = [
-                        'sectors' => array_values(array_unique(array_filter(array_map('strval', is_array($sectors) ? $sectors : [])))),
-                        'city' => $r->city,
-                        'country' => $r->country,
-                    ];
-                });
-        }
-
-        return $out;
+        return array_values(array_unique(array_filter(array_map('strval', is_array($sectors) ? $sectors : []))));
     }
 
     private function activity(Carbon $day, Carbon $end): void
@@ -149,7 +148,7 @@ final class Rollup
     /** Turnout per motion that has opened: votes cast over members whose tier may vote on it today. */
     private function turnout(): void
     {
-        $ranks = array_count_values(array_column($this->approvedMembers(), 'rank'));
+        $ranks = $this->membersPerRank();
         $eligibleFrom = static function (int $minRank) use ($ranks): int {
             $n = 0;
             foreach ($ranks as $rank => $count) {
@@ -159,12 +158,11 @@ final class Rollup
             return $n;
         };
 
-        $votes = DB::table('votes')->selectRaw('motion_id, count(*) as n')->groupBy('motion_id')->pluck('n', 'motion_id');
-
-        DB::table('motions')->where('status', '!=', 'draft')->orderBy('id')->get(['id', 'title', 'status', 'min_tier_rank', 'opens_at', 'closes_at'])
-            ->each(function (object $m) use ($votes, $eligibleFrom): void {
+        // motions.votes_count (maintained by App\Models\Vote) replaces a GROUP BY over every vote ever cast.
+        DB::table('motions')->where('status', '!=', 'draft')->orderBy('id')->get(['id', 'title', 'status', 'min_tier_rank', 'opens_at', 'closes_at', 'votes_count'])
+            ->each(function (object $m) use ($eligibleFrom): void {
                 $eligible = $eligibleFrom((int) $m->min_tier_rank);
-                $cast = (int) ($votes[$m->id] ?? 0);
+                $cast = (int) $m->votes_count;
 
                 DB::table('analytics_motion_turnout')->updateOrInsert(['motion_id' => $m->id], [
                     'title' => mb_substr((string) $m->title, 0, 255),
