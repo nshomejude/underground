@@ -2,6 +2,7 @@
 
 use App\Providers\AppServiceProvider;
 use App\Providers\HorizonServiceProvider;
+use App\Providers\InstitutionalPagesServiceProvider;
 use Infrastructure\Companies\CompaniesServiceProvider;
 use Infrastructure\Investment\InvestmentServiceProvider;
 use Infrastructure\Payments\MobileMoneyGatewaysServiceProvider;
@@ -37,4 +38,5 @@ return [
     AccountingServiceProvider::class,
     RevenueSharingServiceProvider::class,
     FeesServiceProvider::class,
+    InstitutionalPagesServiceProvider::class,
 ];
