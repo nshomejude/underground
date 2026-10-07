@@ -3,6 +3,7 @@
 use App\Providers\AppServiceProvider;
 use App\Providers\HorizonServiceProvider;
 use Infrastructure\Providers\DuesServiceProvider;
+use Infrastructure\Providers\FeesServiceProvider;
 use Infrastructure\Providers\PaymentsServiceProvider;
 use Infrastructure\Providers\PetitionsServiceProvider;
 use Shared\Contracts\ContractsServiceProvider;
@@ -17,4 +18,5 @@ return [
     DuesServiceProvider::class,
     PaymentsServiceProvider::class,
     PetitionsServiceProvider::class,
+    FeesServiceProvider::class,
 ];
