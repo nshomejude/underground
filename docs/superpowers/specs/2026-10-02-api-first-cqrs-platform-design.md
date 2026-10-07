@@ -9,8 +9,8 @@ API as a product to members for integration with their own systems.
 
 ## Decisions (agreed)
 
-- **API consumer:** members' own systems. Members of each tier (Sovereign Partner rank 3, Principal
-  Circle rank 2, Corporate Affiliate rank 1) get API keys. Tiers act as pricing and quota bands.
+- **API consumer:** members' own systems. Members of each tier (rank 3: Institutional/Corporate Partner, Honorary/Special; rank 2: Standard
+  Company, Cooperative/Association; rank 1: Micro/Small Enterprise, Startup) get API keys. Tiers act as pricing and quota bands.
   External third-party developer programs are out of scope.
 - **Event/CQRS depth:** in-process CQRS with a transactional outbox. No event sourcing. No new
   infrastructure: stays on MySQL and the database queue (`QUEUE_CONNECTION=database`). Redis can replace

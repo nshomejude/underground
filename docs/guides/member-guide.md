@@ -5,7 +5,11 @@ Payments use **MTN Mobile Money** or **Orange Money** with your Cameroon number 
 
 ## 1. Joining FECAPME
 
-1. Go to **Membership** (`/membership`), compare the tiers and click **Apply**.
+1. Go to **Membership** (`/membership`), choose your category and click **Apply**: Micro/Small
+   Enterprise, Startup, Standard Company (most registered SMEs), Cooperative/Association or
+   Institutional/Corporate Partner. Honorary/Special membership is conferred by FECAPME and cannot be
+   applied for. Every category pays 10,000 FCFA registration and 50,000 FCFA per year, and receives its
+   own membership certificate (for example "Startup Membership Certificate").
 2. Fill in your company and contact details and submit. Keep your **application reference**; track it
    at `/membership/track`.
 3. Create your account (`/register`) with the same email and verify the email link.

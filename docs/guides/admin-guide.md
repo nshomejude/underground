@@ -33,6 +33,15 @@ Admins without confirmed 2FA are redirected to set it up before any `/admin` pag
 2. Open one, check company and contact details, the tier requested and the verification documents.
 3. **Approve**: the member account is activated and the **registration invoice** for the tier is issued
    (`fees.registration.invoiced.v1`). **Decline** with a reason: the applicant is notified.
+   Before or after approval, **Change tier** on the application page moves the applicant or member to
+   any tier, including **Honorary/Special**, which is never offered on the public pages and can only be
+   assigned here. The member's certificate and card then show the new tier.
+
+Membership tiers (**Admin > Membership Tiers**): Micro/Small Enterprise and Startup (rank 1), Standard
+Company and Cooperative/Association (rank 2), Institutional/Corporate Partner and Honorary/Special
+(rank 3). Each tier has its own **certificate title** (printed on the membership certificate and shown
+on the verify page) and an **Open to public applications** switch (off for Honorary/Special). The rank
+drives voting, API scopes and benefit eligibility.
 4. Identity and company verification is reviewed at **Admin > Verifications**: Approve, Reject, ask for
    more information, or add internal notes.
 5. Plan change requests: **Admin > Plan requests** > Approve / Decline.
@@ -43,8 +52,11 @@ Admins without confirmed 2FA are redirected to set it up before any `/admin` pag
 
 | Fee | Where set | Default |
 |---|---|---|
-| Registration fee (frais d'inscription), per tier | Fees > Tiers | 0 FCFA until set |
-| Membership fee (cotisation annuelle), per tier | **Dues > Schedules** (`/admin/dues/schedules`) | per schedule |
+| Registration fee (frais d'inscription), per tier | Fees > Tiers | 10,000 FCFA every tier |
+| Membership fee (cotisation annuelle), per tier | **Dues > Schedules** (`/admin/dues/schedules`) | 50,000 FCFA every tier, current year |
+
+Honorary/Special members get the same default fees; waive their registration invoice and dues
+invoice (Waive, with a reason) if the federation decides they do not pay.
 | Certificate printed on security paper | Fees > Prices | 10,000 FCFA |
 | Certificate printed and framed | Fees > Prices | 25,000 FCFA |
 | Membership card printing | Fees > Prices | 5,000 FCFA |

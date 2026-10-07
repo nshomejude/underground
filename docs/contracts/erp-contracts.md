@@ -2,6 +2,11 @@
 
 Base branch: `hardening-scale-postgres`. Every ERP agent branches from it and follows this file. If this file and a plan disagree, this file wins.
 
+Membership tiers (client decision, 2026-10): `micro-small-enterprise`, `startup` (rank 1),
+`standard-company`, `cooperative-association` (rank 2), `institutional-partner`, `honorary-special`
+(rank 3, admin-assigned only). Code must reason about ranks (`network.tier_ranks`), never about
+individual slugs; a `tier` field in an event payload carries one of these slugs.
+
 ## 1. Architecture rules (API-first, API as a product)
 
 - **API first.** Every capability ships a versioned `/api/v1` endpoint before, or together with, its web page. The web controllers call the same command/query handlers as the API. No business logic in controllers.

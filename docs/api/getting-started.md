@@ -14,6 +14,20 @@ lower ranks'). Scopes marked "verified" also need an identity-verified member.
 
 ## 2. Tiers, scopes and limits
 
+Membership tiers and their rank (config `network.tier_ranks`; several tiers share a rank):
+
+| Tier (slug) | Rank | Public application |
+|---|---|---|
+| Micro/Small Enterprise (`micro-small-enterprise`) | 1 | yes |
+| Startup (`startup`) | 1 | yes |
+| Standard Company (`standard-company`) | 2 | yes |
+| Cooperative/Association (`cooperative-association`) | 2 | yes |
+| Institutional/Corporate Partner (`institutional-partner`) | 3 | yes (reviewed) |
+| Honorary/Special (`honorary-special`) | 3 | no, assigned by staff |
+
+`GET /api/v1/membership/tiers` lists the tiers open to applications (with `certificate_title` and
+`self_apply`); applying for `honorary-special` is rejected with `422`.
+
 | Tier rank | Requests/min | Monthly quota | Scopes added at this rank |
 |---|---|---|---|
 | guest (no key) | 30 per IP | n/a | public endpoints only (`/openapi.json`, content, `/transparency`, `/fees`, membership tiers and applications) |
