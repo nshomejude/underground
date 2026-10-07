@@ -20,6 +20,24 @@ final class MatchScorer
         'partner' => [],
     ];
 
+    /** Points per signal; overridable from config('matchmaking.member_weights'). */
+    public const DEFAULT_WEIGHTS = [
+        'one_shared_sector' => 24,
+        'two_shared_sectors' => 34,
+        'many_shared_sectors' => 40,
+        'complementary_roles' => 20,
+        'they_supply_what_you_seek' => 15,
+        'you_offer_what_they_seek' => 8,
+        'mutual' => 4,
+        'same_country' => 8,
+        'same_city' => 3,
+        'both_open' => 7,
+        'adjacent_tier' => 5,
+    ];
+
+    /** @var array<string, int> */
+    private readonly array $weights;
+
     /**
      * @param  array<string, string>  $sectorNames  slug => label
      * @param  array<string, string>  $roleNames  slug => label
@@ -31,7 +49,16 @@ final class MatchScorer
         private readonly array $roleNames,
         private readonly array $kindNames,
         private readonly array $complementaryRoles,
-    ) {}
+        array $weights = [],
+    ) {
+        $this->weights = array_map(intval(...), $weights + self::DEFAULT_WEIGHTS);
+    }
+
+    /** @return array<string, int> the weights in force (for the match quality report) */
+    public function weights(): array
+    {
+        return $this->weights;
+    }
 
     /**
      * @return array{score: int, reasons: list<string>}
@@ -45,9 +72,9 @@ final class MatchScorer
         $shared = $this->sharedSectors($a, $b);
         if ($shared !== []) {
             $score += match (count($shared)) {
-                1 => 24,
-                2 => 34,
-                default => 40,
+                1 => $this->weights['one_shared_sector'],
+                2 => $this->weights['two_shared_sectors'],
+                default => $this->weights['many_shared_sectors'],
             };
             $labels = array_map(fn (string $s) => $this->sectorNames[$s] ?? $s, $shared);
             $reasons[] = count($labels) === 1
@@ -59,7 +86,7 @@ final class MatchScorer
         foreach ($a->supplyChainRoles as $ra) {
             foreach ($b->supplyChainRoles as $rb) {
                 if ($ra !== $rb && in_array($rb, $this->complementaryRoles[$ra] ?? [], true)) {
-                    $score += 20;
+                    $score += $this->weights['complementary_roles'];
                     $reasons[] = sprintf('Complementary roles: your %s fits their %s', $this->short($this->roleNames[$ra] ?? $ra), $this->short($this->roleNames[$rb] ?? $rb));
                     break 2;
                 }
@@ -70,42 +97,42 @@ final class MatchScorer
         $mineWants = $this->satisfies($a->seekingKinds, $b->supplyChainRoles, $b->openToCollaboration);
         $theirsWant = $this->satisfies($b->seekingKinds, $a->supplyChainRoles, $a->openToCollaboration);
         if ($mineWants !== []) {
-            $score += 15;
+            $score += $this->weights['they_supply_what_you_seek'];
             $reasons[] = 'They supply what you are seeking: '.$this->join(array_map(fn ($k) => $this->kindNames[$k] ?? $k, $mineWants));
         }
         if ($theirsWant !== []) {
-            $score += 8;
+            $score += $this->weights['you_offer_what_they_seek'];
             $reasons[] = 'You offer what they are seeking: '.$this->join(array_map(fn ($k) => $this->kindNames[$k] ?? $k, $theirsWant));
         }
         if ($mineWants !== [] && $theirsWant !== []) {
-            $score += 4;
+            $score += $this->weights['mutual'];
             $reasons[] = 'The fit is mutual';
         }
 
         // 4. Same place.
         if ($this->same($a->country, $b->country)) {
-            $score += 8;
+            $score += $this->weights['same_country'];
             $reasons[] = 'You are both based in '.$b->country;
             if ($this->same($a->city, $b->city)) {
-                $score += 3;
+                $score += $this->weights['same_city'];
             }
         }
 
         // 5. Both open to collaboration.
         if ($a->openToCollaboration && $b->openToCollaboration) {
-            $score += 7;
+            $score += $this->weights['both_open'];
             $reasons[] = 'You are both open to collaboration';
         }
 
         // 6. Tier adjacency: a small bonus for neighbouring tiers, never a penalty.
         if ($rankA > 0 && $rankB > 0 && abs($rankA - $rankB) <= 1) {
-            $score += 5;
+            $score += $this->weights['adjacent_tier'];
             if ($rankA === $rankB) {
                 $reasons[] = 'You hold the same membership tier';
             }
         }
 
-        return ['score' => min(100, $score), 'reasons' => $reasons];
+        return ['score' => max(0, min(100, $score)), 'reasons' => $reasons];
     }
 
     /** Sectors both profiles list. @return list<string> */

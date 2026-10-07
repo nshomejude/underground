@@ -10,6 +10,7 @@ use Infrastructure\Providers\DuesServiceProvider;
 use Infrastructure\Providers\ProposalsServiceProvider;
 use Infrastructure\Providers\PetitionsServiceProvider;
 use Infrastructure\Providers\BenefitsAnalyticsServiceProvider;
+use Infrastructure\Providers\OpportunitiesServiceProvider;
 use Shared\Contracts\ContractsServiceProvider;
 use Shared\SharedServiceProvider;
 
@@ -27,4 +28,5 @@ return [
     ProposalsServiceProvider::class,
     PetitionsServiceProvider::class,
     BenefitsAnalyticsServiceProvider::class,
+    OpportunitiesServiceProvider::class,
 ];

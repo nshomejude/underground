@@ -9,6 +9,7 @@ use Application\Network\Queries\GetMatches;
 use Application\Network\Queries\GetMemberProfile;
 use Application\Network\Queries\ListDirectoryMembers;
 use Application\Network\Support\ProfilePresenter;
+use Domain\Network\Opportunities\ScoreBand;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -22,6 +23,7 @@ final class DirectoryController extends Controller
     public function __construct(
         private readonly QueryBus $queries,
         private readonly ProfilePresenter $presenter,
+        private readonly ScoreBand $bands,
     ) {}
 
     public function index(PageRequest $request): JsonResponse
@@ -54,11 +56,12 @@ final class DirectoryController extends Controller
     public function matches(Request $request): JsonResponse
     {
         $limit = max(1, min(50, (int) $request->query('limit', 12)));
-        $page = $this->queries->ask(new GetMatches($request->user()->id, $limit));
+        $page = $this->queries->ask(new GetMatches($request->user()->id, $limit, 'api'));
 
         return response()->json(['data' => $page->cards->map(fn (array $card) => [
             'member' => Resources::member($this->presenter->publicPayload($card['profile'])),
             'score' => $card['score'],
+            'band' => $this->bands->of($card['score']),
             'reasons' => $card['reasons'],
         ])->all()]);
     }
