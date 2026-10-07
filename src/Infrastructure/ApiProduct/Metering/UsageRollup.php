@@ -14,6 +14,8 @@ final class UsageRollup
 {
     public const RETAIN_RAW_DAYS = 40;
 
+    private const PRUNE_BATCH = 10000;
+
     /** @return int number of rollup rows written */
     public function rollUp(CarbonImmutable $day): int
     {
@@ -49,6 +51,16 @@ final class UsageRollup
     /** Raw rows older than the retention window (the monthly quota only needs the current month). */
     public function pruneRaw(): int
     {
-        return ApiUsage::query()->where('created_at', '<', CarbonImmutable::now()->subDays(self::RETAIN_RAW_DAYS)->startOfDay())->delete();
+        // Batched by id so one run never holds a multi-million-row DELETE (locks, WAL burst, vacuum lag).
+        $cutoff = CarbonImmutable::now()->subDays(self::RETAIN_RAW_DAYS)->startOfDay();
+        $deleted = 0;
+
+        do {
+            $ids = ApiUsage::query()->where('created_at', '<', $cutoff)->orderBy('id')->limit(self::PRUNE_BATCH)->pluck('id');
+            $n = $ids->isEmpty() ? 0 : ApiUsage::query()->whereKey($ids->all())->delete();
+            $deleted += $n;
+        } while ($n === self::PRUNE_BATCH);
+
+        return $deleted;
     }
 }

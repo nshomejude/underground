@@ -17,5 +17,8 @@ Schedule::command('verification:purge')->daily()->at('03:15')->withoutOverlappin
 // API product: roll yesterday's usage up into daily totals and prune old raw rows.
 Schedule::command('api:usage-rollup')->dailyAt('00:20')->withoutOverlapping();
 
-// Voting: close due motions and send pending voting notifications.
-Schedule::command('votes:close-due')->everyFiveMinutes()->withoutOverlapping();
+// Retention: audit log rows older than config audit.retention_days, in batches.
+Schedule::command('audit:prune')->dailyAt('03:40')->withoutOverlapping();
+
+// Voting: close due motions and send pending voting notifications (the votes list GET no longer closes them).
+Schedule::command('votes:close-due')->everyMinute()->withoutOverlapping();

@@ -31,6 +31,7 @@ x-php: &php
     SESSION_DRIVER: redis
     SESSION_SECURE_COOKIE: "${SESSION_SECURE_COOKIE:-true}"
     CACHE_STORE: redis
+    CACHE_LIMITER: redis
     QUEUE_CONNECTION: redis
     # The `outbox` service relays continuously; don't also schedule it.
     OUTBOX_SCHEDULE: "false"
