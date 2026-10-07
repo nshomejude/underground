@@ -26,4 +26,6 @@ class InvestmentDocument extends Model
     protected $guarded = ['id'];
 
     protected $hidden = ['path'];
+
+    protected $casts = ['staff_visible' => 'boolean'];
 }

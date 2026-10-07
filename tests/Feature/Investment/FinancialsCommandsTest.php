@@ -96,8 +96,10 @@ final class FinancialsCommandsTest extends InvestmentTestCase
 
         $staff = $this->voter('Staff');
         $this->bus()->dispatch(new AddCompanyMember($company->id, $owner->id, $staff->email, 'staff'));
-        $this->assertSame(50_000_000, $this->ask(new ListMyFinancials($staff->id))['reports'][0]['revenue_minor'], 'company staff can read');
+        // Statements and their revisions are for the company's owner/admin only, not its staff (M5).
+        $this->assertViolation(403, fn () => $this->ask(new ListMyFinancials($staff->id)));
         $this->assertViolation(403, fn () => $this->bus()->dispatch(new SaveFinancialReport($staff->id, 2024, ['revenue_minor' => 1])));
+        $this->assertSame(50_000_000, $this->ask(new ListMyFinancials($owner->id))['reports'][0]['revenue_minor']);
 
         $outsider = $this->voter('Outsider');
         $this->assertViolation(404, fn () => $this->ask(new ListMyFinancials($outsider->id)));

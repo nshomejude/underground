@@ -7,6 +7,7 @@ namespace Infrastructure\Investment\Http\Web;
 use Application\Investment\Commands\ChangeOpportunityStatus;
 use Application\Investment\Commands\DecideDataRoomAccess;
 use Application\Investment\Commands\SaveOpportunity;
+use Application\Investment\Commands\SetDocumentStaffVisibility;
 use Application\Investment\Commands\UploadOpportunityDocument;
 use Application\Investment\Queries\GetOpportunity;
 use Application\Investment\Queries\ListMyOpportunities;
@@ -105,7 +106,16 @@ final class AccountInvestmentController extends Controller
             'file' => ['required', 'file', 'max:'.(int) config('companies.documents_max_kb', 10240)],
         ]);
 
-        return $this->run(new UploadOpportunityDocument($opportunity, $request->user()->id, $input['kind'], (string) $input['file']->getRealPath(), $input['file']->getClientOriginalName()), 'Document added to the data room.');
+        return $this->run(new UploadOpportunityDocument(
+            $opportunity, $request->user()->id, $input['kind'], (string) $input['file']->getRealPath(), $input['file']->getClientOriginalName(),
+            staffVisible: $request->boolean('staff_visible'),
+        ), 'Document added to the data room.');
+    }
+
+    /** Owner/admin only: opens or closes one data-room document to the company's staff role. */
+    public function staffVisibility(Request $request, int $document): RedirectResponse
+    {
+        return $this->run(new SetDocumentStaffVisibility($document, $request->user()->id, $request->boolean('staff_visible')), 'Document visibility saved.');
     }
 
     public function decide(Request $request, int $interest): RedirectResponse

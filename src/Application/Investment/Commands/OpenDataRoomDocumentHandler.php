@@ -19,7 +19,7 @@ final class OpenDataRoomDocumentHandler
         $document = InvestmentDocument::query()->find($command->documentId) ?? throw RuleViolation::notFound('Document not found.');
         $opportunity = InvestmentOpportunity::query()->findOrFail($document->opportunity_id);
 
-        if (! $this->access->canOpenDataRoom($opportunity, $command->viewerId)) {
+        if (! $this->access->canOpenDocument($opportunity, $document, $command->viewerId)) {
             throw RuleViolation::notFound('Document not found.');
         }
 
