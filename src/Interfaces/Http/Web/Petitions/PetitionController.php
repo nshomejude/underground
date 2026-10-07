@@ -105,7 +105,7 @@ final class PetitionController extends Controller
 
     public function certificate(Request $request, string $slug): Response
     {
-        return self::pdf($this->queries->ask(new GetCertificatePdf($slug, (int) $request->user()->id, GetCertificatePdf::RECORD, (bool) $request->user()->is_admin)));
+        return self::pdf($this->ask(new GetCertificatePdf($slug, (int) $request->user()->id, GetCertificatePdf::RECORD, (bool) $request->user()->is_admin)));
     }
 
     public function participation(Request $request, string $slug): Response
@@ -113,7 +113,7 @@ final class PetitionController extends Controller
         $view = $this->view($request, $slug);
         $this->run(new IssueSignatoryCertificate($view->petition->id, (int) $request->user()->id));
 
-        return self::pdf($this->queries->ask(new GetCertificatePdf($slug, (int) $request->user()->id, GetCertificatePdf::PARTICIPATION)));
+        return self::pdf($this->ask(new GetCertificatePdf($slug, (int) $request->user()->id, GetCertificatePdf::PARTICIPATION)));
     }
 
     /** @param array{filename: string, bytes: string, sha256: string} $file */
@@ -135,7 +135,7 @@ final class PetitionController extends Controller
             return $this->commands->dispatch($command);
         } catch (RuleViolation $violation) {
             if ($violation->status() === 404) {
-                throw $violation;
+                abort(404);
             }
 
             throw ValidationException::withMessages([$violation->field() ?? 'petition' => $violation->getMessage()]);
@@ -144,6 +144,16 @@ final class PetitionController extends Controller
 
     private function view(Request $request, string $key): PetitionView
     {
-        return $this->queries->ask(new GetPetition($key, (int) $request->user()->id, (bool) $request->user()->is_admin));
+        return $this->ask(new GetPetition($key, (int) $request->user()->id, (bool) $request->user()->is_admin));
+    }
+
+    /** Queries that 404 become a plain HTTP 404 on the web. */
+    private function ask(object $query): mixed
+    {
+        try {
+            return $this->queries->ask($query);
+        } catch (RuleViolation $violation) {
+            abort($violation->status(), $violation->getMessage());
+        }
     }
 }

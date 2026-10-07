@@ -50,7 +50,7 @@ final class PetitionAdminController extends Controller
 
     public function show(Request $request, int $id): View
     {
-        $view = $this->queries->ask(new GetPetition($id, (int) $request->user()->id, true));
+        $view = $this->ask(new GetPetition($id, (int) $request->user()->id, true));
 
         return view('admin.petitions.show', [
             'view' => $view,
@@ -96,7 +96,7 @@ final class PetitionAdminController extends Controller
 
     public function certificate(Request $request, int $id): Response
     {
-        return PetitionController::pdf($this->queries->ask(new GetCertificatePdf($id, (int) $request->user()->id, GetCertificatePdf::RECORD, true)));
+        return PetitionController::pdf($this->ask(new GetCertificatePdf($id, (int) $request->user()->id, GetCertificatePdf::RECORD, true)));
     }
 
     private function run(object $command): mixed
@@ -105,10 +105,20 @@ final class PetitionAdminController extends Controller
             return $this->commands->dispatch($command);
         } catch (RuleViolation $violation) {
             if ($violation->status() === 404) {
-                throw $violation;
+                abort(404);
             }
 
             throw ValidationException::withMessages([$violation->field() ?? 'petition' => $violation->getMessage()]);
+        }
+    }
+
+    /** Queries that 404 become a plain HTTP 404 on the web. */
+    private function ask(object $query): mixed
+    {
+        try {
+            return $this->queries->ask($query);
+        } catch (RuleViolation $violation) {
+            abort($violation->status(), $violation->getMessage());
         }
     }
 }
