@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use Application\Plans\PlanCatalog;
+use Application\Plans\Queries\GetMySubscriptions;
 use Application\Plans\Queries\GetPlanComparison;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -31,6 +32,8 @@ final class PlanController extends Controller
             'pending' => $comparison->pending,
             'service' => $this->catalog,
             'matrix' => $comparison->matrix,
+            // Web twin of GET /api/v1/subscriptions/me.
+            'subscriptions' => $this->queries->ask(new GetMySubscriptions($request->user()->id)),
         ]);
     }
 

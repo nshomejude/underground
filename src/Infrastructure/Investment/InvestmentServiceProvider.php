@@ -40,7 +40,6 @@ final class InvestmentServiceProvider extends ServiceProvider
         config(['api.tier_scopes.1' => array_values(array_unique(array_merge((array) config('api.tier_scopes.1', []), array_keys(self::SCOPES))))]);
         config(['api.webhooks.events' => (array) config('api.webhooks.events') + self::EVENTS]);
 
-
         // The Payments context owns `finance`; until it is merged any admin is finance staff.
         if (! Gate::has('finance')) {
             Gate::define('finance', fn (User $user): bool => (bool) $user->is_admin

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\Route;
 use Infrastructure\Companies\Http\Web\AccountCompanyController;
 use Infrastructure\Companies\Http\Web\AdminCompanyController;
+use Infrastructure\Companies\Http\Web\CompanyDirectoryController;
 
 /*
 |--------------------------------------------------------------------------
@@ -40,4 +41,10 @@ Route::middleware(['auth', 'admin', 'two-factor.admin'])->prefix('admin/companie
     Route::post('/{company}/status', [AdminCompanyController::class, 'status'])->whereNumber('company')->name('status');
     Route::post('/documents/{document}/review', [AdminCompanyController::class, 'reviewDocument'])->whereNumber('document')->name('documents.review');
     Route::get('/documents/{document}', [AdminCompanyController::class, 'downloadDocument'])->whereNumber('document')->name('documents.download');
+});
+
+// Members' company registry (web twin of GET /api/v1/companies[/{company}]).
+Route::middleware(['auth', 'member.approved'])->prefix('companies')->name('companies.')->group(function (): void {
+    Route::get('/', [CompanyDirectoryController::class, 'index'])->name('index');
+    Route::get('/{company}', [CompanyDirectoryController::class, 'show'])->where('company', '[A-Za-z0-9-]+')->name('show');
 });

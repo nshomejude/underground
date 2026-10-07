@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
+use Interfaces\Http\Payments\DonationController;
 use Interfaces\Http\Payments\PaymentAdminController;
 use Interfaces\Http\Payments\PaymentStatusController;
 
@@ -18,6 +19,8 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/payments/{intent}/poll', [PaymentStatusController::class, 'poll'])
         ->middleware('throttle:60,1')->name('payments.status.poll');
     Route::get('/account/payments', [PaymentStatusController::class, 'index'])->name('account.payments');
+    Route::post('/account/payments/donate', [DonationController::class, 'store'])
+        ->middleware('throttle:10,1')->name('account.payments.donate');
 });
 
 Route::prefix('admin/payments')->middleware(['auth', 'admin', 'two-factor.admin', 'can:finance'])->name('admin.payments.')->group(function (): void {

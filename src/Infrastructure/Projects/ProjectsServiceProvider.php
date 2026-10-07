@@ -39,7 +39,6 @@ final class ProjectsServiceProvider extends ServiceProvider
             'projects.contribution.confirmed.v1' => 'projects:read',
         ]]);
 
-
         $this->app->make(Registry::class)->add(...OpenApiOperations::all());
 
         // Each file wraps itself in its group (web, or api + /api/v1 + api.v1.).

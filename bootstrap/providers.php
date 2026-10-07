@@ -2,19 +2,19 @@
 
 use App\Providers\AppServiceProvider;
 use App\Providers\HorizonServiceProvider;
-use Infrastructure\Providers\PaymentsServiceProvider;
-use Infrastructure\Payments\MobileMoneyGatewaysServiceProvider;
 use Infrastructure\Companies\CompaniesServiceProvider;
 use Infrastructure\Investment\InvestmentServiceProvider;
-use Infrastructure\Providers\DuesServiceProvider;
-use Infrastructure\Providers\ProposalsServiceProvider;
-use Infrastructure\Providers\PetitionsServiceProvider;
-use Infrastructure\Providers\BenefitsAnalyticsServiceProvider;
-use Infrastructure\Providers\OpportunitiesServiceProvider;
+use Infrastructure\Payments\MobileMoneyGatewaysServiceProvider;
 use Infrastructure\Projects\ProjectsServiceProvider;
 use Infrastructure\Providers\AccountingServiceProvider;
-use Infrastructure\Providers\RevenueSharingServiceProvider;
+use Infrastructure\Providers\BenefitsAnalyticsServiceProvider;
+use Infrastructure\Providers\DuesServiceProvider;
 use Infrastructure\Providers\FeesServiceProvider;
+use Infrastructure\Providers\OpportunitiesServiceProvider;
+use Infrastructure\Providers\PaymentsServiceProvider;
+use Infrastructure\Providers\PetitionsServiceProvider;
+use Infrastructure\Providers\ProposalsServiceProvider;
+use Infrastructure\Providers\RevenueSharingServiceProvider;
 use Shared\Contracts\ContractsServiceProvider;
 use Shared\SharedServiceProvider;
 

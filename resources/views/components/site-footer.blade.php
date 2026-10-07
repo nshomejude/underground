@@ -23,6 +23,12 @@
             'Privacy' => route('privacy'),
         ],
     ];
+    // Member programmes (ERP): shown when the context is installed; members-only pages send guests to login.
+    foreach (['Transparency' => 'transparency', 'Petitions' => 'petitions.index', 'Investments' => 'investments.index', 'Member benefits' => 'benefits.index'] as $label => $name) {
+        if (\Illuminate\Support\Facades\Route::has($name)) {
+            $navGroups['Resources'][$label] = route($name);
+        }
+    }
 @endphp
 
 <footer class="border-t border-border bg-ink pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0">

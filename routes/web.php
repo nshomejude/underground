@@ -165,13 +165,13 @@ Route::prefix('admin')->middleware(['auth', 'admin', 'two-factor.admin'])->name(
     Route::get('/', [AdminDashboardController::class, 'index'])->name('index');
 
     Route::get('/applications', [ApplicationReviewController::class, 'index'])->name('applications.index');
-    Route::get('/applications/{reference}', [ApplicationReviewController::class, 'show'])->name('applications.show');
-    Route::post('/applications/{reference}/approve', [ApplicationReviewController::class, 'approve'])->name('applications.approve');
-    Route::post('/applications/{reference}/decline', [ApplicationReviewController::class, 'decline'])->name('applications.decline');
+    Route::get('/applications/{reference}', [ApplicationReviewController::class, 'show'])->where('reference', '[A-Za-z]{2,3}-[0-9]{4}-[A-Za-z0-9]{6}')->name('applications.show');
+    Route::post('/applications/{reference}/approve', [ApplicationReviewController::class, 'approve'])->where('reference', '[A-Za-z]{2,3}-[0-9]{4}-[A-Za-z0-9]{6}')->name('applications.approve');
+    Route::post('/applications/{reference}/decline', [ApplicationReviewController::class, 'decline'])->where('reference', '[A-Za-z]{2,3}-[0-9]{4}-[A-Za-z0-9]{6}')->name('applications.decline');
 
     Route::get('/inquiries', [InquiryReviewController::class, 'index'])->name('inquiries.index');
-    Route::get('/inquiries/{reference}', [InquiryReviewController::class, 'show'])->name('inquiries.show');
-    Route::post('/inquiries/{reference}/transition', [InquiryReviewController::class, 'transition'])->name('inquiries.transition');
+    Route::get('/inquiries/{reference}', [InquiryReviewController::class, 'show'])->where('reference', '[A-Za-z]{2,3}-[0-9]{4}-[A-Za-z0-9]{6}')->name('inquiries.show');
+    Route::post('/inquiries/{reference}/transition', [InquiryReviewController::class, 'transition'])->where('reference', '[A-Za-z]{2,3}-[0-9]{4}-[A-Za-z0-9]{6}')->name('inquiries.transition');
 
     Route::get('/users', [UserAdminController::class, 'index'])->name('users.index');
     Route::post('/users/{user}/toggle-admin', [UserAdminController::class, 'toggleAdmin'])->name('users.toggle-admin');

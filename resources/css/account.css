@@ -153,6 +153,19 @@
     gap: 2px;
 }
 
+.ac-nav-group {
+    padding: 14px 12px 4px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    opacity: .55;
+}
+
+.ac-nav-group:first-child {
+    padding-top: 0;
+}
+
 .ac-nav a {
     display: flex;
     align-items: center;

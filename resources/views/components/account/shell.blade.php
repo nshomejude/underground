@@ -5,47 +5,68 @@
     $user = auth()->user();
     $initials = collect(preg_split('/\s+/', trim((string) $user?->name)))->filter()->take(2)->map(fn ($p) => mb_strtoupper(mb_substr($p, 0, 1)))->implode('') ?: 'U';
 
-    // The full member menu, identical on desktop (sidebar) and mobile (drawer).
-    // Optional items appear when their route is registered and its middleware would admit this user.
+    // The full member menu, identical on desktop (sidebar) and mobile (drawer), in groups.
+    // Optional items (with 'route') appear when the route is registered and its middleware would admit this user.
     $has = static fn (string $name): bool => \Shared\Navigation\NavMenu::routeAllows($name, $user);
-    $nav = [
-        ['key' => 'overview', 'label' => 'Overview', 'icon' => 'home', 'href' => route('account.show')],
-        ['key' => 'card', 'label' => 'Membership Card', 'icon' => 'credit-card', 'href' => route('account.show').'#card'],
-        ['key' => 'certificate', 'label' => 'Certificate', 'icon' => 'award', 'href' => route('account.certificate')],
+    $menu = [
+        'My membership' => [
+            ['key' => 'overview', 'label' => 'Overview', 'icon' => 'home', 'href' => route('account.show')],
+            ['key' => 'card', 'label' => 'Membership Card', 'icon' => 'credit-card', 'href' => route('account.show').'#card'],
+            ['key' => 'certificate', 'label' => 'Certificate', 'icon' => 'award', 'href' => route('account.certificate')],
+            ['key' => 'profile', 'label' => 'My Profile', 'icon' => 'user', 'route' => 'account.profile'],
+            ['key' => 'verification', 'label' => 'Verification', 'icon' => 'fingerprint', 'route' => 'verification.index'],
+            ['key' => 'plans', 'label' => 'Plans & Upgrade', 'icon' => 'gem', 'route' => 'plans.index'],
+        ],
+        'Fees & payments' => [
+            ['key' => 'registration-fee', 'label' => 'Registration fee', 'icon' => 'credit-card', 'route' => 'account.registration-fee.index'],
+            ['key' => 'dues', 'label' => 'Dues', 'icon' => 'credit-card', 'route' => 'account.dues.index'],
+            ['key' => 'print-requests', 'label' => 'Printing', 'icon' => 'file-text', 'route' => 'account.print-requests.index'],
+            ['key' => 'payments', 'label' => 'Payments', 'icon' => 'credit-card', 'route' => 'account.payments'],
+        ],
+        'My company' => [
+            ['key' => 'company', 'label' => 'My Company', 'icon' => 'building-2', 'route' => 'account.company.show'],
+            ['key' => 'financials', 'label' => 'Financials', 'icon' => 'target', 'route' => 'account.company.financials'],
+            ['key' => 'investment', 'label' => 'Fundraising', 'icon' => 'gem', 'route' => 'account.company.investment'],
+        ],
+        'Network' => [
+            ['key' => 'network', 'label' => 'Network', 'icon' => 'users', 'route' => 'network.index'],
+            ['key' => 'companies', 'label' => 'Companies', 'icon' => 'building-2', 'route' => 'companies.index'],
+            ['key' => 'messages', 'label' => 'Messages', 'icon' => 'message-square', 'route' => 'messages.index'],
+            ['key' => 'opportunities', 'label' => 'Opportunities', 'icon' => 'briefcase', 'route' => 'opportunities.index'],
+            ['key' => 'deals', 'label' => 'Deals', 'icon' => 'handshake', 'route' => 'deals.index'],
+            ['key' => 'investments', 'label' => 'Invest', 'icon' => 'target', 'route' => 'investments.index'],
+        ],
+        'Governance' => [
+            ['key' => 'votes', 'label' => 'Votes', 'icon' => 'check-circle', 'route' => 'votes.index'],
+            ['key' => 'proposals', 'label' => 'Proposals', 'icon' => 'file-text', 'route' => 'proposals.index'],
+            ['key' => 'petitions', 'label' => 'Petitions', 'icon' => 'flag', 'route' => 'petitions.index'],
+        ],
+        'Programmes' => [
+            ['key' => 'benefits', 'label' => 'Benefits', 'icon' => 'award', 'route' => 'account.benefits'],
+            ['key' => 'transparency', 'label' => 'Projects', 'icon' => 'rotate-cw', 'route' => 'projects'],
+            ['key' => 'revenue-share', 'label' => 'Revenue share', 'icon' => 'handshake', 'route' => 'operator.revenue-share.index'],
+        ],
+        'Account' => [
+            ['key' => 'applications', 'label' => 'Applications', 'icon' => 'file-text', 'href' => route('account.applications')],
+            ['key' => 'inquiries', 'label' => 'Inquiries', 'icon' => 'message-square', 'href' => route('inquiries.track')],
+            ['key' => 'documents', 'label' => 'Documents', 'icon' => 'folder-open', 'href' => route('account.documents')],
+            ['key' => 'api', 'label' => 'API & Webhooks', 'icon' => 'key-round', 'route' => 'account.api'],
+            ['key' => 'security', 'label' => 'Security', 'icon' => 'shield-check', 'href' => route('account.security')],
+            ['key' => 'settings', 'label' => 'Settings', 'icon' => 'settings', 'href' => route('account.settings')],
+        ],
     ];
-    $optional = [
-        ['key' => 'profile', 'label' => 'My Profile', 'icon' => 'user', 'route' => 'account.profile'],
-        ['key' => 'network', 'label' => 'Network', 'icon' => 'users', 'route' => 'network.index'],
-        ['key' => 'messages', 'label' => 'Messages', 'icon' => 'message-square', 'route' => 'messages.index'],
-        ['key' => 'votes', 'label' => 'Votes', 'icon' => 'check-circle', 'route' => 'votes.index'],
-        ['key' => 'verification', 'label' => 'Verification', 'icon' => 'fingerprint', 'route' => 'verification.index'],
-        ['key' => 'plans', 'label' => 'Plans & Upgrade', 'icon' => 'gem', 'route' => 'plans.index'],
-        ['key' => 'dues', 'label' => 'Dues', 'icon' => 'credit-card', 'route' => 'account.dues.index'],
-        ['key' => 'api', 'label' => 'API & Webhooks', 'icon' => 'key-round', 'route' => 'account.api'],
-        ['key' => 'payments', 'label' => 'Payments', 'icon' => 'credit-card', 'route' => 'account.payments'],
-        ['key' => 'company', 'label' => 'My Company', 'icon' => 'building-2', 'route' => 'account.company.show'],
-        ['key' => 'investment', 'label' => 'Investment', 'icon' => 'gem', 'route' => 'account.company.investment'],
-        ['key' => 'financials', 'label' => 'Financials', 'icon' => 'target', 'route' => 'account.company.financials'],
-        ['key' => 'proposals', 'label' => 'Proposals', 'icon' => 'file-text', 'route' => 'proposals.index'],
-        ['key' => 'petitions', 'label' => 'Petitions', 'icon' => 'flag', 'route' => 'petitions.index'],
-        ['key' => 'benefits', 'label' => 'Benefits', 'icon' => 'award', 'route' => 'account.benefits'],
-        ['key' => 'opportunities', 'label' => 'Opportunities', 'icon' => 'briefcase', 'route' => 'opportunities.index'],
-        ['key' => 'deals', 'label' => 'Deals', 'icon' => 'handshake', 'route' => 'deals.index'],
-        ['key' => 'registration-fee', 'label' => 'Registration fee', 'icon' => 'credit-card', 'route' => 'account.registration-fee.index'],
-        ['key' => 'print-requests', 'label' => 'Printing', 'icon' => 'file-text', 'route' => 'account.print-requests.index'],
-    ];
-    foreach ($optional as $item) {
-        if ($has($item['route'])) {
-            $nav[] = ['key' => $item['key'], 'label' => $item['label'], 'icon' => $item['icon'], 'href' => route($item['route'])];
+    $nav = [];
+    foreach ($menu as $group => $items) {
+        foreach ($items as $item) {
+            if (isset($item['route'])) {
+                if (! $has($item['route'])) {
+                    continue;
+                }
+                $item['href'] = route($item['route']);
+            }
+            $nav[] = ['key' => $item['key'], 'label' => $item['label'], 'icon' => $item['icon'], 'href' => $item['href'], 'group' => $group];
         }
     }
-    $nav = array_merge($nav, [
-        ['key' => 'applications', 'label' => 'Applications', 'icon' => 'file-text', 'href' => route('account.applications')],
-        ['key' => 'inquiries', 'label' => 'Inquiries', 'icon' => 'message-square', 'href' => route('inquiries.track')],
-        ['key' => 'documents', 'label' => 'Documents', 'icon' => 'folder-open', 'href' => route('account.documents')],
-        ['key' => 'security', 'label' => 'Security', 'icon' => 'shield-check', 'href' => route('account.security')],
-        ['key' => 'settings', 'label' => 'Settings', 'icon' => 'settings', 'href' => route('account.settings')],
-    ]);
 
     // Quick links for the mobile bottom bar (the drawer holds everything).
     $tabs = collect($nav)->whereIn('key', ['overview', 'card', 'certificate', 'inquiries'])->values();
@@ -96,6 +117,9 @@
                 <nav aria-label="Member area" class="ac-nav-wrap">
                     <ul class="ac-nav">
                         @foreach ($nav as $item)
+                            @if ($loop->first || $nav[$loop->index - 1]['group'] !== $item['group'])
+                                <li class="ac-nav-group" aria-hidden="true">{{ $item['group'] }}</li>
+                            @endif
                             <li>
                                 <a href="{{ $item['href'] }}" @if ($active === $item['key']) aria-current="page" @endif>
                                     <x-icon :name="$item['icon']" />

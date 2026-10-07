@@ -29,11 +29,22 @@
             <h2 id="pl-current-h">No membership yet</h2>
             <p class="ac-lead">Membership is by application. Pick the plan that fits and apply; a partner reviews every application personally.</p>
         @endif
+        @php($sub = $subscriptions['current'] ?? null)
+        @if ($sub)
+            <p class="ac-lead" data-subscription>Subscription: <strong>{{ $sub->plan?->name }}</strong> · {{ ucfirst((string) $sub->status) }}
+                @if ($sub->period_end) · until {{ $sub->period_end->format('j M Y') }}@endif
+                · {{ \Shared\Money\Money::format((int) $sub->amount_minor, (string) $sub->currency) }}</p>
+        @endif
+        @if (! empty($subscriptions['history']))
+            <details><summary>Subscription history</summary>
+                <ul class="ac-list">@foreach ($subscriptions['history'] as $h)<li class="ac-row"><span>{{ $h->plan?->name }} · {{ $h->period_start?->format('j M Y') }} - {{ $h->period_end?->format('j M Y') }}</span><b>{{ ucfirst((string) $h->status) }}</b></li>@endforeach</ul>
+            </details>
+        @endif
     </section>
 
     <div class="pl pl-in-account">
         @include('plans._compare', ['mode' => 'member'])
     </div>
 
-    <p class="pl-fine pl-fine-page">Plans are agreed with our team. No payment is taken on this site.</p>
+    <p class="pl-fine pl-fine-page">Plans with a published price can be paid by mobile money from the checkout; the others are agreed with our team.</p>
 </x-account.shell>

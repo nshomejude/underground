@@ -70,7 +70,6 @@ final class OpportunitiesServiceProvider extends ServiceProvider
         )))]);
         config(['api.webhooks.events' => (array) config('api.webhooks.events') + self::WEBHOOK_EVENTS]);
 
-
         $this->app->make(Registry::class)->add(...OpenApiOperations::all());
 
         // Each route file wraps itself in its middleware group (web, or api + /api/v1 + api.v1.).
