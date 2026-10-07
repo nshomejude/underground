@@ -17,6 +17,8 @@ return [
 
     // Maker-checker: expenses above this need a second finance admin's approval.
     'expense_second_approval_minor' => (int) env('PROJECTS_EXPENSE_SECOND_APPROVAL_MINOR', 1_000_000),
+    // Rolling window (days) over which one payee's expenses on a project are summed against that threshold.
+    'expense_split_window_days' => (int) env('PROJECTS_EXPENSE_SPLIT_WINDOW_DAYS', 30),
 
     // Disk for update attachments (public) and expense receipts (served through a controller).
     'disk' => env('PROJECTS_DISK', 'public'),

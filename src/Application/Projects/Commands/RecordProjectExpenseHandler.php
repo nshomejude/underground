@@ -36,7 +36,8 @@ final class RecordProjectExpenseHandler
             throw RuleViolation::conflict('Expenses cannot be recorded on a draft or cancelled project.');
         }
 
-        $needsApproval = $c->amountMinor > (int) config('projects.expense_second_approval_minor', 1_000_000);
+        $needsApproval = $this->cumulatedForPayee($project->id, $c->supplier) + $c->amountMinor
+            > (int) config('projects.expense_second_approval_minor', 1_000_000);
 
         $expense = ProjectExpense::query()->create([
             'project_id' => $project->id,
@@ -57,6 +58,30 @@ final class RecordProjectExpenseHandler
         ], $needsApproval ? null : self::event($expense->fresh()));
 
         return (int) $expense->id;
+    }
+
+    /**
+     * Spend already booked (recorded or awaiting approval) for the same project and payee over the
+     * rolling window, so an expense split into small entries still reaches the second approver (L6).
+     * The project row is locked by the caller, which serialises concurrent entries.
+     */
+    private function cumulatedForPayee(int $projectId, ?string $supplier): int
+    {
+        $payee = self::payee($supplier);
+        $since = now()->subDays(max(1, (int) config('projects.expense_split_window_days', 30)));
+
+        return (int) ProjectExpense::query()
+            ->where('project_id', $projectId)
+            ->whereIn('status', ['recorded', 'pending_approval'])
+            ->where('created_at', '>=', $since)
+            ->get(['amount_minor', 'supplier'])
+            ->filter(fn (ProjectExpense $e): bool => self::payee($e->supplier) === $payee)
+            ->sum('amount_minor');
+    }
+
+    private static function payee(?string $supplier): string
+    {
+        return (string) preg_replace('/\s+/', ' ', mb_strtolower(trim((string) $supplier)));
     }
 
     public static function event(ProjectExpense $expense): ExpenseRecorded
