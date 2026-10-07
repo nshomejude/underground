@@ -40,10 +40,11 @@ final class IdempotencyMiddleware implements CommandMiddleware
 
         if ($row === null) {
             try {
-                DB::table('idempotency_keys')->insert([
+                // Savepoint, so a duplicate does not abort an enclosing PostgreSQL transaction.
+                DB::transaction(fn () => DB::table('idempotency_keys')->insert([
                     'scope' => $scope, 'key' => $key, 'request_hash' => $hash,
                     'completed' => false, 'created_at' => now(),
-                ]);
+                ]));
             } catch (UniqueConstraintViolationException) {
                 $row = DB::table('idempotency_keys')->where('scope', $scope)->where('key', $key)->first();
             }

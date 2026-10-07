@@ -11,7 +11,7 @@ use Application\Governance\Queries\GetMotion;
 use Application\Governance\Queries\GetMotionHandler;
 use Domain\Governance\Repositories\MotionRepository;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 final class VoteAggregationTest extends TestCase
@@ -73,8 +73,6 @@ final class VoteAggregationTest extends TestCase
 
     public function test_votes_have_a_motion_choice_index(): void
     {
-        $indexes = collect(DB::select("PRAGMA index_list('votes')"))->pluck('name');
-
-        $this->assertContains('votes_motion_id_choice_index', $indexes);
+        $this->assertTrue(Schema::hasIndex('votes', 'votes_motion_id_choice_index'));
     }
 }

@@ -10,6 +10,7 @@ use Domain\Plans\PlanChangeRequest;
 use Domain\Plans\Repositories\PlanChangeRequestRepository;
 use Domain\Shared\Exceptions\RuleViolation;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
 
 final class EloquentPlanChangeRequestRepository implements PlanChangeRequestRepository
 {
@@ -44,7 +45,8 @@ final class EloquentPlanChangeRequestRepository implements PlanChangeRequestRepo
 
         if ($request->id() === null) {
             try {
-                $record = Record::query()->create($attributes);
+                // Savepoint: on PostgreSQL a failed insert would otherwise abort the outer transaction.
+                $record = DB::transaction(fn () => Record::query()->create($attributes));
             } catch (UniqueConstraintViolationException) {
                 throw RuleViolation::conflict('You already have a plan change awaiting review.');
             }

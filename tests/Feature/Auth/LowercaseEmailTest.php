@@ -6,6 +6,7 @@ namespace Tests\Feature\Auth;
 
 use App\Models\User;
 use App\Notifications\ResetPasswordNotification;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -79,6 +80,15 @@ final class LowercaseEmailTest extends TestCase
         $this->assertSame('old@example.com', DB::table('users')->where('id', $user->id)->value('email'));
 
         $twin = User::factory()->create();
+
+        if (DB::getDriverName() === 'pgsql') {
+            // email is citext on PostgreSQL: the database itself refuses a case-only twin.
+            $this->expectException(UniqueConstraintViolationException::class);
+            DB::table('users')->where('id', $twin->id)->update(['email' => 'OLD@example.com']);
+
+            return;
+        }
+
         DB::table('users')->where('id', $twin->id)->update(['email' => 'OLD@example.com']);
         $this->expectException(\RuntimeException::class);
         $migration->up();

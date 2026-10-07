@@ -10,6 +10,7 @@ use Domain\Network\Connections\Connection;
 use Domain\Network\Repositories\ConnectionRepository;
 use Domain\Shared\Exceptions\RuleViolation;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
 
 final class EloquentConnectionRepository implements ConnectionRepository
 {
@@ -49,7 +50,8 @@ final class EloquentConnectionRepository implements ConnectionRepository
 
         if ($connection->id() === null) {
             try {
-                $record = Record::query()->create($attributes);
+                // Savepoint: on PostgreSQL a failed insert would otherwise abort the outer transaction.
+                $record = DB::transaction(fn () => Record::query()->create($attributes));
             } catch (UniqueConstraintViolationException) {
                 throw RuleViolation::conflict('There is already a connection between you two.');
             }
