@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Application\Accounting\Services;
 
 use Generator;
+use Shared\Csv\CsvCell;
 
 /**
  * Flat journal export for the external accountant, in a layout Sage 100
@@ -59,11 +60,16 @@ final class SageExport
         return $decimals === 0 ? (string) $minor : intdiv($minor, 10 ** $decimals).','.str_pad((string) ($minor % (10 ** $decimals)), $decimals, '0', STR_PAD_LEFT);
     }
 
-    /** Strips separators/newlines and CSV-injection leaders, truncates to Sage's field length. */
+    /**
+     * Strips separators/newlines and CSV-injection leaders, truncates to Sage's field length.
+     * Valid numbers (e.g. a "-500" reference) are kept as they are.
+     */
     private static function clean(string $value, int $max): string
     {
         $value = trim(str_replace([';', "\r", "\n", "\t"], ' ', $value));
-        $value = ltrim($value, '=+-@');
+        while (CsvCell::isDangerous($value)) {
+            $value = ltrim(substr($value, 1));
+        }
 
         return mb_substr($value, 0, $max);
     }

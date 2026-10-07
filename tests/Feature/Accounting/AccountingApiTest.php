@@ -120,6 +120,16 @@ final class AccountingApiTest extends TestCase
         $this->assertSame('OD;010326;OD-2026-000001;1010;"Apport initial";;100000;HYPERLINK();;XAF', $lines[2]);
     }
 
+    public function test_sage_and_report_csv_keep_negative_numbers_intact(): void
+    {
+        $key = $this->apiKey($this->financeAdmin(), ['accounting:read', 'accounting:write']);
+        $this->postJson('/api/v1/accounting/entries', $this->entry() + ['reference' => '-500'], $key)->assertCreated();
+
+        $lines = explode("\n", trim(substr($this->get('/api/v1/accounting/exports/sage?from=2026-01-01&to=2026-12-31', $key)->assertOk()->streamedContent(), 3)));
+        $this->assertSame('OD;010326;OD-2026-000001;5210;"Apport initial";100000;;-500;;XAF', $lines[1]);
+        $this->assertStringNotContainsString("'-500", implode("\n", $lines));
+    }
+
     public function test_statement_import_auto_reconciles_by_reference_and_is_idempotent(): void
     {
         $this->publish('payments.payment.succeeded.v1', $this->payment('A', 25000));
