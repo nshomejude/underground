@@ -374,9 +374,7 @@ final class LargeScaleSeeder extends Seeder
         foreach ([2025, 2026] as $year) {
             foreach ($tiers as $slug) {
                 DB::table('dues_schedules')->updateOrInsert(['tier_slug' => $slug, 'year' => $year], [
-                    'amount_minor' => match ($slug) {
-                        'sovereign-partner' => 2_500_000, 'principal-circle' => 1_000_000, default => 250_000
-                    },
+                    'amount_minor' => (int) config('fees.defaults.membership_fee_minor'),
                     'currency' => 'XAF', 'due_date' => "{$year}-03-31", 'grace_days' => 30, 'created_at' => now(), 'updated_at' => now(),
                 ]);
             }

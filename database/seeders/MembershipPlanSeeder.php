@@ -10,7 +10,8 @@ use Illuminate\Database\Seeder;
 /**
  * The three real membership tiers as comparable plans. Idempotent: keyed on
  * slug, and it never overwrites a plan staff have already edited (price,
- * copy) once it exists. Pricing is by application, so price_cents stays NULL.
+ * copy) once it exists. Plans carry no price of their own: every tier pays the
+ * fee catalogue (10 000 FCFA registration + 50 000 FCFA/year, see FeeCatalogueSeeder).
  */
 final class MembershipPlanSeeder extends Seeder
 {
@@ -30,7 +31,8 @@ final class MembershipPlanSeeder extends Seeder
                 'tier_slug' => 'corporate-affiliate',
                 'name' => 'Corporate Affiliate',
                 'tagline' => 'A trusted seat in the network for organisations and operators.',
-                'price_cents' => 1000000,
+                'price_cents' => null,
+                'currency' => 'XAF',
                 'billing_interval' => 'year',
                 'features' => [
                     'Membership card and certificate of membership',
@@ -42,7 +44,6 @@ final class MembershipPlanSeeder extends Seeder
                     'Standard response to private inquiries',
                 ],
                 'limits' => [
-                    'price_max_cents' => 10000000,
                     'connection_requests_per_month' => 10,
                     'vote_rank' => 1,
                     'can_create_motions' => false,
@@ -57,7 +58,8 @@ final class MembershipPlanSeeder extends Seeder
                 'tier_slug' => 'principal-circle',
                 'name' => 'Principal Circle',
                 'tagline' => 'For principals who shape decisions and want wider reach.',
-                'price_cents' => 10000000,
+                'price_cents' => null,
+                'currency' => 'XAF',
                 'billing_interval' => 'year',
                 'features' => [
                     'Membership card and certificate of membership',
@@ -70,7 +72,6 @@ final class MembershipPlanSeeder extends Seeder
                     'Priority response to private inquiries',
                 ],
                 'limits' => [
-                    'price_max_cents' => 100000000,
                     'connection_requests_per_month' => 30,
                     'vote_rank' => 2,
                     'can_create_motions' => false,
@@ -85,7 +86,8 @@ final class MembershipPlanSeeder extends Seeder
                 'tier_slug' => 'sovereign-partner',
                 'name' => 'Sovereign Partner',
                 'tagline' => 'The highest standing: institutions and governments at the table.',
-                'price_cents' => 100000000,
+                'price_cents' => null,
+                'currency' => 'XAF',
                 'billing_interval' => 'year',
                 'features' => [
                     'Membership card and certificate of membership',
@@ -98,7 +100,6 @@ final class MembershipPlanSeeder extends Seeder
                     'Priority response to private inquiries, with a named partner',
                 ],
                 'limits' => [
-                    'price_max_cents' => 1000000000,
                     'connection_requests_per_month' => null,
                     'vote_rank' => 3,
                     'can_create_motions' => true,

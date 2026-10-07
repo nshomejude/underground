@@ -48,6 +48,9 @@ class DatabaseSeeder extends Seeder
         // the two demo accounts below that exercise the member account area.
         $this->call(MembershipTierSeeder::class);
 
+        // Fees: 10 000 FCFA registration + 50 000 FCFA/year membership for every tier.
+        $this->call(FeeCatalogueSeeder::class);
+
         // Demo/seed-only member accounts (see class doc for credentials) so
         // /account can be exercised end-to-end without a staff approval UI.
         $this->call(MembershipAccountDemoSeeder::class);

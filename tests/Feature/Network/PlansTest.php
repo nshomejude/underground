@@ -25,6 +25,13 @@ final class PlansTest extends NetworkTestCase
         return MembershipPlan::query()->where('tier_slug', $tier)->firstOrFail();
     }
 
+    /** Seeded plans carry no price (fees come from the fee catalogue); give one a band to exercise it. */
+    private function withBand(string $tier, int $min, int $max): void
+    {
+        $plan = $this->plan($tier);
+        $plan->forceFill(['price_cents' => $min, 'limits' => array_merge($plan->limits ?? [], ['price_max_cents' => $max])])->save();
+    }
+
     private function bus(): CommandBus
     {
         return $this->app->make(CommandBus::class);
@@ -38,6 +45,7 @@ final class PlansTest extends NetworkTestCase
 
     public function test_handler_records_the_request_and_the_event_in_one_transaction(): void
     {
+        $this->withBand('principal-circle', 100_000_00, 1_000_000_00);
         $user = $this->listed('Alice', 'corporate-affiliate');
 
         $id = $this->bus()->dispatch(new RequestPlanChange($user->id, $this->plan('principal-circle')->id, '  Please upgrade me  '));
@@ -77,6 +85,7 @@ final class PlansTest extends NetworkTestCase
 
     public function test_only_approved_members_may_request_and_the_fee_must_sit_in_the_band(): void
     {
+        $this->withBand('principal-circle', 100_000_00, 1_000_000_00);
         $outsider = User::factory()->create();
         try {
             $this->bus()->dispatch(new RequestPlanChange($outsider->id, $this->plan('principal-circle')->id));

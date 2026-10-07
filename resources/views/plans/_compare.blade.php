@@ -6,6 +6,15 @@
     $canRequest = $canRequest ?? false;
     $pending = $pending ?? null;
     $current = $current ?? null;
+    // Prices come from the fee catalogue (registration + annual membership fee), not the plan rows.
+    $feeRows = collect(app(\Application\Fees\Support\FeeSchedule::class)->tiers())->keyBy('tier');
+    $feeFor = static function (string $tier) use ($feeRows): array {
+        $row = $feeRows->get($tier);
+        $registration = (int) ($row['registration_fee_minor'] ?? 0) ?: (int) config('fees.defaults.registration_fee_minor');
+        $membership = (int) ($row['membership_fee_minor'] ?? 0) ?: (int) config('fees.defaults.membership_fee_minor');
+
+        return ['registration' => \Shared\Money\Money::format($registration), 'membership' => \Shared\Money\Money::format($membership)];
+    };
 @endphp
 
 <div class="pl-grid">
@@ -44,13 +53,11 @@
                 <p class="pl-tagline">{{ $plan->tagline }}</p>
             @endif
 
+            @php $fee = $feeFor($plan->tier_slug); @endphp
             <p class="pl-price">
-                <span class="pl-amount" data-price="{{ $plan->hasPrice() ? 'set' : 'application' }}">{{ $plan->rangeLabel() }}</span>
-                @if ($plan->hasPrice())
-                    <span class="pl-interval">{{ $plan->intervalLabel() }}</span>
-                @else
-                    <span class="pl-interval">Terms are agreed with approved members</span>
-                @endif
+                <span class="pl-amount" data-price="set">{{ $fee['membership'] }}</span>
+                <span class="pl-interval">per year (membership fee)</span>
+                <span class="pl-interval">+ {{ $fee['registration'] }} one-time registration fee</span>
             </p>
 
             <ul class="pl-features">
@@ -85,11 +92,6 @@
                         <form method="POST" action="{{ route('plans.request') }}" class="pl-form">
                             @csrf
                             <input type="hidden" name="plan_id" value="{{ $plan->id }}">
-                            @if ($plan->hasPrice())
-                                <label for="amount-{{ $plan->id }}" class="pl-label">Annual fee ({{ $plan->currency }}) <span>{{ number_format($plan->price_cents / 100) }} to {{ number_format(($plan->maxCents() ?? $plan->price_cents) / 100) }}</span></label>
-                                <input id="amount-{{ $plan->id }}" name="amount" type="number" inputmode="numeric" min="{{ $plan->price_cents / 100 }}" max="{{ ($plan->maxCents() ?? $plan->price_cents) / 100 }}" step="1" class="pl-input" value="{{ (int) old('plan_id') === $plan->id ? old('amount') : $plan->price_cents / 100 }}">
-                                @if ((int) old('plan_id') === $plan->id) @error('amount') <p class="pl-err" role="alert">{{ $message }}</p> @enderror @endif
-                            @endif
                             <label for="note-{{ $plan->id }}" class="pl-label">Why do you want {{ $plan->name }}? <span>Optional</span></label>
                             <textarea id="note-{{ $plan->id }}" name="note" rows="4" maxlength="600" class="pl-input" placeholder="A sentence or two helps our team review quickly.">{{ (int) old('plan_id') === $plan->id ? old('note') : '' }}</textarea>
                             @if ((int) old('plan_id') === $plan->id)
@@ -139,7 +141,8 @@
                 <tr>
                     <th scope="row">Price</th>
                     @foreach ($plans as $plan)
-                        <td data-label="{{ $plan->name }}">{{ $plan->priceLabel() }}{{ $plan->hasPrice() ? ' '.$plan->intervalLabel() : '' }}</td>
+                        @php $fee = $feeFor($plan->tier_slug); @endphp
+                        <td data-label="{{ $plan->name }}">{{ $fee['membership'] }} per year + {{ $fee['registration'] }} registration</td>
                     @endforeach
                 </tr>
             </tbody>
