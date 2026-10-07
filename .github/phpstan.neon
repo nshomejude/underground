@@ -1,0 +1,12 @@
+# Advisory PHPStan/Larastan config for the non-blocking CI job.
+# Larastan is not a composer dependency yet; CI installs it ephemerally.
+includes:
+    - ../vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 5
+    paths:
+        - ../app
+        - ../src
+    tmpDir: ../storage/framework/cache/phpstan
+    reportUnmatchedIgnoredErrors: false

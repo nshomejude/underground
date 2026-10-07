@@ -1,0 +1,133 @@
+# Production override. Use with:
+#   APP_TAG=<tag> IMAGE_BASE=ghcr.io/<owner>/<repo> \
+#   docker compose -f docker-compose.yml -f deploy/compose.production.yml up -d
+# Images come from GHCR (built by .github/workflows/docker.yml); nothing is built on the host.
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "5"
+
+x-app-image: &app-image
+  image: "${IMAGE_BASE:?set IMAGE_BASE}-app:${APP_TAG:?set APP_TAG}"
+  pull_policy: always
+  logging: *logging
+
+services:
+  nginx:
+    image: "${IMAGE_BASE:?set IMAGE_BASE}-web:${APP_TAG:?set APP_TAG}"
+    pull_policy: always
+    build: !reset null
+    restart: always
+    logging: *logging
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/up >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        limits: { cpus: "1.0", memory: 256M }
+
+  app:
+    <<: *app-image
+    build: !reset null
+    restart: always
+    healthcheck:
+      # php-fpm listens on 9000; a TCP probe avoids needing cgi-fcgi in the image.
+      test: ["CMD-SHELL", "php -r '$$s=@fsockopen(\"127.0.0.1\",9000);exit($$s?0:1);'"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits: { cpus: "2.0", memory: 1536M }
+
+  horizon:
+    <<: *app-image
+    build: !reset null
+    restart: always
+    healthcheck:
+      test: ["CMD", "php", "artisan", "horizon:status"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    deploy:
+      resources:
+        limits: { cpus: "1.5", memory: 1G }
+
+  outbox:
+    <<: *app-image
+    build: !reset null
+    restart: always
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 384M }
+
+  scheduler:
+    <<: *app-image
+    build: !reset null
+    restart: always
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 384M }
+
+  migrate:
+    <<: *app-image
+    build: !reset null
+    restart: "no"
+
+  redis:
+    restart: always
+    logging: *logging
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 512M }
+
+  pgbouncer:
+    restart: always
+    logging: *logging
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 128M }
+
+  postgres:
+    restart: always
+    logging: *logging
+    deploy:
+      resources:
+        limits: { cpus: "2.0", memory: 2G }
+
+  # Nightly pg_dump to S3-compatible storage (see deploy/backup/ and
+  # docs/runbooks/backup-restore.md). Runs crond in the foreground.
+  backup:
+    image: postgres:16-alpine
+    restart: always
+    logging: *logging
+    entrypoint: ["/bin/sh", "/backup/entrypoint.sh"]
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGDATABASE: "${DB_DATABASE:-underground}"
+      PGUSER: "${DB_USERNAME:-underground}"
+      PGPASSWORD: "${DB_PASSWORD:?set DB_PASSWORD}"
+      BACKUP_S3_BUCKET: "${BACKUP_S3_BUCKET:?set BACKUP_S3_BUCKET}"
+      BACKUP_S3_PREFIX: "${BACKUP_S3_PREFIX:-pg}"
+      BACKUP_S3_ENDPOINT: "${BACKUP_S3_ENDPOINT:-}"
+      BACKUP_RETENTION_DAYS: "${BACKUP_RETENTION_DAYS:-30}"
+      BACKUP_CRON: "${BACKUP_CRON:-15 2 * * *}"
+      AWS_ACCESS_KEY_ID: "${BACKUP_AWS_ACCESS_KEY_ID:?set BACKUP_AWS_ACCESS_KEY_ID}"
+      AWS_SECRET_ACCESS_KEY: "${BACKUP_AWS_SECRET_ACCESS_KEY:?set BACKUP_AWS_SECRET_ACCESS_KEY}"
+      AWS_DEFAULT_REGION: "${BACKUP_AWS_REGION:-us-east-1}"
+    volumes:
+      - ./deploy/backup:/backup:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 512M }
