@@ -15,8 +15,18 @@ abstract class InvestmentTestCase extends CompaniesTestCase
 {
     protected function investor(string $name = 'Investor', string $status = 'approved'): User
     {
-        $user = User::factory()->create(['name' => $name, 'email_verified_at' => now()]);
+        // An approved member (API keys require one) without a company, flagged as investor.
+        $user = $this->voter($name);
         InvestorProfile::query()->create(['user_id' => $user->id, 'kind' => 'fund', 'organisation' => $name.' Capital', 'status' => $status]);
+
+        return $user;
+    }
+
+    /** A staff admin who is also an approved member, so they can hold an API key. */
+    protected function staffMember(): User
+    {
+        $user = $this->voter('Staff Admin');
+        $user->forceFill(['is_admin' => true])->save();
 
         return $user;
     }
