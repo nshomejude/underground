@@ -44,6 +44,7 @@
         'Programmes' => [
             ['key' => 'benefits', 'label' => 'Benefits', 'icon' => 'award', 'route' => 'account.benefits'],
             ['key' => 'transparency', 'label' => 'Projects', 'icon' => 'rotate-cw', 'route' => 'projects'],
+            ['key' => 'partner-redeem', 'label' => 'Redeem vouchers', 'icon' => 'check-circle', 'route' => 'partner.vouchers.redeem'],
             ['key' => 'revenue-share', 'label' => 'Revenue share', 'icon' => 'handshake', 'route' => 'operator.revenue-share.index'],
         ],
         'Account' => [

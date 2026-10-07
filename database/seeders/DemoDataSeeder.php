@@ -75,6 +75,7 @@ use Shared\Bus\CommandBus;
  *   Investor        demo.investor@underground.example / member-password
  *   Member          demo.member@underground.example / member-password
  *   Opesware        demo.operator@underground.example / member-password
+ *   Benefit partner demo.partner@underground.example / member-password
  */
 final class DemoDataSeeder extends Seeder
 {
@@ -297,7 +298,9 @@ final class DemoDataSeeder extends Seeder
 
     private function benefits(User $member, User $admin): void
     {
-        $partner = BenefitPartner::query()->firstOrCreate(['slug' => 'demo-transit'], ['name' => 'Douala Transit Services', 'is_active' => true]);
+        // The partner's counter clerk logs in to /partner/vouchers/redeem.
+        $clerk = $this->user('Transit Counter', 'demo.partner@underground.example');
+        $partner = BenefitPartner::query()->firstOrCreate(['slug' => 'demo-transit'], ['name' => 'Douala Transit Services', 'is_active' => true, 'user_id' => $clerk->id]);
         $benefit = Benefit::query()->firstOrCreate(['slug' => 'demo-freight-discount'], [
             'partner_id' => $partner->id, 'title' => '5 000 FCFA off your next container clearance', 'category' => 'logistics',
             'summary' => 'Members save on customs clearance at the port of Douala.', 'kind' => 'discount_fixed', 'value' => 5000,

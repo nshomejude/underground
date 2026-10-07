@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Illuminate\Support\Facades\Route;
 use Interfaces\Http\Web\Benefits\BenefitAdminController;
 use Interfaces\Http\Web\Benefits\MemberBenefitsController;
+use Interfaces\Http\Web\Benefits\PartnerRedeemController;
 
 /*
 |--------------------------------------------------------------------------
@@ -17,6 +18,12 @@ Route::middleware(['auth', 'member.approved'])->group(function (): void {
     Route::get('/benefits/{slug}', [MemberBenefitsController::class, 'show'])->name('benefits.show');
     Route::post('/benefits/{slug}/claim', [MemberBenefitsController::class, 'claim'])->middleware('throttle:20,1')->name('benefits.claim');
     Route::get('/account/benefits', [MemberBenefitsController::class, 'account'])->name('account.benefits');
+});
+
+// Benefit partner operators redeem members' vouchers at the counter.
+Route::middleware(['auth', 'can:benefits.partner'])->prefix('partner/vouchers')->name('partner.vouchers.')->group(function (): void {
+    Route::get('/redeem', [PartnerRedeemController::class, 'create'])->name('redeem');
+    Route::post('/redeem', [PartnerRedeemController::class, 'store'])->middleware('throttle:60,1')->name('redeem.store');
 });
 
 Route::prefix('admin')->name('admin.')->middleware(['auth', 'admin', 'two-factor.admin'])->group(function (): void {

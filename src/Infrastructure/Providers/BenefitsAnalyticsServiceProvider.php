@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Infrastructure\Providers;
 
+use App\Models\User;
 use Domain\Benefits\Ports\MemberTiers;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Infrastructure\Analytics\Console\RollupAnalytics;
@@ -35,6 +38,10 @@ final class BenefitsAnalyticsServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->registerApiProduct();
+
+        // A benefit partner's operator redeems vouchers at the counter (web twin of POST /api/v1/vouchers/redeem).
+        Gate::define('benefits.partner', static fn (User $user): bool => DB::table('benefit_partners')
+            ->where('user_id', $user->id)->where('is_active', true)->exists());
 
         Route::middleware('web')->group(base_path('routes/benefits.php'));
         Route::middleware('web')->group(base_path('routes/analytics.php'));
