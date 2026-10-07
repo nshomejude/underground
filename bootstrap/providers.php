@@ -6,6 +6,7 @@ use Infrastructure\Providers\PaymentsServiceProvider;
 use Infrastructure\Payments\MobileMoneyGatewaysServiceProvider;
 use Infrastructure\Companies\CompaniesServiceProvider;
 use Infrastructure\Investment\InvestmentServiceProvider;
+use Infrastructure\Providers\DuesServiceProvider;
 use Shared\Contracts\ContractsServiceProvider;
 use Shared\SharedServiceProvider;
 
@@ -19,4 +20,5 @@ return [
     MobileMoneyGatewaysServiceProvider::class,
     CompaniesServiceProvider::class,
     InvestmentServiceProvider::class,
+    DuesServiceProvider::class,
 ];

@@ -61,6 +61,7 @@ final class EloquentPlanRepository implements PlanRepository
             priceMaxCents: $model->maxCents(),
             currency: (string) $model->currency,
             billingInterval: (string) $model->billing_interval,
+            priceMinor: $model->price_minor === null ? null : (int) $model->price_minor,
         );
     }
 }

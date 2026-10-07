@@ -27,6 +27,7 @@ final class MembershipPlan extends Model
         'name',
         'tagline',
         'price_cents',
+        'price_minor',
         'currency',
         'billing_interval',
         'features',

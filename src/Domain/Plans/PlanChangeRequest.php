@@ -76,6 +76,18 @@ final class PlanChangeRequest
         $this->responseNote = self::clean($responseNote);
     }
 
+    /** A successful online payment approves the request without a staff reviewer. */
+    public function approveAfterPayment(DateTimeImmutable $at): void
+    {
+        if (! $this->isPending()) {
+            throw RuleViolation::conflict('This request has already been closed.', 'response_note');
+        }
+
+        $this->status = self::APPROVED;
+        $this->reviewedAt = $at;
+        $this->responseNote = 'Approved automatically after online payment.';
+    }
+
     /** Records that the approved upgrade reached the member's membership, and announces the decision. */
     public function concludeDecision(bool $applied, DateTimeImmutable $at): void
     {

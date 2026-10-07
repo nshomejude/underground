@@ -33,6 +33,7 @@ final class PlanAdminRequest extends FormRequest
             'tier_slug' => ['required', Rule::in(array_keys(config('network.tier_ranks')))],
             'price' => ['nullable', 'numeric', 'min:0', 'max:100000000'],
             'currency' => ['required', 'string', 'size:3', 'alpha'],
+            'price_minor' => ['nullable', 'integer', 'min:1', 'max:1000000000000'],
             'billing_interval' => ['required', Rule::in(array_keys(MembershipPlan::INTERVALS))],
             'features' => ['nullable', 'string', 'max:4000'],
             'connection_requests_per_month' => ['nullable', 'integer', 'min:0', 'max:100000'],
@@ -93,6 +94,9 @@ final class PlanAdminRequest extends FormRequest
             'is_featured' => $this->boolean('is_featured'),
             'is_active' => $this->boolean('is_active'),
             'position' => (int) $data['position'],
-        ];
+        ] + (! $this->has('price_minor') ? [] : [
+            // Online checkout price in minor units of the currency (XAF has none: 50000 = 50 000 XAF).
+            'price_minor' => ($data['price_minor'] ?? null) === null ? null : (int) $data['price_minor'],
+        ]);
     }
 }
