@@ -208,11 +208,6 @@ final class VerificationPagesTest extends TestCase
 
         $this->actingAs($owner)->get($url)->assertOk()->assertSee('png');
         $this->actingAs(User::factory()->create(['is_admin' => true]))->get($url)->assertOk();
-        $this->actingAs($this->plain())->get($url)->assertForbidden();
-    }
-
-    public function test_file_is_404_for_other_members_as_the_plan_specifies(): void
-    {
-        $this->markTestIncomplete('BUG: verification.file returns 403 (not 404) to a non-owner member, revealing the submission exists; Task 35 requires 404.');
+        $this->actingAs($this->plain())->get($url)->assertNotFound();
     }
 }

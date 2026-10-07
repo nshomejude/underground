@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Application\Verification\Queries;
 
 use Application\Verification\Support\SubmissionFiles;
-use Domain\Verification\Exceptions\NotPermitted;
 use Domain\Verification\Exceptions\SubmissionNotFound;
 use Domain\Verification\Repositories\DocumentVault;
 use Domain\Verification\Repositories\SubmissionRepository;
@@ -25,7 +24,8 @@ final class GetVerificationDocumentHandler
             ?? throw SubmissionNotFound::forId($query->kind->value, $query->verificationId);
 
         if ($row->user_id !== $query->requesterId && ! $this->repository->isAdmin($query->requesterId)) {
-            throw NotPermitted::because('This document is private.');
+            // 404, not 403: a non-owner must not learn the submission exists.
+            throw SubmissionNotFound::forId($query->kind->value, $query->verificationId);
         }
 
         $file = $this->files->of($row)[$query->slot] ?? null;

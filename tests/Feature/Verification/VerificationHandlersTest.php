@@ -214,7 +214,7 @@ final class VerificationHandlersTest extends TestCase
 
         $this->assertSame('png', $ask($owner->id)->contents);
         $this->assertSame('png', $ask($this->admin()->id)->contents);
-        $this->expectException(NotPermitted::class);
+        $this->expectException(SubmissionNotFound::class);
         $ask($this->member()->id);
     }
 
