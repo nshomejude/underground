@@ -6,6 +6,7 @@ namespace Application\Governance\Support;
 
 use App\Models\Motion;
 use Illuminate\Database\Eloquent\Builder;
+use Shared\Persistence\CaseInsensitiveLike;
 
 /** Admin list/export filters: status, kind and a title search. */
 final class MotionFilter
@@ -20,6 +21,6 @@ final class MotionFilter
         return Motion::query()
             ->when($status !== '', fn ($query) => $query->where('status', $status))
             ->when($kind !== '', fn ($query) => $query->where('kind', $kind))
-            ->when($q !== '', fn ($query) => $query->where('title', 'like', '%'.str_replace(['%', '_'], ['\%', '\_'], $q).'%'));
+            ->when($q !== '', fn ($query) => $query->where('title', CaseInsensitiveLike::operator(), CaseInsensitiveLike::contains($q)));
     }
 }
