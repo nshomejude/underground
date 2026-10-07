@@ -33,11 +33,6 @@ final class RevenueSharingServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // Logical accounts for the split postings, per chart (TO BE CONFIRMED BY THE ACCOUNTANT).
-        foreach ((array) config('revenue_share.accounts') as $chart => $accounts) {
-            config(["accounting.map.{$chart}" => (array) config("accounting.map.{$chart}", []) + array_map(static fn (array $a): string => $a[0], $accounts)]);
-        }
-
         Event::listen(OutboxEventPublished::class, AllocateRevenueFromPayment::class);
 
         Gate::define('revenue-share.operator', static fn (User $user): bool => RevenueShareAccess::operatorBeneficiary($user->id) !== null);

@@ -6,15 +6,19 @@ namespace Infrastructure\RevenueSharing;
 
 use Application\Accounting\Services\Ledger;
 use DateTimeImmutable;
+use Domain\Accounting\Chart\AccountMap;
 use Domain\Accounting\Entries\EntryDraft;
 use Domain\Accounting\Entries\EntryLine;
 use Domain\RevenueSharing\RevenueLedger;
 use Illuminate\Support\Facades\DB;
+use InvalidArgumentException;
 
 /**
- * Adapter to the Accounting context's ledger service (erp-10). Posts on logical
- * accounts mapped per chart (config revenue_share.accounts, merged into
- * accounting.map by RevenueSharingServiceProvider). Idempotent per source.
+ * Adapter to the Accounting context's ledger service (erp-10). This context's
+ * accounts (opesware_payable, operator_revenue_share) are resolved per chart
+ * from config revenue_share.accounts and posted as raw codes, so accounting.map
+ * stays untouched; cash accounts (bank, mtn_clearing, ...) use accounting.map.
+ * Idempotent per source.
  */
 final class AccountingRevenueLedger implements RevenueLedger
 {
@@ -34,14 +38,16 @@ final class AccountingRevenueLedger implements RevenueLedger
             return $existing;
         }
 
+        $contra = $this->code('operator_revenue_share');
         $lines = [];
         foreach ($payables as $account => $amount) {
+            $payable = $this->code($account);
             $lines[] = $amount > 0
-                ? EntryLine::debit('operator_revenue_share', $amount, memberId: $memberId)
-                : EntryLine::credit('operator_revenue_share', -$amount, memberId: $memberId);
+                ? EntryLine::debit($contra, $amount, memberId: $memberId, isCode: true)
+                : EntryLine::credit($contra, -$amount, memberId: $memberId, isCode: true);
             $lines[] = $amount > 0
-                ? EntryLine::credit($account, $amount, memberId: $memberId)
-                : EntryLine::debit($account, -$amount, memberId: $memberId);
+                ? EntryLine::credit($payable, $amount, memberId: $memberId, isCode: true)
+                : EntryLine::debit($payable, -$amount, memberId: $memberId, isCode: true);
         }
 
         return $this->ledger->post(new EntryDraft(
@@ -62,9 +68,18 @@ final class AccountingRevenueLedger implements RevenueLedger
 
         return $this->ledger->post(new EntryDraft(
             (string) $target['journal'], $this->open($date), 'Reversement quote-part opérateur - '.$reference,
-            [EntryLine::debit($payableAccount, $amount), EntryLine::credit((string) $target['account'], $amount)],
+            [EntryLine::debit($this->code($payableAccount), $amount, isCode: true), EntryLine::credit((string) $target['account'], $amount)],
             $currency, self::SETTLEMENT_SOURCE, (string) $settlementId, mb_substr($reference, 0, 100),
         ), null, $actorId);
+    }
+
+    /** Code of one of this context's logical accounts in the active chart (config revenue_share.accounts). */
+    private function code(string $logical): string
+    {
+        $chart = AccountMap::fromConfig()->chart;
+
+        return (string) (config("revenue_share.accounts.{$chart}.{$logical}.0")
+            ?? throw new InvalidArgumentException("No account is mapped for '{$logical}' in chart {$chart} (config/revenue_share.php)."));
     }
 
     private function existing(string $type, string $id): ?int

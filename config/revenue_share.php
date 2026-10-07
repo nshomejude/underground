@@ -51,7 +51,8 @@ return [
     'post_to_ledger' => (bool) env('REVENUE_SHARE_POST_TO_LEDGER', true),
 
     /*
-    | Logical accounts merged into accounting.map per chart. TO BE CONFIRMED BY
+    | This context's ledger accounts per chart (code, name), seeded by the
+    | revenue-share migration and posted as raw codes. TO BE CONFIRMED BY
     | THE ACCOUNTANT. opesware_payable: liability to the operator (class 4);
     | operator_revenue_share: contra-revenue (class 7, debit balance) so that
     | FECAPME's income statement shows only FECAPME's share.
