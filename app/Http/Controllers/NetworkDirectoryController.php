@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Http\Requests\NetworkDirectoryRequest;
+use Application\Companies\Queries\CompanyCardsForMembers;
 use Application\Network\Queries\GetMatches;
 use Application\Network\Queries\SearchDirectory;
 use Illuminate\Contracts\View\View;
@@ -36,6 +37,7 @@ final class NetworkDirectoryController extends Controller
             'company' => $page->company,
             'countries' => $page->countries,
             'viewer' => $page->viewer,
+            'companyCards' => $this->companyCards($page->cards),
         ]);
     }
 
@@ -48,6 +50,23 @@ final class NetworkDirectoryController extends Controller
             'tierNames' => $page->tierNames,
             'company' => $page->company,
             'viewer' => $page->viewer,
+            'companyCards' => $this->companyCards($page->cards),
         ]);
+    }
+
+    /**
+     * Listed company per member on this page (Companies context public query), one query per page.
+     *
+     * @param  iterable<array{profile: object}>  $cards
+     * @return array<int, array<string, mixed>>
+     */
+    private function companyCards(iterable $cards): array
+    {
+        $ids = [];
+        foreach ($cards as $card) {
+            $ids[] = (int) $card['profile']->user_id;
+        }
+
+        return $ids === [] ? [] : $this->queries->ask(new CompanyCardsForMembers($ids));
     }
 }

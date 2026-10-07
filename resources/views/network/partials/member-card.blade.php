@@ -1,4 +1,4 @@
-{{-- Directory / match card. Expects $card = [profile, score, reasons, tier], $tierNames, $company; optional $showReasons. --}}
+{{-- Directory / match card. Expects $card = [profile, score, reasons, tier], $tierNames, $company; optional $showReasons, $companyCards (user id => listed company card). --}}
 @php
     $p = $card['profile'];
     $name = $p->display_name ?: $p->user->name;
@@ -7,6 +7,7 @@
     $place = collect([$p->city, $p->country])->filter()->implode(', ');
     $sectors = collect((array) $p->sectors)->map(fn ($s) => $sectorNames[$s] ?? null)->filter()->values();
     $roles = collect((array) $p->supply_chain_roles)->map(fn ($r) => $roleNames[$r] ?? null)->filter()->values();
+    $companyCard = ($companyCards ?? [])[$p->user_id] ?? null;
 @endphp
 <article class="nw-card">
     <a class="nw-card-link" href="{{ route('network.show', $p->slug) }}" aria-label="View {{ $name }}"></a>
@@ -41,7 +42,15 @@
         @if ($place !== '')
             <div><dt>Based in</dt><dd><x-icon name="map-pin" /> {{ $place }}</dd></div>
         @endif
-        @if ($p->organisation_name)
+        @if ($companyCard)
+            <div class="nw-company" data-company="{{ $companyCard['slug'] }}">
+                <dt>Company</dt>
+                <dd>
+                    @if ($companyCard['logo_url'])<img src="{{ $companyCard['logo_url'] }}" alt="" width="16" height="16" loading="lazy">@else<x-icon name="building-2" />@endif
+                    {{ $companyCard['name'] }}@if ($companyCard['region_name']) · {{ $companyCard['region_name'] }}@endif
+                </dd>
+            </div>
+        @elseif ($p->organisation_name)
             <div><dt>Organisation</dt><dd>{{ $p->organisation_name }}</dd></div>
         @endif
     </dl>
