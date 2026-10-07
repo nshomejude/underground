@@ -21,6 +21,7 @@ use Application\Verification\Queries\GetVerificationDocument;
 use Application\Verification\Queries\GetVerificationStatus;
 use Domain\Verification\Exceptions\NotPermitted;
 use Domain\Verification\Exceptions\RuleViolated;
+use Domain\Verification\Exceptions\SubmissionNotFound;
 use Domain\Verification\VerificationKind;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
