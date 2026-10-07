@@ -38,7 +38,7 @@ trait AccountingTestHelpers
     /** @return array<string, int> code => debit - credit */
     protected function balances(): array
     {
-        return DB::table('ledger_lines')->groupBy('account_code')
+        return DB::table('ledger_lines')->groupBy('account_code')->orderBy('account_code')
             ->selectRaw('account_code, SUM(debit_minor) - SUM(credit_minor) as net')->pluck('net', 'account_code')
             ->map(fn ($v) => (int) $v)->all();
     }

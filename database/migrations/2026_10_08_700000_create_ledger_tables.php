@@ -186,7 +186,7 @@ return new class extends Migration
         if (DB::getDriverName() === 'pgsql') {
             DB::statement('ALTER TABLE ledger_lines ADD CONSTRAINT ledger_lines_one_sided CHECK (debit_minor >= 0 AND credit_minor >= 0 AND ((debit_minor = 0) <> (credit_minor = 0)))');
             DB::unprepared(<<<'SQL'
-                CREATE FUNCTION ledger_assert_balanced() RETURNS trigger AS $$
+                CREATE OR REPLACE FUNCTION ledger_assert_balanced() RETURNS trigger AS $$
                 DECLARE d bigint; c bigint;
                 BEGIN
                     SELECT COALESCE(SUM(debit_minor),0), COALESCE(SUM(credit_minor),0) INTO d, c
@@ -199,7 +199,7 @@ return new class extends Migration
                 CREATE CONSTRAINT TRIGGER ledger_lines_balanced AFTER INSERT ON ledger_lines
                     DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION ledger_assert_balanced();
 
-                CREATE FUNCTION ledger_forbid_change() RETURNS trigger AS $$
+                CREATE OR REPLACE FUNCTION ledger_forbid_change() RETURNS trigger AS $$
                 BEGIN
                     RAISE EXCEPTION 'posted ledger rows are immutable: correct by reversal';
                 END $$ LANGUAGE plpgsql;
