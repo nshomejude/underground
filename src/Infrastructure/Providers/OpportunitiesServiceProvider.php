@@ -70,11 +70,6 @@ final class OpportunitiesServiceProvider extends ServiceProvider
         )))]);
         config(['api.webhooks.events' => (array) config('api.webhooks.events') + self::WEBHOOK_EVENTS]);
 
-        if (config('admin.nav') !== null) {
-            config(['admin.nav' => array_merge((array) config('admin.nav'), [
-                ['label' => 'Network analytics', 'route' => 'admin.network.analytics', 'icon' => 'chart'],
-            ])]);
-        }
 
         $this->app->make(Registry::class)->add(...OpenApiOperations::all());
 

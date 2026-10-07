@@ -39,10 +39,6 @@ final class ProjectsServiceProvider extends ServiceProvider
             'projects.contribution.confirmed.v1' => 'projects:read',
         ]]);
 
-        $nav = config('admin.nav');
-        if (is_array($nav)) {
-            config(['admin.nav' => array_merge($nav, [['label' => 'Project transparency', 'route' => 'admin.projects.index']])]);
-        }
 
         $this->app->make(Registry::class)->add(...OpenApiOperations::all());
 

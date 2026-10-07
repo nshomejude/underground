@@ -33,9 +33,6 @@ final class ProposalsServiceProvider extends ServiceProvider
             ProposalEvent::REVIEWED => 'proposals:read',
             ProposalEvent::PROMOTED => 'proposals:read',
         ]]);
-        config(['admin.nav' => array_merge((array) config('admin.nav', []), [
-            ['label' => 'Proposals', 'route' => 'admin.proposals.index', 'icon' => 'file-text'],
-        ])]);
 
         Event::listen(OutboxEventPublished::class, NotifyProposalParticipants::class);
 

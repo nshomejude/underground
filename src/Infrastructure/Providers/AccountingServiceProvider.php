@@ -43,9 +43,6 @@ final class AccountingServiceProvider extends ServiceProvider
             'accounting:read' => 'Read the ledger, reports and exports (finance staff only)',
             'accounting:write' => 'Post entries, close periods, import statements, set budgets (finance staff only)',
         ]]);
-        config(['admin.nav' => array_merge((array) config('admin.nav', []), [
-            ['label' => 'Finance', 'route' => 'admin.finance.dashboard', 'can' => 'finance'],
-        ])]);
 
         $this->app->make(Registry::class)->add(...OpenApiOperations::all());
 

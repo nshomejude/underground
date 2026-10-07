@@ -40,12 +40,6 @@ final class InvestmentServiceProvider extends ServiceProvider
         config(['api.tier_scopes.1' => array_values(array_unique(array_merge((array) config('api.tier_scopes.1', []), array_keys(self::SCOPES))))]);
         config(['api.webhooks.events' => (array) config('api.webhooks.events') + self::EVENTS]);
 
-        if (config()->has('admin.nav')) {
-            config(['admin.nav' => array_merge((array) config('admin.nav'), [
-                ['label' => 'Investments', 'route' => 'admin.investments.index'],
-                ['label' => 'Financials', 'route' => 'admin.financials.index'],
-            ])]);
-        }
 
         // The Payments context owns `finance`; until it is merged any admin is finance staff.
         if (! Gate::has('finance')) {

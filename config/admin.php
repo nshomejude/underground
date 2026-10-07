@@ -1,0 +1,73 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+|--------------------------------------------------------------------------
+| Admin navigation
+|--------------------------------------------------------------------------
+| Rendered by resources/views/components/admin/sidebar-nav.blade.php.
+| Each item: label, route (route name), group, optional icon, optional
+| pattern (routeIs pattern for the active state; defaults to the route's
+| prefix + '*') and optional gate (ability the user must have).
+| Items whose route is not registered are hidden, so a context can be
+| disabled without editing this file. Contexts may still append items from
+| their provider's boot() with config(['admin.nav' => [...]]).
+*/
+
+return [
+
+    'groups' => ['Overview', 'Review Queue', 'Content', 'Network', 'Members & Dues', 'Governance', 'Programmes', 'Finance', 'Insights', 'Settings'],
+
+    'nav' => [
+        ['group' => 'Overview', 'label' => 'Dashboard', 'route' => 'admin.index', 'pattern' => 'admin.index', 'icon' => 'home'],
+
+        ['group' => 'Review Queue', 'label' => 'Applications', 'route' => 'admin.applications.index', 'icon' => 'briefcase'],
+        ['group' => 'Review Queue', 'label' => 'Inquiries', 'route' => 'admin.inquiries.index', 'icon' => 'lock'],
+        ['group' => 'Review Queue', 'label' => 'Users', 'route' => 'admin.users.index', 'icon' => 'user'],
+
+        ['group' => 'Content', 'label' => 'Insights', 'route' => 'admin.insights.index', 'icon' => 'newspaper'],
+        ['group' => 'Content', 'label' => 'Capabilities', 'route' => 'admin.capabilities.index', 'icon' => 'gem'],
+        ['group' => 'Content', 'label' => 'Sectors', 'route' => 'admin.sectors.index', 'icon' => 'globe'],
+        ['group' => 'Content', 'label' => 'Metrics', 'route' => 'admin.metrics.index', 'icon' => 'target'],
+        ['group' => 'Content', 'label' => 'Engagement Models', 'route' => 'admin.engagement-models.index', 'icon' => 'handshake'],
+        ['group' => 'Content', 'label' => 'Pillars', 'route' => 'admin.pillars.index', 'icon' => 'landmark'],
+        ['group' => 'Content', 'label' => 'Membership Tiers', 'route' => 'admin.membership-tiers.index', 'icon' => 'flag'],
+        ['group' => 'Content', 'label' => 'Team', 'route' => 'admin.team.index', 'icon' => 'users'],
+        ['group' => 'Content', 'label' => 'Partners', 'route' => 'admin.partners.index', 'icon' => 'building-2'],
+        ['group' => 'Content', 'label' => 'Portfolio', 'route' => 'admin.portfolio.index', 'icon' => 'check-circle'],
+        ['group' => 'Content', 'label' => 'Projects & transparency', 'route' => 'admin.projects.index', 'icon' => 'rotate-cw'],
+        ['group' => 'Content', 'label' => 'Events', 'route' => 'admin.events.index', 'icon' => 'clock'],
+
+        ['group' => 'Network', 'label' => 'Verifications', 'route' => 'admin.verifications.index', 'icon' => 'fingerprint'],
+        ['group' => 'Network', 'label' => 'Connections', 'route' => 'admin.network.index', 'pattern' => 'admin.network.index', 'icon' => 'users'],
+        ['group' => 'Network', 'label' => 'Network analytics', 'route' => 'admin.network.analytics', 'pattern' => 'admin.network.analytics*', 'icon' => 'target'],
+        ['group' => 'Network', 'label' => 'Companies', 'route' => 'admin.companies.index', 'icon' => 'building-2'],
+        ['group' => 'Network', 'label' => 'Investments', 'route' => 'admin.investments.index', 'icon' => 'gem'],
+
+        ['group' => 'Members & Dues', 'label' => 'Membership Plans', 'route' => 'admin.plans.index', 'icon' => 'gem'],
+        ['group' => 'Members & Dues', 'label' => 'Plan Requests', 'route' => 'admin.plan-requests.index', 'icon' => 'credit-card'],
+        ['group' => 'Members & Dues', 'label' => 'Dues', 'route' => 'admin.dues.index', 'icon' => 'credit-card'],
+
+        ['group' => 'Governance', 'label' => 'Motions', 'route' => 'admin.motions.index', 'icon' => 'check-circle'],
+        ['group' => 'Governance', 'label' => 'Proposals', 'route' => 'admin.proposals.index', 'icon' => 'file-text'],
+        ['group' => 'Governance', 'label' => 'Petitions', 'route' => 'admin.petitions.index', 'icon' => 'flag'],
+
+        ['group' => 'Programmes', 'label' => 'Benefits', 'route' => 'admin.benefits.index', 'pattern' => 'admin.benefits.index', 'icon' => 'gem'],
+        ['group' => 'Programmes', 'label' => 'Benefit partners', 'route' => 'admin.benefit-partners.index', 'icon' => 'handshake'],
+        ['group' => 'Programmes', 'label' => 'Benefits report', 'route' => 'admin.benefits.report', 'pattern' => 'admin.benefits.report*', 'icon' => 'newspaper'],
+        ['group' => 'Programmes', 'label' => 'Redeem voucher', 'route' => 'admin.benefits.redeem', 'pattern' => 'admin.benefits.redeem*', 'icon' => 'check-circle'],
+
+        ['group' => 'Finance', 'label' => 'Accounting', 'route' => 'admin.finance.dashboard', 'pattern' => ['admin.finance.*', '!admin.finance.revenue-share.*'], 'icon' => 'landmark', 'gate' => 'finance'],
+        ['group' => 'Finance', 'label' => 'Payments', 'route' => 'admin.payments.index', 'pattern' => ['admin.payments.*', '!admin.payments.reconciliation*'], 'icon' => 'credit-card', 'gate' => 'finance'],
+        ['group' => 'Finance', 'label' => 'Reconciliation', 'route' => 'admin.payments.reconciliation', 'pattern' => 'admin.payments.reconciliation*', 'icon' => 'rotate-cw', 'gate' => 'finance'],
+        ['group' => 'Finance', 'label' => 'Company financials', 'route' => 'admin.financials.index', 'icon' => 'target', 'gate' => 'finance'],
+        ['group' => 'Finance', 'label' => 'Revenue share', 'route' => 'admin.finance.revenue-share.index', 'pattern' => 'admin.finance.revenue-share.*', 'icon' => 'handshake', 'gate' => 'finance'],
+        ['group' => 'Finance', 'label' => 'Operator revenue share', 'route' => 'operator.revenue-share.index', 'pattern' => 'operator.revenue-share.*', 'icon' => 'building-2', 'gate' => 'revenue-share.operator'],
+
+        ['group' => 'Insights', 'label' => 'Analytics', 'route' => 'admin.analytics.index', 'icon' => 'target'],
+
+        ['group' => 'Settings', 'label' => 'Configuration', 'route' => 'admin.settings.edit', 'pattern' => 'admin.settings.*', 'icon' => 'sliders-horizontal'],
+        ['group' => 'Settings', 'label' => 'Narrative', 'route' => 'admin.narrative.edit', 'pattern' => 'admin.narrative.*', 'icon' => 'library'],
+    ],
+];

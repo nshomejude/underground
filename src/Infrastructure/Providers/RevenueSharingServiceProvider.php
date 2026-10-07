@@ -44,9 +44,6 @@ final class RevenueSharingServiceProvider extends ServiceProvider
             'revenue_share:read' => 'Read the FECAPME / operator revenue split, allocations and settlements (finance staff, operator)',
             'revenue_share:write' => 'Record settlements to the operator (finance staff only)',
         ]]);
-        config(['admin.nav' => array_merge((array) config('admin.nav', []), [
-            ['label' => 'Partage des revenus', 'route' => 'admin.finance.revenue-share.index', 'can' => 'finance'],
-        ])]);
 
         $this->app->make(Registry::class)->add(...OpenApiOperations::all());
 

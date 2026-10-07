@@ -41,9 +41,6 @@ final class PetitionsServiceProvider extends ServiceProvider
             'petitions.petition.opened.v1' => 'petitions:read',
             'petitions.petition.signed.v1' => 'petitions:read',
         ]]);
-        config(['admin.nav' => array_merge(config('admin.nav', []), [
-            ['group' => 'Network', 'label' => 'Petitions', 'route' => 'admin.petitions.index', 'pattern' => 'admin.petitions.*', 'icon' => 'flag'],
-        ])]);
 
         $this->app->make(Registry::class)
             ->schema('Petition', OpenApiOperations::petitionSchema())
