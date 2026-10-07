@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use Illuminate\Contracts\Container\Container;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Shared\Verification\VerifiableResolver;
 use Shared\Verification\VerifiedDocument;
@@ -19,6 +21,23 @@ use Shared\Verification\VerifiedDocument;
 final class VerifyController extends Controller
 {
     public function __construct(private readonly Container $container) {}
+
+    /** "Vérifier une adhésion": a typed code is sent on to the same result page the QR code opens. */
+    public function index(Request $request): Response|RedirectResponse
+    {
+        $token = trim((string) $request->query('token', ''));
+
+        if ($token !== '') {
+            $request->merge(['token' => $token])->validate(
+                ['token' => ['string', 'max:64', 'regex:/^[A-Za-z0-9]+$/']],
+                ['token.regex' => __('directory.verify_invalid')],
+            );
+
+            return redirect()->route('verify.show', $token);
+        }
+
+        return response()->view('verify.index', ['token' => ''])->withHeaders(['X-Robots-Tag' => 'noindex']);
+    }
 
     public function show(string $token): Response
     {

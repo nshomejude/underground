@@ -52,6 +52,7 @@ use App\Http\Controllers\PortfolioController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\SectorController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\SiteSearchController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\TwoFactorController;
 use App\Http\Controllers\VerifyController;
@@ -59,6 +60,10 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [LandingPageController::class, 'index'])->name('home');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+
+Route::get('/verify', [VerifyController::class, 'index'])->middleware('throttle:30,1')->name('verify.index');
+Route::get('/search', SiteSearchController::class)->middleware('throttle:60,1')->name('search');
+Route::view('/services-digitaux', 'services.digital')->name('services.digital');
 
 Route::get('/verify/{token}', [VerifyController::class, 'show'])
     ->middleware('throttle:30,1')

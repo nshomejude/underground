@@ -11,7 +11,7 @@
 
     $states = [
         'valid' => [
-            'col' => '#8FCB9B', 'title' => 'Credential verified', 'pill' => 'Valid', 'pillIcon' => 'badge-check',
+            'col' => 'var(--fx-verification-states-verified-text, #14663E)', 'title' => 'Credential verified', 'pill' => 'Valid', 'pillIcon' => 'badge-check',
             'text' => 'This credential was issued by FECAPME and is in good standing.',
             'guideTitle' => 'You can rely on this credential', 'guideIcon' => 'shield-check',
             'guide' => ['Compare the name and serial above with the card or certificate you were shown.', 'If they match, no further action is needed.'],
@@ -21,7 +21,7 @@
             'status' => 'Active', 'through' => 'Valid through',
         ],
         'expired' => [
-            'col' => '#E3A857', 'title' => 'Credential expired', 'pill' => 'Expired', 'pillIcon' => 'clock',
+            'col' => 'var(--fx-verification-states-expired-text, #8B6210)', 'title' => 'Credential expired', 'pill' => 'Expired', 'pillIcon' => 'clock',
             'text' => 'This credential is genuine, but its validity period has ended.',
             'guideTitle' => 'Do not treat it as current', 'guideIcon' => 'triangle-alert',
             'guide' => ['Ask the holder for their renewed card or certificate.', 'You may confirm renewal with FECAPME using the Report a problem link below.'],
@@ -31,7 +31,7 @@
             'status' => 'Expired', 'through' => 'Expired on',
         ],
         'revoked' => [
-            'col' => '#E57A6E', 'title' => 'Credential revoked', 'pill' => 'Revoked', 'pillIcon' => 'ban',
+            'col' => 'var(--fx-verification-states-revoked-text, #6F1114)', 'title' => 'Credential revoked', 'pill' => 'Revoked', 'pillIcon' => 'ban',
             'text' => 'FECAPME has withdrawn this credential. It must not be accepted.',
             'guideTitle' => 'Do not accept this credential', 'guideIcon' => 'ban',
             'guide' => ['Decline any benefit, access or recognition tied to it.', 'Do not confront the holder. Tell us through Report a problem so we can follow up.'],
@@ -41,7 +41,7 @@
             'status' => 'Revoked', 'through' => 'Was valid through',
         ],
         'not_found' => [
-            'col' => '#E57A6E', 'title' => 'No matching credential', 'pill' => 'Not found', 'pillIcon' => 'search-x',
+            'col' => 'var(--fx-verification-states-not-found-text, #535740)', 'title' => 'No matching credential', 'pill' => 'Not found', 'pillIcon' => 'search-x',
             'text' => 'We could not find this credential in the FECAPME registry. It may be mistyped, damaged or not genuine.',
             'guideTitle' => 'Treat it as unverified', 'guideIcon' => 'circle-x',
             'guide' => ['Check the address bar reads fecapme.example, then scan the code again.', 'If it still fails, do not accept the credential and report it.'],
@@ -60,9 +60,10 @@
 
 <x-layout title="Verify a Credential" description="Verify an FECAPME membership credential.">
     @include('verify._sprite')
+    @vite('resources/css/fx/directory.css')
 
     <style>
-        .vf { --st: {{ $s['col'] }}; --ok:#8FCB9B; --warn:#E3A857; --bad:#E57A6E; --g:var(--color-gold, #C9A25A); --gb:var(--color-gold-bright, #E0BE7E); --cr:var(--color-cream, #F3EFE6); --bd:var(--color-border, #2A2825); --sf:var(--color-surface, #17161A); --rs:var(--color-surface-raised, #1F1E22); --ink:var(--color-ink, #0B0B0C); max-width:760px; margin:0 auto; padding:40px 16px 64px; color:var(--color-body, #B9B4AC); }
+        .vf { --st: {{ $s['col'] }}; --ok:var(--fx-verification-states-verified-icon, #1F8A55); --warn:var(--fx-verification-states-expired-icon, #C9891A); --bad:var(--fx-verification-states-revoked-icon, #992223); --g:var(--fx-core-brand-palette-primary-gold, #CD911A); --gb:var(--fx-core-brand-palette-primary-gold, #CD911A); --cr:var(--fx-core-brand-palette-deep-green, #00231D); --bd:#E4DFCF; --sf:#FFFFFF; --rs:#FBF8EE; --ink:#FBF8EE; max-width:760px; margin:0 auto; padding:40px 16px 64px; color:#3D4A40; }
         .vf h1, .vf h2 { font-family:var(--font-serif); color:var(--cr); font-weight:600; margin:0; line-height:1.2; }
         .vf .ic { width:1.25em; height:1.25em; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
         .vf .eyebrow { font-size:12px; letter-spacing:.18em; text-transform:uppercase; color:var(--gb); font-weight:600; }
