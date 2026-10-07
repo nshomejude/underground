@@ -130,6 +130,10 @@ Base branch: `hardening-scale-postgres`. Every ERP agent branches from it and fo
 - Admin audit events (not webhooks): `investment.opportunity.moderated.v1`, `investment.investor.reviewed.v1`, `companies.financials.reviewed.v1`.
 
 **Accounting (agent 10)** consumes: payment succeeded/refunded, dues issued/paid, plan subscription activated, project contribution confirmed and expense recorded. It emits `accounting.entry.posted.v1`: `entry_id, journal, total_minor, currency, source_type, source_id`.
+  - Also emitted: `accounting.period.closed.v1` (`period_id, year, month`) and `accounting.audit.recorded.v1` (`action, subject_type, subject_id`).
+  - `source_type` is the consumed event type, `manual` or `reversal`. `source_id` is the business id: `intent_id` for payments, `invoice_id`, `subscription_id`, `contribution_id` or `expense_id`.
+  - API scopes: `accounting:read` and `accounting:write`. They are for finance staff only, live in `api.staff_scopes` (not `api.scopes`) and are checked by the `accounting.key` middleware.
+  - Posting rules, the logical-account map (SYSCOHADA/SYCEBNL) and the Sage export layout are in `docs/accounting/README.md`.
 
 ## 5. Definition of done (production-ready)
 
