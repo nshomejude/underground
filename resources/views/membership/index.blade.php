@@ -1,66 +1,111 @@
-<x-layout title="Membership">
-    <section class="mx-auto flex max-w-6xl flex-col gap-12 px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-        <x-section-heading tag="h1" eyebrow="By Invitation and Application">
-            Membership
-        </x-section-heading>
+@php($fcfa = fn (int $n): string => number_format($n, 0, ',', "\u{202F}"))
+<x-fx-pages.shell :title="__('pages.common.membership')" :description="__('pages.membership.meta')">
+    <x-fx-pages.hero
+        :eyebrow="__('pages.membership.eyebrow')"
+        :title="__('pages.membership.title')"
+        :lead="__('pages.membership.lead')"
+        :crumbs="[__('pages.common.membership') => null]"
+        image="images/fx/pages/monument-yaounde.webp"
+        :image-alt="__('pages.common.interim_alt_monument')"
+        :caption="__('pages.common.photo_monument')"
+        :caption-place="__('pages.common.photo_monument_place')"
+    >
+        <x-slot:actions>
+            <a class="fx-pages-btn fx-pages-btn--cta" href="#categories"><x-icon name="user-plus" /> {{ __('pages.common.become_member') }}</a>
+            <a class="fx-pages-btn fx-pages-btn--ghost" href="{{ route('membership.track') }}"><x-icon name="scan-line" /> {{ __('pages.membership.track_link') }}</a>
+        </x-slot:actions>
+    </x-fx-pages.hero>
 
-        <p class="max-w-2xl text-base leading-relaxed text-body">
-            FECAPME extends three vetted tiers to governments, principals, and corporate
-            institutions. There is no public checkout &mdash; every application is reviewed by a partner
-            before a tier is granted.
-        </p>
-
-        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            @foreach ($tiers as $tier)
-                <div class="flex flex-col gap-6 border border-border bg-surface p-8">
-                    <span class="flex h-12 w-12 items-center justify-center border border-gold/40 text-gold">
-                        <x-icon :name="$tier->icon" class="h-6 w-6" />
-                    </span>
-
-                    <div class="flex flex-col gap-2">
-                        <h3 class="font-serif text-2xl font-semibold text-cream">{{ $tier->name }}</h3>
-                        <p class="text-sm leading-relaxed text-body">{{ $tier->audience }}</p>
+    <section id="categories" class="fx-pages-section fx-pages-heritage">
+        <div class="fx-pages-container">
+            <x-fx-pages.heading :eyebrow="__('pages.membership.tiers_eyebrow')" :title="__('pages.membership.tiers_title')" :aside="__('pages.membership.tiers_aside')" />
+            <div class="fx-pages-grid fx-pages-grid--3">
+                @foreach ($tiers as $i => $tier)
+                    @php($tierFees = $fees[$tier->slug->value] ?? null)
+                    <div class="fx-pages-card">
+                        <span @class(['fx-pages-card__icon', 'fx-pages-card__icon--gold' => $i % 2 === 1]) aria-hidden="true"><x-icon :name="$tier->icon" /></span>
+                        <h3 class="fx-pages-card__title">{{ $tier->name }}</h3>
+                        <p class="fx-pages-card__text">{{ $tier->audience }}</p>
+                        @if ($tierFees)
+                            <p class="fx-pages-price" style="margin:8px 0 0">{{ $fcfa($tierFees['annual']) }} <small>{{ __('pages.membership.currency') }} {{ __('pages.membership.per_year') }}</small></p>
+                            <p class="fx-pages-card__text" style="font-size:.85rem">+ {{ $fcfa($tierFees['registration']) }} {{ __('pages.membership.currency') }} — {{ __('pages.membership.registration') }} ({{ __('pages.membership.registration_note') }})</p>
+                        @endif
+                        <a class="fx-pages-btn fx-pages-btn--cta" style="margin-top:auto;align-self:flex-start" href="{{ route('membership.apply', ['tier' => $tier->slug->value]) }}">
+                            {{ __('pages.membership.apply') }} <span class="sr-only">— {{ $tier->name }}</span> <x-icon name="arrow-right" />
+                        </a>
                     </div>
-
-                    <x-button variant="secondary" href="{{ route('membership.apply', ['tier' => $tier->slug->value]) }}" class="mt-auto w-fit">
-                        Apply
-                        <x-icon name="chevron-right" class="h-3.5 w-3.5" />
-                    </x-button>
-                </div>
-            @endforeach
-        </div>
-
-        <div class="flex flex-col gap-4 border-t border-border pt-8 sm:flex-row sm:items-center sm:justify-between">
-            <p class="text-sm text-body">Curious what membership itself looks like once granted? You can also <a href="{{ route('plans.public') }}" class="text-gold underline decoration-gold/40 underline-offset-4 hover:text-gold-bright">compare the three plans side by side</a>.</p>
-            <x-button variant="secondary" href="{{ route('membership.cards') }}" class="w-fit">
-                View Sample Membership Cards
-                <x-icon name="chevron-right" class="h-3.5 w-3.5" />
-            </x-button>
+                @endforeach
+            </div>
         </div>
     </section>
 
-    <x-value-grid
-        tone="surface"
-        eyebrow="Membership Benefits"
-        heading="What Membership Offers"
-        :items="[
-            ['icon' => 'handshake', 'title' => 'Access to the network', 'text' => 'Introductions to a trusted circle of principals, institutions and operators across our regions.'],
-            ['icon' => 'radar', 'title' => 'Briefings and insight', 'text' => 'Regular strategic briefings and early access to our research and analysis.'],
-            ['icon' => 'users', 'title' => 'Closed forums', 'text' => 'Priority consideration for invitation-only roundtables and dialogues.'],
-            ['icon' => 'lock', 'title' => 'Private channel', 'text' => 'A confidential line to the firm for questions that cannot wait for a formal engagement.'],
-        ]"
-        :columns="4"
-    />
+    @if ($fees)
+        <section id="frais" class="fx-pages-section fx-pages-section--cream">
+            <div class="fx-pages-container">
+                <x-fx-pages.heading :eyebrow="__('pages.membership.fees_eyebrow')" :title="__('pages.membership.fees_title')" :aside="__('pages.membership.fees_aside')" />
+                <div class="fx-pages-table-wrap">
+                    <table class="fx-pages-fees">
+                        <thead>
+                            <tr>
+                                <th scope="col">{{ __('pages.membership.tier') }}</th>
+                                <th scope="col" class="num">{{ __('pages.membership.registration') }}</th>
+                                <th scope="col" class="num">{{ __('pages.membership.annual') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($tiers as $tier)
+                                @continue(! isset($fees[$tier->slug->value]))
+                                <tr>
+                                    <th scope="row">{{ $tier->name }}</th>
+                                    <td class="num">{{ $fcfa($fees[$tier->slug->value]['registration']) }} {{ __('pages.membership.currency') }}</td>
+                                    <td class="num">{{ $fcfa($fees[$tier->slug->value]['annual']) }} {{ __('pages.membership.currency') }} {{ __('pages.membership.per_year') }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    @endif
 
-    <x-faq
-        tone="ink"
-        eyebrow="Applying"
-        heading="Membership Questions"
-        :items="[
-            ['q' => 'How does the application process work?', 'a' => 'Submit an application for the tier that fits. A partner reviews every application personally and will respond with a decision. You will receive a reference number to track your application.'],
-            ['q' => 'Is there a fee?', 'a' => 'There is no public checkout. Terms are discussed directly with approved applicants.'],
-            ['q' => 'How long does review take?', 'a' => 'Reviews are handled personally by partners, so timing varies. Use your reference number on the membership tracker to check progress at any time.'],
-            ['q' => 'Can I apply for more than one tier?', 'a' => 'Please apply for the tier that best describes you or your organization. If circumstances change, we can revisit it.'],
-        ]"
-    />
-</x-layout>
+    <section class="fx-pages-section fx-pages-heritage">
+        <div class="fx-pages-container">
+            <x-fx-pages.heading :eyebrow="__('pages.membership.steps_eyebrow')" :title="__('pages.membership.steps_title')" />
+            <ol class="fx-pages-steps">
+                @foreach (__('pages.membership.steps') as $step)
+                    <li><strong>{{ $step['title'] }}</strong><span>{{ $step['text'] }}</span></li>
+                @endforeach
+            </ol>
+        </div>
+    </section>
+
+    <section class="fx-pages-section fx-pages-section--white">
+        <div class="fx-pages-container">
+            <x-fx-pages.heading :eyebrow="__('pages.membership.benefits_eyebrow')" :title="__('pages.membership.benefits_title')">
+                <x-slot:action>
+                    <a class="fx-pages-btn fx-pages-btn--outline" href="{{ route('membership.cards') }}">{{ __('pages.membership.cards_link') }} <x-icon name="arrow-right" /></a>
+                    <a class="fx-pages-btn fx-pages-btn--outline" href="{{ route('plans.public') }}">{{ __('pages.membership.plans_link') }} <x-icon name="arrow-right" /></a>
+                </x-slot:action>
+            </x-fx-pages.heading>
+            <div class="fx-pages-grid fx-pages-grid--4">
+                @foreach (__('pages.membership.benefits') as $i => $benefit)
+                    <x-fx-pages.card :icon="$benefit['icon']" :gold="$i % 2 === 1" :center="true" :title="$benefit['title']" />
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    <section class="fx-pages-section fx-pages-section--cream">
+        <div class="fx-pages-container fx-pages-narrow">
+            <x-fx-pages.heading :eyebrow="__('pages.faq.eyebrow')" :title="__('pages.common.faq')" />
+            <div class="fx-pages-faq">
+                @foreach (array_slice(__('pages.faq.items'), 0, 4) as $item)
+                    <details>
+                        <summary>{{ $item['q'] }}</summary>
+                        <div>{{ $item['a'] }}</div>
+                    </details>
+                @endforeach
+            </div>
+        </div>
+    </section>
+</x-fx-pages.shell>

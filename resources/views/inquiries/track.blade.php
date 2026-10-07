@@ -8,17 +8,16 @@
     ];
 @endphp
 
-<x-layout title="Track Your Inquiry">
-    <section class="mx-auto flex max-w-3xl flex-col gap-10 px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-        <x-section-heading tag="h1" eyebrow="Confidential Inquiry">
-            Track Your Inquiry
-        </x-section-heading>
+<x-fx-pages.shell :title="__('pages.inquiries.track_title')">
+    <x-fx-pages.hero
+        :eyebrow="__('pages.inquiries.eyebrow')"
+        :title="__('pages.inquiries.track_title')"
+        :lead="__('pages.inquiries.track_lead')"
+        :crumbs="[__('pages.common.contact_us') => route('contact'), __('pages.inquiries.track_title') => null]"
+    />
 
-        <p class="max-w-2xl text-base leading-relaxed text-body">
-            Enter the reference you were given when you submitted a confidential inquiry to see
-            its current status. No account or login is required.
-        </p>
-
+    <section class="fx-pages-section fx-pages-heritage">
+    <div class="fx-pages-container fx-pages-narrow fx-pages-form flex flex-col gap-10">
         <form method="GET" action="{{ route('inquiries.track') }}" class="flex flex-col gap-3 sm:flex-row sm:items-end">
             <div class="flex flex-1 flex-col gap-2">
                 <label for="reference" class="text-xs font-semibold uppercase tracking-widest text-body">
@@ -79,5 +78,6 @@
                 </div>
             @endif
         @endif
+    </div>
     </section>
-</x-layout>
+</x-fx-pages.shell>

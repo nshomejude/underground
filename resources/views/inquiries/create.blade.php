@@ -1,15 +1,13 @@
-<x-layout title="Confidential Inquiry">
-    <section class="mx-auto flex max-w-3xl flex-col gap-10 px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-        <x-section-heading tag="h1" eyebrow="Discreet. Strategic. Effective.">
-            Start a Confidential Conversation
-        </x-section-heading>
+<x-fx-pages.shell :title="__('pages.inquiries.title')">
+    <x-fx-pages.hero
+        :eyebrow="__('pages.inquiries.eyebrow')"
+        :title="__('pages.inquiries.title')"
+        :lead="__('pages.inquiries.lead')"
+        :crumbs="[__('pages.common.contact_us') => route('contact'), __('pages.inquiries.eyebrow') => null]"
+    />
 
-        <p class="max-w-2xl text-base leading-relaxed text-body">
-            FECAPME operates where decisions are made and outcomes are shaped. Share the outline of
-            your situation below and a partner will respond directly &mdash; nothing you tell us here
-            leaves this conversation without your consent.
-        </p>
-
+    <section class="fx-pages-section fx-pages-heritage">
+    <div class="fx-pages-container fx-pages-narrow fx-pages-form flex flex-col gap-10">
         @if (session('reference'))
             <div class="flex flex-col gap-4 border border-gold/40 bg-surface px-6 py-8 sm:px-10 sm:py-10" role="status">
                 <div class="flex items-center gap-3">
@@ -194,6 +192,7 @@
                 </div>
             </form>
         @endif
+    </div>
     </section>
 
     <x-value-grid
@@ -218,4 +217,4 @@
             ['q' => 'I would prefer to email.', 'a' => 'For general questions you can write to info@fecapme.example. New mandates are best submitted here so they reach the right partner securely.'],
         ]"
     />
-</x-layout>
+</x-fx-pages.shell>

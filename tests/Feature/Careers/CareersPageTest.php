@@ -13,8 +13,8 @@ final class CareersPageTest extends TestCase
         $response = $this->get(route('careers'));
 
         $response->assertOk();
-        $response->assertSee('Work That Never Makes the Headlines.');
-        $response->assertSee('Government &amp; Political Affairs', false);
+        $response->assertSee('Work in the service of SMEs');
+        $response->assertSee('Member services');
         $response->assertSee('careers@fecapme.example');
         $response->assertSee(route('inquiries.create'), false);
     }

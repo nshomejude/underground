@@ -1,11 +1,13 @@
-<x-layout title="Privacy Policy">
-    <section class="mx-auto flex max-w-3xl flex-col gap-12 px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-        <div class="flex flex-col gap-3">
-            <x-section-heading tag="h1" eyebrow="Legal">
-                Privacy Policy
-            </x-section-heading>
-            <p class="text-xs uppercase tracking-wide text-muted">Effective {{ $effectiveDate }}</p>
-        </div>
+<x-fx-pages.shell :title="__('pages.legal.privacy')">
+    <x-fx-pages.hero
+        :eyebrow="__('pages.legal.eyebrow')"
+        :title="__('pages.legal.privacy')"
+        :crumbs="[__('pages.legal.privacy') => null]"
+    />
+
+    <section class="fx-pages-section fx-pages-heritage">
+    <div class="fx-pages-container fx-pages-narrow fx-pages-form flex flex-col gap-10">
+        <p class="text-xs uppercase tracking-wide text-muted">Effective {{ $effectiveDate }}</p>
 
         <p class="text-base leading-relaxed text-body">
             This Privacy Policy explains what information FECAPME collects through this
@@ -82,5 +84,6 @@
                 <a href="mailto:privacy@fecapme.example" class="text-gold hover:text-gold-bright">privacy@fecapme.example</a>.
             </p>
         </div>
+    </div>
     </section>
-</x-layout>
+</x-fx-pages.shell>

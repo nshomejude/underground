@@ -1,9 +1,13 @@
-<x-layout title="Contact">
-    <section class="mx-auto flex max-w-6xl flex-col gap-12 px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-        <x-section-heading tag="h1" eyebrow="Reach Us">
-            Contact
-        </x-section-heading>
+<x-fx-pages.shell :title="__('pages.contact.title')">
+    <x-fx-pages.hero
+        :eyebrow="__('pages.contact.eyebrow')"
+        :title="__('pages.contact.title')"
+        :lead="__('pages.contact.lead')"
+        :crumbs="[__('pages.common.contact_us') => null]"
+    />
 
+    <section class="fx-pages-section fx-pages-heritage">
+    <div class="fx-pages-container fx-pages-form flex flex-col gap-10">
         <div class="flex flex-col gap-6 border border-gold/40 bg-surface px-6 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-10 sm:py-10">
             <div class="flex flex-col gap-2">
                 <h2 class="font-serif text-2xl font-semibold text-cream">Have a Mandate for Us?</h2>
@@ -96,6 +100,7 @@
                 @endforeach
             </div>
         </div>
+    </div>
     </section>
 
     <x-value-grid
@@ -122,4 +127,4 @@
             ['q' => 'Do you accept unsolicited proposals?', 'a' => 'Yes. Send a short summary to proposals@fecapme.example. We review each one and reply where there is a fit.'],
         ]"
     />
-</x-layout>
+</x-fx-pages.shell>

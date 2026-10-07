@@ -7,17 +7,16 @@
     ];
 @endphp
 
-<x-layout title="Track Your Application">
-    <section class="mx-auto flex max-w-3xl flex-col gap-10 px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-        <x-section-heading tag="h1" eyebrow="Membership Application">
-            Track Your Application
-        </x-section-heading>
+<x-fx-pages.shell :title="__('pages.membership.track_title')">
+    <x-fx-pages.hero
+        :eyebrow="__('pages.membership.track_eyebrow')"
+        :title="__('pages.membership.track_title')"
+        :lead="__('pages.membership.track_lead')"
+        :crumbs="[__('pages.common.membership') => route('membership.index'), __('pages.membership.track_title') => null]"
+    />
 
-        <p class="max-w-2xl text-base leading-relaxed text-body">
-            Enter the reference you were given when you applied for membership to see its
-            current status. No account or login is required.
-        </p>
-
+    <section class="fx-pages-section fx-pages-heritage">
+    <div class="fx-pages-container fx-pages-narrow fx-pages-form flex flex-col gap-10">
         <form method="GET" action="{{ route('membership.track') }}" class="flex flex-col gap-3 sm:flex-row sm:items-end">
             <div class="flex flex-1 flex-col gap-2">
                 <label for="reference" class="text-xs font-semibold uppercase tracking-widest text-body">
@@ -94,5 +93,6 @@
                 </div>
             @endif
         @endif
+    </div>
     </section>
-</x-layout>
+</x-fx-pages.shell>
