@@ -7,6 +7,7 @@ namespace Application\Network\Support;
 use App\Models\MemberProfile;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Shared\Persistence\CaseInsensitiveLike;
 
@@ -18,6 +19,8 @@ use Shared\Persistence\CaseInsensitiveLike;
  */
 final class DirectoryReadModel
 {
+    private const COUNTRIES_TTL_SECONDS = 600;
+
     /** @return Builder<MemberProfile> */
     public function listed(): Builder
     {
@@ -65,12 +68,9 @@ final class DirectoryReadModel
         if (($f['q'] ?? '') !== '') {
             $like = CaseInsensitiveLike::contains((string) $f['q']);
             $op = CaseInsensitiveLike::operator();
-            $query->where(function (Builder $w) use ($like, $op): void {
-                $w->where('member_profiles.display_name', $op, $like)
-                    ->orWhere('member_profiles.headline', $op, $like)
-                    ->orWhere('member_profiles.organisation_name', $op, $like)
-                    ->orWhereHas('user', fn (Builder $u) => $u->where('users.name', $op, $like));
-            });
+            // One trigram-indexed column (display name, user name, headline, organisation;
+            // see MemberProfile::searchTextFor) instead of an OR the planner could not index.
+            $query->where('member_profiles.search_text', $op, $like);
         }
 
         if (! empty($f['sector'])) {
@@ -185,7 +185,8 @@ final class DirectoryReadModel
     /** @return list<string> distinct countries of listed members, for the filter. */
     public function countries(): array
     {
-        return $this->listed()->whereNotNull('member_profiles.country')->where('member_profiles.country', '!=', '')
-            ->distinct()->orderBy('member_profiles.country')->pluck('member_profiles.country')->all();
+        // A full scan of the listed set (0.3-0.7 s at 200k) for a filter list that rarely changes.
+        return Cache::remember('directory.countries', self::COUNTRIES_TTL_SECONDS, fn (): array => $this->listed()->whereNotNull('member_profiles.country')->where('member_profiles.country', '!=', '')
+            ->distinct()->orderBy('member_profiles.country')->pluck('member_profiles.country')->all());
     }
 }
