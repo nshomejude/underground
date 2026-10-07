@@ -7,7 +7,6 @@ namespace App\Http\Controllers;
 use App\Http\Requests\MotionVoteRequest;
 use App\Models\Motion;
 use Application\Governance\Commands\CastVote;
-use Application\Governance\Commands\CloseDueMotions;
 use Application\Governance\Commands\CloseMotionIfDue;
 use Application\Governance\Proposals\Queries\ProposalForMotion;
 use Application\Governance\Queries\GetMotion;
@@ -29,8 +28,7 @@ final class VoteController extends Controller
 
     public function index(Request $request): View
     {
-        $this->commands->dispatch(new CloseDueMotions);
-
+        // Closing due motions is the scheduler's job (votes:close-due, every minute), not this GET's.
         return view('votes.index', $this->queries->ask(new ListMotionsForMember($request->user()->id))->toViewData());
     }
 
