@@ -100,6 +100,9 @@
                     />
                 </div>
                 <p class="ac-note">Application reference {{ $application->reference->value }} &middot; approved {{ $issuedOn->format('j F Y') }}.</p>
+                @if (Route::has('account.print-requests.index'))
+                    <a href="{{ route('account.print-requests.index', ['document' => 'membership_card']) }}" class="ac-btn ac-fit">Request printed copy</a>
+                @endif
             </section>
         @elseif ($state === 'pending')
             <section class="ac-panel ac-span" style="--i:0" id="card" aria-labelledby="h-card">
@@ -186,6 +189,9 @@
                 @if ($state === 'approved')
                     @if ($hasCertificateRoute)
                         <a href="{{ route('account.certificate') }}" class="ac-btn ac-btn-solid"><x-icon name="download" />Download certificate</a>
+                    @endif
+                    @if (Route::has('account.print-requests.index'))
+                        <a href="{{ route('account.print-requests.index', ['document' => 'membership_certificate']) }}" class="ac-btn">Request printed copy</a>
                     @endif
                     @if (! empty($verifyUrl))
                         <button type="button" class="ac-btn" data-copy="{{ $verifyUrl }}" data-toast="Verification link copied"><x-icon name="share-2" />Share verification link</button>

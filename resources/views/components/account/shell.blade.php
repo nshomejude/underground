@@ -23,6 +23,8 @@
         ['key' => 'dues', 'label' => 'Dues', 'icon' => 'credit-card', 'route' => 'account.dues.index'],
         ['key' => 'api', 'label' => 'API & Webhooks', 'icon' => 'key-round', 'route' => 'account.api'],
         ['key' => 'payments', 'label' => 'Payments', 'icon' => 'credit-card', 'route' => 'account.payments'],
+        ['key' => 'registration-fee', 'label' => 'Registration fee', 'icon' => 'credit-card', 'route' => 'account.registration-fee.index'],
+        ['key' => 'print-requests', 'label' => 'Printing', 'icon' => 'file-text', 'route' => 'account.print-requests.index'],
     ];
     foreach ($optional as $item) {
         if ($has($item['route'])) {
