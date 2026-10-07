@@ -14,6 +14,7 @@ use Application\Companies\Commands\RegisterCompany;
 use Application\Dues\Commands\IssueDuesInvoices;
 use Application\Dues\Commands\PayDuesInvoice;
 use Application\Fees\Commands\CreatePrintRequest;
+use Application\Fees\Commands\PayRegistrationInvoice;
 use Application\Governance\Proposals\Commands\CreateProposal;
 use Application\Governance\Proposals\Commands\SupportProposal;
 use Application\Investment\Commands\ApplyAsInvestor;
@@ -187,8 +188,25 @@ final class DemoDataSeeder extends Seeder
         MemberProfile::factory()->complete()->create([
             'user_id' => $user->id, 'display_name' => $name, 'city' => $city, 'country' => 'Cameroon',
         ]);
+        $this->payRegistration($user);
 
         return $user->fresh();
+    }
+
+    /** Demo members have paid their one-time registration fee (10 000 FCFA) by mobile money. */
+    private function payRegistration(User $user): void
+    {
+        $this->relay();
+        $invoice = DB::table('registration_invoices')->where('status', 'issued')
+            ->where(fn ($q) => $q->where('user_id', $user->id)->orWhere('email', mb_strtolower((string) $user->email)))
+            ->first();
+        if ($invoice === null) {
+            return;
+        }
+
+        $this->as($user);
+        $this->bus->dispatch(new PayRegistrationInvoice($user->id, (int) $invoice->id, '+237677000002', 'mtn_momo', 'demo-registration-'.$invoice->id));
+        $this->settle((string) DB::table('registration_invoices')->where('id', $invoice->id)->value('intent_id'));
     }
 
     private function companies(User $owner, User $member): int

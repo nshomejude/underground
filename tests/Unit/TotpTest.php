@@ -48,6 +48,6 @@ final class TotpTest extends TestCase
     public function test_uri_format(): void
     {
         $uri = Totp::uri('a@b.co', 'ABC', 'FECAPME');
-        $this->assertSame('otpauth://totp/FECAPME%20Network:a%40b.co?secret=ABC&issuer=FECAPME%20Network&algorithm=SHA1&digits=6&period=30', $uri);
+        $this->assertSame('otpauth://totp/FECAPME:a%40b.co?secret=ABC&issuer=FECAPME&algorithm=SHA1&digits=6&period=30', $uri);
     }
 }
