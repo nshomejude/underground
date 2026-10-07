@@ -11,8 +11,8 @@
 | admins in /admin/finance/revenue-share/rules and are versioned in the DB.
 |
 | Client requirement: Opesware takes 72% of registration and membership fees
-| and 100% of printing fees. project_contribution and donation are NOT covered
-| by the client's instruction: FECAPME 100% until FECAPME and Opesware agree.
+| and 100% of printing fees. Donations go 100% to FECAPME (client decision,
+| 2026-10). project_contribution is not yet specified: FECAPME 100% until agreed.
 | An unknown purpose goes 100% to FECAPME and is flagged "unmapped".
 */
 
