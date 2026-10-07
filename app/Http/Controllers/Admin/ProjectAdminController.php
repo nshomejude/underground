@@ -6,11 +6,13 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ProjectRequest;
+use Application\Projects\Queries\ProjectHasFinancialRecords;
 use Domain\Content\Entities\Project;
 use Domain\Content\Repositories\ProjectRepository;
 use Domain\Shared\ValueObjects\Slug;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Shared\Bus\QueryBus;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -83,8 +85,16 @@ final class ProjectAdminController extends Controller
         return redirect()->route('admin.projects.index')->with('status', 'Project updated.');
     }
 
-    public function destroy(string $project): RedirectResponse
+    public function destroy(string $project, QueryBus $queries): RedirectResponse
     {
+        // Contributions and expenses are financial records (FK restrict): refuse with a message, not a DB error.
+        if ($queries->ask(new ProjectHasFinancialRecords($project))) {
+            return redirect()->route('admin.projects.index')->with(
+                'error',
+                'This project has recorded contributions or expenses, so it cannot be deleted. Archive or hide it instead.',
+            );
+        }
+
         $this->projects->delete(Slug::fromString($project));
 
         return redirect()->route('admin.projects.index')->with('status', 'Project removed.');
