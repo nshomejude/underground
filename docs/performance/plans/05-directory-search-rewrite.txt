@@ -1,0 +1,118 @@
+Pager usage is off.
+SET
+BEGIN
+CREATE INDEX
+ANALYZE
+##### R1 directory search with single search expression (rewrite)
+                                                                                                                                 QUERY PLAN                                                                                                                                 
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=4.716..4.718 rows=12 loops=1)
+   Buffers: shared hit=635 read=23
+   ->  Sort (actual time=4.715..4.716 rows=12 loops=1)
+         Sort Key: member_profiles.id DESC
+         Sort Method: top-N heapsort  Memory: 37kB
+         Buffers: shared hit=635 read=23
+         ->  Nested Loop Semi Join (actual time=0.712..4.676 rows=51 loops=1)
+               Buffers: shared hit=635 read=23
+               ->  Bitmap Heap Scan on member_profiles (actual time=0.338..0.521 rows=57 loops=1)
+                     Recheck Cond: ((((((COALESCE(display_name, ''::character varying))::text || ' '::text) || (COALESCE(headline, ''::character varying))::text) || ' '::text) || (COALESCE(organisation_name, ''::character varying))::text) ~~* '%mbarga 77%'::text)
+                     Filter: ((slug IS NOT NULL) AND ((visibility)::text <> 'hidden'::text) AND (user_id <> 2005))
+                     Heap Blocks: exact=53
+                     Buffers: shared hit=79 read=7
+                     ->  Bitmap Index Scan on tmp_mp_search (actual time=0.305..0.305 rows=57 loops=1)
+                           Index Cond: ((((((COALESCE(display_name, ''::character varying))::text || ' '::text) || (COALESCE(headline, ''::character varying))::text) || ' '::text) || (COALESCE(organisation_name, ''::character varying))::text) ~~* '%mbarga 77%'::text)
+                           Buffers: shared hit=33
+               ->  Nested Loop Semi Join (actual time=0.073..0.073 rows=1 loops=57)
+                     Join Filter: (iv.user_id = member_profiles.user_id)
+                     Buffers: shared hit=556 read=16
+                     ->  Nested Loop Semi Join (actual time=0.055..0.055 rows=1 loops=57)
+                           Buffers: shared hit=390 read=10
+                           ->  Index Scan using users_pkey on users (actual time=0.014..0.014 rows=1 loops=57)
+                                 Index Cond: (id = member_profiles.user_id)
+                                 Filter: (email_verified_at IS NOT NULL)
+                                 Buffers: shared hit=224 read=4
+                           ->  Index Only Scan using perf_membership_applications_email_approved on membership_applications ma (actual time=0.041..0.041 rows=1 loops=57)
+                                 Index Cond: (email = users.email)
+                                 Heap Fetches: 0
+                                 Buffers: shared hit=166 read=6
+                     ->  Index Only Scan using perf_identity_verifications_user_approved on identity_verifications iv (actual time=0.017..0.017 rows=1 loops=57)
+                           Index Cond: (user_id = users.id)
+                           Filter: ((expires_at IS NULL) OR (expires_at > now()))
+                           Rows Removed by Filter: 0
+                           Heap Fetches: 0
+                           Buffers: shared hit=166 read=6
+ Planning:
+   Buffers: shared hit=587 read=1
+ Planning Time: 6.706 ms
+ Execution Time: 4.911 ms
+(39 rows)
+
+                                                                                                                                 QUERY PLAN                                                                                                                                 
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit (actual time=0.081..0.082 rows=0 loops=1)
+   Buffers: shared hit=19
+   ->  Sort (actual time=0.081..0.081 rows=0 loops=1)
+         Sort Key: member_profiles.id DESC
+         Sort Method: quicksort  Memory: 25kB
+         Buffers: shared hit=19
+         ->  Nested Loop Semi Join (actual time=0.076..0.077 rows=0 loops=1)
+               Buffers: shared hit=19
+               ->  Bitmap Heap Scan on member_profiles (actual time=0.076..0.076 rows=0 loops=1)
+                     Recheck Cond: ((((((COALESCE(display_name, ''::character varying))::text || ' '::text) || (COALESCE(headline, ''::character varying))::text) || ' '::text) || (COALESCE(organisation_name, ''::character varying))::text) ~~* '%logistics%'::text)
+                     Filter: ((slug IS NOT NULL) AND ((visibility)::text <> 'hidden'::text))
+                     Buffers: shared hit=19
+                     ->  Bitmap Index Scan on tmp_mp_search (actual time=0.076..0.076 rows=0 loops=1)
+                           Index Cond: ((((((COALESCE(display_name, ''::character varying))::text || ' '::text) || (COALESCE(headline, ''::character varying))::text) || ' '::text) || (COALESCE(organisation_name, ''::character varying))::text) ~~* '%logistics%'::text)
+                           Buffers: shared hit=19
+               ->  Nested Loop Semi Join (never executed)
+                     Join Filter: (iv.user_id = member_profiles.user_id)
+                     ->  Nested Loop Semi Join (never executed)
+                           ->  Index Scan using users_pkey on users (never executed)
+                                 Index Cond: (id = member_profiles.user_id)
+                                 Filter: (email_verified_at IS NOT NULL)
+                           ->  Index Only Scan using perf_membership_applications_email_approved on membership_applications ma (never executed)
+                                 Index Cond: (email = users.email)
+                                 Heap Fetches: 0
+                     ->  Index Only Scan using perf_identity_verifications_user_approved on identity_verifications iv (never executed)
+                           Index Cond: (user_id = users.id)
+                           Filter: ((expires_at IS NULL) OR (expires_at > now()))
+                           Heap Fetches: 0
+ Planning:
+   Buffers: shared hit=41
+ Planning Time: 0.674 ms
+ Execution Time: 0.117 ms
+(32 rows)
+
+ROLLBACK
+##### R2 count with estimated total instead of exact (reltuples) shown for reference
+                                                 QUERY PLAN                                                  
+-------------------------------------------------------------------------------------------------------------
+ Finalize GroupAggregate (actual time=48.166..53.729 rows=3 loops=1)
+   Group Key: country
+   Buffers: shared hit=5644 read=3461
+   ->  Gather Merge (actual time=48.158..53.721 rows=9 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         Buffers: shared hit=5644 read=3461
+         ->  Sort (actual time=26.845..26.846 rows=3 loops=3)
+               Sort Key: country
+               Sort Method: quicksort  Memory: 25kB
+               Buffers: shared hit=5644 read=3461
+               Worker 0:  Sort Method: quicksort  Memory: 25kB
+               Worker 1:  Sort Method: quicksort  Memory: 25kB
+               ->  Partial HashAggregate (actual time=26.807..26.808 rows=3 loops=3)
+                     Group Key: country
+                     Batches: 1  Memory Usage: 24kB
+                     Buffers: shared hit=5628 read=3461
+                     Worker 0:  Batches: 1  Memory Usage: 24kB
+                     Worker 1:  Batches: 1  Memory Usage: 24kB
+                     ->  Parallel Seq Scan on member_profiles (actual time=0.227..19.368 rows=63333 loops=3)
+                           Filter: ((slug IS NOT NULL) AND ((visibility)::text <> 'hidden'::text))
+                           Rows Removed by Filter: 3333
+                           Buffers: shared hit=5628 read=3461
+ Planning:
+   Buffers: shared hit=41
+ Planning Time: 0.949 ms
+ Execution Time: 53.776 ms
+(27 rows)
+
