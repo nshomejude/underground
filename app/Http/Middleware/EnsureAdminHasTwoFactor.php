@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Http\Controllers\Dev\ParityLoginController;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -18,6 +19,11 @@ final class EnsureAdminHasTwoFactor
     public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();
+
+        // Dev-only parity login (local + PARITY_LOGIN + 127.0.0.1) counts as a passed second factor.
+        if ($request->hasSession() && $request->session()->get('two_factor.passed') === true && ParityLoginController::allowed($request)) {
+            return $next($request);
+        }
 
         if ($user !== null && $user->is_admin && config('auth.require_admin_two_factor') && ! $user->hasTwoFactorEnabled()) {
             return redirect()->route('account.security')

@@ -40,8 +40,8 @@ class ParityLoginTest extends TestCase
 
     public function test_flag_defaults_to_disabled(): void
     {
-        $config = require base_path('config/parity.php');
-        $this->assertFalse($config['enabled']);
+        $this->assertStringContainsString("env('PARITY_LOGIN', false)", (string) file_get_contents(base_path('config/parity.php')));
+        $this->assertStringContainsString('PARITY_LOGIN=false', (string) file_get_contents(base_path('.env.example')));
     }
 
     public function test_controller_refuses_in_production_even_if_route_exists(): void
@@ -65,6 +65,15 @@ class ParityLoginTest extends TestCase
         $this->withServerVariables(['REMOTE_ADDR' => '10.0.0.5'])
             ->get('/__parity_probe/'.$user->email)->assertNotFound();
         $this->assertGuest();
+    }
+
+    public function test_two_factor_session_flag_is_ignored_outside_parity_mode(): void
+    {
+        config(['auth.require_admin_two_factor' => true, 'parity.enabled' => true]);
+        $admin = User::factory()->create(['is_admin' => true]);
+
+        $this->actingAs($admin)->withSession(['two_factor.passed' => true])
+            ->get('/admin')->assertRedirect(route('account.security'));
     }
 
     public function test_logs_in_locally_when_enabled(): void
