@@ -14,7 +14,17 @@ final class Message extends Model
     /** @use HasFactory<MessageFactory> */
     use HasFactory;
 
-    protected $guarded = [];
+    /** @var list<string> */
+    protected $fillable = [
+        'conversation_id',
+        'sender_id',
+        'body',
+        'read_at',
+        'reported_at',
+        'report_reason',
+        'reported_by',
+        'notified_at',
+    ];
 
     protected function casts(): array
     {

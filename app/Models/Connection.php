@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Models;
 
 use Database\Factories\ConnectionFactory;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -16,7 +16,19 @@ final class Connection extends Model
     /** @use HasFactory<ConnectionFactory> */
     use HasFactory;
 
-    protected $guarded = [];
+    /** @var list<string> */
+    protected $fillable = [
+        'requester_id',
+        'addressee_id',
+        'kind',
+        'status',
+        'message',
+        'topic',
+        'shared_sectors',
+        'match_score',
+        'responded_at',
+        'blocked_by',
+    ];
 
     protected function casts(): array
     {

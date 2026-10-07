@@ -12,7 +12,13 @@ final class MotionEvent extends Model
 {
     public const UPDATED_AT = null;
 
-    protected $guarded = [];
+    /** @var list<string> */
+    protected $fillable = [
+        'motion_id',
+        'user_id',
+        'event',
+        'data',
+    ];
 
     protected function casts(): array
     {

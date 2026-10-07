@@ -16,7 +16,34 @@ final class CompanyVerification extends Model
 
     public const KIND = 'company';
 
-    protected $guarded = [];
+    /** @var list<string> */
+    protected $fillable = [
+        'user_id',
+        'status',
+        'company_name',
+        'trading_name',
+        'registration_number',
+        'tax_id_last4',
+        'country',
+        'incorporation_date',
+        'website',
+        'registered_address',
+        'applicant_role',
+        'sectors',
+        'documents',
+        'consent_at',
+        'consent_version',
+        'submitted_at',
+        'reviewed_by',
+        'reviewed_at',
+        'rejection_reason',
+        'reviewer_notes',
+        'expires_at',
+        'last_step',
+        'info_request',
+        'in_review_at',
+        'files_purged_at',
+    ];
 
     protected static function newFactory(): CompanyVerificationFactory
     {

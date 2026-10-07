@@ -15,7 +15,11 @@ final class Conversation extends Model
     /** @use HasFactory<ConversationFactory> */
     use HasFactory;
 
-    protected $guarded = [];
+    /** @var list<string> */
+    protected $fillable = [
+        'connection_id',
+        'last_message_at',
+    ];
 
     protected function casts(): array
     {
