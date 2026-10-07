@@ -13,6 +13,7 @@ use Domain\Shared\Contracts\CompanyStanding;
 use Domain\Shared\Exceptions\RuleViolation;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
 use Infrastructure\Notifications\Dues\DuesReminderNotification;
 use Infrastructure\Persistence\Eloquent\Dues\DuesAwareCompanyStanding;
 use Infrastructure\Persistence\Eloquent\Dues\DuesInvoiceRecord;
@@ -70,7 +71,7 @@ final class DuesInvoicesTest extends DuesTestCase
         $response->assertRedirect('/payments/'.$intentId);
 
         $this->captureOutbox();
-        $event = (string) \Illuminate\Support\Str::uuid();
+        $event = (string) Str::uuid();
         $this->publishPayment('succeeded', 'dues', 'dues_invoice', $invoice->id, $intentId, 50_000, $alice->id, uuid: $event);
         $this->publishPayment('succeeded', 'dues', 'dues_invoice', $invoice->id, $intentId, 50_000, $alice->id, uuid: $event);
         $this->publishPayment('succeeded', 'dues', 'dues_invoice', $invoice->id, $intentId, 50_000, $alice->id);

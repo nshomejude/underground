@@ -22,7 +22,8 @@
 <fieldset class="flex flex-col gap-4 rounded-adm border border-hairline p-4">
     <legend class="px-2 text-[13px] font-medium text-body">Pricing (leave the price empty to show "By application")</legend>
     <x-admin.field name="price" label="Price (major units, e.g. 12000)" type="number" step="0.01" min="0" :value="$priceValue" :required="false" />
-    <x-admin.field name="currency" label="Currency (3 letters)" :value="$plan->currency ?? 'USD'" maxlength="3" />
+    <x-admin.field name="currency" label="Currency (3 letters)" :value="$plan->currency ?? 'XAF'" maxlength="3" />
+    <x-admin.field name="price_minor" label="Online checkout price (whole XAF; needs currency XAF and a yearly or monthly interval)" type="number" step="1" min="1" :value="$plan->price_minor" :required="false" />
     <div class="flex flex-col gap-1.5">
         <label for="billing_interval" class="text-[13px] font-medium text-body">Billing interval</label>
         <select name="billing_interval" id="billing_interval" class="{{ $selectClass }}">
