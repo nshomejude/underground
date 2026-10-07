@@ -3,6 +3,7 @@
 use App\Providers\AppServiceProvider;
 use App\Providers\HorizonServiceProvider;
 use Infrastructure\Providers\PaymentsServiceProvider;
+use Infrastructure\Payments\MobileMoneyGatewaysServiceProvider;
 use Shared\Contracts\ContractsServiceProvider;
 use Shared\SharedServiceProvider;
 
@@ -13,4 +14,5 @@ return [
     ContractsServiceProvider::class,
     // ERP context providers go below (one line each).
     PaymentsServiceProvider::class,
+    MobileMoneyGatewaysServiceProvider::class,
 ];
