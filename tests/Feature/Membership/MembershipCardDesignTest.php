@@ -125,11 +125,11 @@ final class MembershipCardDesignTest extends TestCase
     public function test_the_compact_layout_renders_the_dashboard_card_in_french(): void
     {
         [, $application] = $this->approvedMember();
-        app()->setLocale('fr');
+        $this->withHeader('Accept-Language', 'fr'); app()->setLocale('fr');
 
         $html = Blade::render('<x-membership-card layout="compact" :name="$n" :tier="$t" :member-id="$m" :issued-on="$i" :valid-through="$v" download-url="/dl" fullscreen-url="/fs" />', [
             'n' => 'Opesware Technologies',
-            't' => $this->app->make(ListMembershipTiers::class)->bySlug('principal-circle'),
+            't' => $this->app->make(ListMembershipTiers::class)->bySlug('institutional-partner'),
             'm' => $application->memberId()->value,
             'i' => new \DateTimeImmutable('2024-03-15'),
             'v' => new \DateTimeImmutable('2027-03-15'),
@@ -148,7 +148,7 @@ final class MembershipCardDesignTest extends TestCase
         $user = User::factory()->create(['email' => 'card@example.com']);
 
         $application = ($this->app->make(ApplyForMembership::class))(new MembershipApplicationPayload(
-            tier: Slug::fromString('principal-circle'),
+            tier: Slug::fromString('institutional-partner'),
             name: 'Jude Mbarga',
             organisation: 'Opesware Technologies',
             email: EmailAddress::fromString('card@example.com'),
