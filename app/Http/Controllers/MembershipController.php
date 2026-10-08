@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreMembershipApplicationRequest;
 use App\Services\MembershipNotifier;
+use Application\Fees\Support\FeeSchedule;
 use Application\Membership\Actions\ApplyForMembership;
 use Application\Membership\DataTransferObjects\MembershipApplicationPayload;
 use Application\Membership\Queries\ListMembershipTiers;
@@ -28,12 +29,14 @@ final class MembershipController extends Controller
     public function __construct(
         private readonly ListMembershipTiers $tiers,
         private readonly ApplyForMembership $apply,
+        private readonly FeeSchedule $fees,
     ) {}
 
     public function index(): View
     {
         return view('membership.index', [
             'tiers' => $this->tiers->selfApplicable(),
+            'fees' => $this->feesByTier(),
         ]);
     }
 
@@ -57,6 +60,7 @@ final class MembershipController extends Controller
     {
         return view('membership.apply', [
             'tier' => $this->applicableTier($tier),
+            'fees' => $this->feesByTier()[$tier] ?? $this->defaultFees(),
         ]);
     }
 
@@ -97,5 +101,35 @@ final class MembershipController extends Controller
     {
         return $this->tiers->applicableBySlug($slug)
             ?? throw new NotFoundHttpException(sprintf('"%s" is not a membership tier open to applications.', $slug));
+    }
+
+    /**
+     * Registration and annual membership fee per tier slug from the fee catalogue
+     * (tier_fees + this year's dues schedule). A tier not configured yet falls back
+     * to the catalogue defaults in config/fees.php, so the public page never shows 0.
+     *
+     * @return array<string, array{registration: int, annual: int}>
+     */
+    private function feesByTier(): array
+    {
+        $out = [];
+        foreach ($this->fees->tiers() as $row) {
+            $default = $this->defaultFees();
+            $out[$row['tier']] = [
+                'registration' => $row['registration_fee_minor'] > 0 ? $row['registration_fee_minor'] : $default['registration'],
+                'annual' => $row['membership_fee_minor'] > 0 ? $row['membership_fee_minor'] : $default['annual'],
+            ];
+        }
+
+        return $out;
+    }
+
+    /** @return array{registration: int, annual: int} */
+    private function defaultFees(): array
+    {
+        return [
+            'registration' => (int) config('fees.defaults.registration_fee_minor', 0),
+            'annual' => (int) config('fees.defaults.membership_fee_minor', 0),
+        ];
     }
 }

@@ -1,30 +1,27 @@
-<x-layout :title="'Apply — ' . $tier->name">
-    <section class="mx-auto flex max-w-3xl flex-col gap-10 px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-        <div class="flex items-center gap-3">
-            <span class="flex h-10 w-10 items-center justify-center border border-gold/40 text-gold">
-                <x-icon :name="$tier->icon" class="h-5 w-5" />
-            </span>
-            <span class="text-xs font-semibold uppercase tracking-widest text-gold">{{ $tier->name }}</span>
-        </div>
+@php($fcfa = fn (int $n): string => number_format($n, 0, ',', "\u{202F}"))
+<x-fx-pages.shell :title="__('pages.membership.apply_title', ['tier' => $tier->name])" :description="__('pages.membership.meta')">
+    <x-fx-pages.hero
+        :eyebrow="__('pages.membership.apply_eyebrow')"
+        :title="__('pages.membership.apply_title', ['tier' => $tier->name])"
+        :lead="$tier->audience.' '.__('pages.membership.apply_lead')"
+        :crumbs="[__('pages.common.membership') => route('membership.index'), $tier->name => null]"
+    />
 
-        <x-section-heading tag="h1" eyebrow="Membership Application">
-            Apply for {{ $tier->name }}
-        </x-section-heading>
-
-        <p class="max-w-2xl text-base leading-relaxed text-body">
-            {{ $tier->audience }} Every application is reviewed by a partner before a tier is granted.
+    <section class="fx-pages-section fx-pages-heritage">
+    <div class="fx-pages-container fx-pages-narrow fx-pages-form flex flex-col gap-6">
+        <p class="fx-pages-panel" style="display:flex;gap:12px;align-items:center">
+            <x-icon name="credit-card" class="h-5 w-5 shrink-0" />
+            <span>{{ __('pages.membership.apply_fees', ['registration' => $fcfa($fees['registration']), 'annual' => $fcfa($fees['annual'])]) }}</span>
         </p>
-
         @if (session('reference'))
             <div class="flex flex-col gap-4 border border-gold/40 bg-surface px-6 py-8 sm:px-10 sm:py-10" role="status">
                 <div class="flex items-center gap-3">
                     <x-icon name="check-circle" class="h-6 w-6 shrink-0 text-gold" />
-                    <h3 class="font-serif text-2xl font-semibold text-cream">Application Received</h3>
+                    <h2 class="font-serif text-2xl font-semibold text-cream">{{ __('pages.membership.received') }}</h2>
                 </div>
 
                 <p class="text-sm leading-relaxed text-body">
-                    Your application for {{ $tier->name }} has been logged and is under review. Keep the
-                    reference below for your records.
+                    {{ __('pages.membership.received_text', ['tier' => $tier->name]) }}
                 </p>
 
                 <p class="inline-flex w-fit items-center gap-2 border border-border bg-ink px-4 py-2 font-mono text-sm tracking-wider text-gold-bright">
@@ -32,25 +29,25 @@
                 </p>
 
                 <p class="text-xs leading-relaxed text-muted">
-                    You can check on this application anytime at
+                    {{ __('pages.membership.received_track') }}
                     <a href="{{ route('membership.track', ['reference' => session('reference')]) }}" class="text-gold underline hover:text-gold-bright">
                         {{ route('membership.track') }}
                     </a>
-                    &mdash; no account required.
+                    &mdash; {{ __('pages.membership.no_account') }}
                 </p>
 
                 <x-button variant="secondary" href="{{ route('membership.index') }}" class="w-fit">
-                    Back to Membership
+                    {{ __('pages.membership.back') }}
                 </x-button>
             </div>
         @else
-            <form method="POST" action="{{ route('membership.store', ['tier' => $tier->slug->value]) }}" novalidate class="flex flex-col gap-6">
+            <form class="fx-pages-panel flex flex-col gap-6" method="POST" action="{{ route('membership.store', ['tier' => $tier->slug->value]) }}" novalidate>
                 @csrf
 
                 <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
                     <div class="flex flex-col gap-2">
                         <label for="applicant_name" class="text-xs font-semibold uppercase tracking-widest text-body">
-                            Full Name <span class="text-gold" aria-hidden="true">*</span>
+                            {{ __('pages.inquiries.f_name') }} <span class="text-gold" aria-hidden="true">*</span>
                             <span class="sr-only">required</span>
                         </label>
                         <input
@@ -70,7 +67,7 @@
 
                     <div class="flex flex-col gap-2">
                         <label for="organisation" class="text-xs font-semibold uppercase tracking-widest text-body">
-                            Organisation
+                            {{ __('pages.inquiries.f_org') }}
                         </label>
                         <input
                             type="text"
@@ -87,7 +84,7 @@
 
                     <div class="flex flex-col gap-2">
                         <label for="email" class="text-xs font-semibold uppercase tracking-widest text-body">
-                            Email <span class="text-gold" aria-hidden="true">*</span>
+                            {{ __('pages.inquiries.f_email') }} <span class="text-gold" aria-hidden="true">*</span>
                             <span class="sr-only">required</span>
                         </label>
                         <input
@@ -107,7 +104,7 @@
 
                     <div class="flex flex-col gap-2">
                         <label for="phone" class="text-xs font-semibold uppercase tracking-widest text-body">
-                            Phone
+                            {{ __('pages.inquiries.f_phone') }}
                         </label>
                         <input
                             type="tel"
@@ -124,7 +121,7 @@
 
                     <div class="flex flex-col gap-2 sm:col-span-2">
                         <label for="country" class="text-xs font-semibold uppercase tracking-widest text-body">
-                            Country
+                            {{ __('pages.inquiries.f_country') }}
                         </label>
                         <input
                             type="text"
@@ -143,7 +140,7 @@
                 <div class="flex flex-col gap-2">
                     <div class="flex items-baseline justify-between">
                         <label for="statement" class="text-xs font-semibold uppercase tracking-widest text-body">
-                            Statement <span class="text-gold" aria-hidden="true">*</span>
+                            {{ __('pages.membership.f_statement') }} <span class="text-gold" aria-hidden="true">*</span>
                             <span class="sr-only">required, minimum 40 characters</span>
                         </label>
                         <span
@@ -163,7 +160,7 @@
                         data-char-counter-min="40"
                         @if ($errors->has('statement')) aria-invalid="true" aria-describedby="statement-error" @endif
                         class="border border-border bg-surface px-4 py-3 text-sm text-cream placeholder:text-muted focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold"
-                        placeholder="Tell us who you represent and why this tier is the right fit."
+                        placeholder="{{ __('pages.membership.f_statement_ph') }}"
                     >{{ old('statement') }}</textarea>
                     @error('statement')
                         <p id="statement-error" class="text-xs text-danger">{{ $message }}</p>
@@ -172,11 +169,12 @@
 
                 <div>
                     <x-button variant="primary" type="submit">
-                        Submit Application
+                        {{ __('pages.membership.submit') }}
                         <x-icon name="lock" class="h-3.5 w-3.5" />
                     </x-button>
                 </div>
             </form>
         @endif
+    </div>
     </section>
-</x-layout>
+</x-fx-pages.shell>

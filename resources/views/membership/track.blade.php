@@ -7,21 +7,20 @@
     ];
 @endphp
 
-<x-layout title="Track Your Application">
-    <section class="mx-auto flex max-w-3xl flex-col gap-10 px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-        <x-section-heading tag="h1" eyebrow="Membership Application">
-            Track Your Application
-        </x-section-heading>
+<x-fx-pages.shell :title="__('pages.membership.track_title')">
+    <x-fx-pages.hero
+        :eyebrow="__('pages.membership.track_eyebrow')"
+        :title="__('pages.membership.track_title')"
+        :lead="__('pages.membership.track_lead')"
+        :crumbs="[__('pages.common.membership') => route('membership.index'), __('pages.membership.track_title') => null]"
+    />
 
-        <p class="max-w-2xl text-base leading-relaxed text-body">
-            Enter the reference you were given when you applied for membership to see its
-            current status. No account or login is required.
-        </p>
-
-        <form method="GET" action="{{ route('membership.track') }}" class="flex flex-col gap-3 sm:flex-row sm:items-end">
+    <section class="fx-pages-section fx-pages-heritage">
+    <div class="fx-pages-container fx-pages-narrow fx-pages-form flex flex-col gap-10">
+        <form class="fx-pages-panel" method="GET" action="{{ route('membership.track') }}" class="flex flex-col gap-3 sm:flex-row sm:items-end">
             <div class="flex flex-1 flex-col gap-2">
                 <label for="reference" class="text-xs font-semibold uppercase tracking-widest text-body">
-                    Reference
+                    {{ __('pages.track.reference') }}
                 </label>
                 <input
                     type="text"
@@ -36,7 +35,7 @@
             </div>
 
             <x-button variant="primary" type="submit" class="w-fit">
-                Check Status
+                {{ __('pages.track.check') }}
                 <x-icon name="scan-line" class="h-3.5 w-3.5" />
             </x-button>
         </form>
@@ -57,11 +56,11 @@
 
                     <dl class="grid grid-cols-1 gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
                         <div class="flex flex-col gap-1">
-                            <dt class="text-xs font-semibold uppercase tracking-widest text-muted">Tier</dt>
+                            <dt class="text-xs font-semibold uppercase tracking-widest text-muted">{{ __('pages.track.tier') }}</dt>
                             <dd class="text-body">{{ $tier?->name ?? $application->tier->value }}</dd>
                         </div>
                         <div class="flex flex-col gap-1">
-                            <dt class="text-xs font-semibold uppercase tracking-widest text-muted">Submitted</dt>
+                            <dt class="text-xs font-semibold uppercase tracking-widest text-muted">{{ __('pages.track.submitted') }}</dt>
                             <dd class="text-body">{{ $application->submittedAt->format('j M Y') }}</dd>
                         </div>
                     </dl>
@@ -69,30 +68,30 @@
                     @if ($isApproved)
                         <div class="flex flex-col gap-4 border-t border-border pt-6">
                             <p class="text-sm leading-relaxed text-body">
-                                Approved &mdash; register or log in to view your membership card.
+                                {!! __('pages.track.approved') !!}
                             </p>
                             <div class="flex flex-wrap gap-3">
                                 <x-button variant="primary" href="{{ route('register') }}" class="w-fit">
-                                    Register
+                                    {{ __('pages.track.register') }}
                                 </x-button>
                                 <x-button variant="secondary" href="{{ route('login') }}" class="w-fit">
-                                    Log In
+                                    {{ __('pages.track.login') }}
                                 </x-button>
                             </div>
                         </div>
                     @else
                         <p class="text-xs leading-relaxed text-muted">
-                            For privacy, only status is shown here. A partner will contact you directly at
-                            the email address you provided with any updates.
+                            {{ __('pages.track.privacy') }}
                         </p>
                     @endif
                 </div>
             @else
                 <div class="flex items-center gap-3 border border-danger/40 bg-danger/10 px-4 py-3 text-sm text-danger" role="alert">
                     <x-icon name="flag" class="h-5 w-5 shrink-0" />
-                    We couldn&rsquo;t find an application with that reference. Double-check it and try again.
+                    {!! __('pages.track.not_found_application') !!}
                 </div>
             @endif
         @endif
+    </div>
     </section>
-</x-layout>
+</x-fx-pages.shell>

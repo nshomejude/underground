@@ -20,8 +20,8 @@ final class MarketingPagesTest extends TestCase
     {
         $this->get(route('about'))
             ->assertOk()
-            ->assertSee('Power Beneath the Surface.')
-            ->assertSee('Discretion First');
+            ->assertSee('The voice of Cameroonian small and medium-sized enterprises')
+            ->assertSee('Mission &amp; Vision', false);
     }
 
     public function test_team_page_renders(): void
@@ -36,7 +36,7 @@ final class MarketingPagesTest extends TestCase
 
         $this->get(route('team'))
             ->assertOk()
-            ->assertSee('The Partners')
+            ->assertSee('Our leadership')
             ->assertSee('Founder &amp; Managing Partner', false);
     }
 

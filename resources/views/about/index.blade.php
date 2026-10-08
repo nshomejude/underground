@@ -1,84 +1,123 @@
-<x-layout title="About">
-    <section class="border-b border-border bg-ink">
-        <div class="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-            <x-section-heading tag="h1" eyebrow="Who We Are">
-                Power Beneath the Surface.
-            </x-section-heading>
+<x-fx-pages.shell :title="__('pages.common.about')" :description="__('pages.about.meta')">
+    <x-fx-pages.hero
+        :eyebrow="__('pages.about.eyebrow')"
+        :title="__('pages.about.title')"
+        :lead="__('pages.about.lead')"
+        :crumbs="[__('pages.common.about') => null]"
+        image="images/fx/pages/monument-reunification.webp"
+        :image-alt="__('pages.common.interim_alt_monument')"
+        :caption="__('pages.common.photo_monument')"
+        :caption-place="__('pages.common.photo_monument_place')"
+    >
+        <nav class="fx-pages-anchor-nav" aria-label="{{ __('pages.common.about') }}">
+            @foreach (__('pages.about.nav') as $anchor => $label)
+                <a href="#{{ $anchor }}">{{ $label }}</a>
+            @endforeach
+        </nav>
+    </x-fx-pages.hero>
 
-            <p class="max-w-2xl text-base leading-relaxed text-body">
-                FECAPME is a global strategic advisory and influence firm operating at the
-                intersection of politics, government, business, capital, and media. We move in the
-                shadows so our clients can lead in the light.
-            </p>
+    <section id="qui-sommes-nous" class="fx-pages-section fx-pages-heritage">
+        <div class="fx-pages-container fx-pages-split">
+            <div>
+                <x-fx-pages.heading :eyebrow="__('pages.about.who.eyebrow')" :title="__('pages.about.who.title')" />
+                <div class="fx-pages-prose">
+                    @foreach (__('pages.about.who.body') as $paragraph)
+                        <p>{{ $paragraph }}</p>
+                    @endforeach
+                </div>
+            </div>
+            <figure class="fx-pages-photo">
+                <img src="{{ asset('images/fx/pages/monument-yaounde.webp') }}" alt="{{ __('pages.common.interim_alt_monument') }}" width="756" height="404" loading="lazy">
+                <figcaption>{{ __('pages.common.photo_monument') }}<span>{{ __('pages.common.photo_monument_place') }}</span></figcaption>
+            </figure>
         </div>
     </section>
 
-    <section class="border-b border-border bg-surface">
-        <div class="mx-auto flex max-w-4xl flex-col gap-6 px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-            <p class="text-base leading-relaxed text-body">
-                We were founded on a simple premise: the outcomes that matter most &mdash; a contested
-                election, a stalled concession, a capital raise that hinges on a single relationship
-                &mdash; are rarely won in public. They are won in the rooms before the announcement, by
-                people who understand every party at the table and are trusted by all of them. That is
-                the work we built the firm to do.
-            </p>
-
-            <p class="text-base leading-relaxed text-body">
-                Two decades on, that premise has not changed, only the scale of what it is applied to.
-                Our partners have sat inside ministries, sovereign funds, multinational boards, and
-                multilateral institutions. What they carry with them is not a network of contacts but a
-                working understanding of how each of those institutions actually decides &mdash; and
-                the discipline to keep what they learn in one room out of every other.
-            </p>
-
-            <p class="text-base leading-relaxed text-body">
-                We remain deliberately small. Every mandate is led by a named partner, staffed by people
-                who have already spent years in the market it concerns, and closed out completely once
-                the outcome is delivered. Growth, for us, has always meant taking on fewer engagements
-                more seriously, not more of them at a distance.
-            </p>
+    <section id="mission-vision" class="fx-pages-section fx-pages-section--cream">
+        <div class="fx-pages-container">
+            <x-fx-pages.heading :eyebrow="__('pages.about.mission.eyebrow')" :title="__('pages.about.mission.title')" />
+            <div class="fx-pages-grid fx-pages-grid--2">
+                <x-fx-pages.card icon="target" :title="__('pages.about.mission.mission_title')" :text="__('pages.about.mission.mission_text')" />
+                <x-fx-pages.card icon="eye" :gold="true" :title="__('pages.about.mission.vision_title')" :text="__('pages.about.mission.vision_text')" />
+            </div>
         </div>
     </section>
 
-    <section class="bg-ink">
-        <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-            <x-section-heading eyebrow="How We Work" align="center" class="mx-auto max-w-2xl">
-                The Principles Behind Every Mandate
-            </x-section-heading>
+    <section id="histoire" class="fx-pages-section fx-pages-heritage">
+        <div class="fx-pages-container fx-pages-narrow">
+            <x-fx-pages.heading :eyebrow="__('pages.about.history.eyebrow')" :title="__('pages.about.history.title')" />
+            <ol class="fx-pages-timeline">
+                @foreach (__('pages.about.history.items') as $item)
+                    <li>
+                        <span class="fx-pages-timeline__year">{{ $item['label'] }}</span>
+                        <p class="fx-pages-timeline__text">{{ $item['text'] }}</p>
+                    </li>
+                @endforeach
+            </ol>
+        </div>
+    </section>
 
-            <div class="mt-12 grid grid-cols-1 tile-grid sm:grid-cols-2 lg:grid-cols-4">
-                @foreach ($principles as $principle)
-                    <div class="flex flex-col items-start gap-4 bg-surface p-8">
-                        <span class="flex h-12 w-12 items-center justify-center border border-gold text-gold">
-                            <x-icon name="{{ $principle['icon'] }}" class="h-6 w-6" />
-                        </span>
-                        <h3 class="font-serif text-lg font-semibold leading-snug text-cream">
-                            {{ $principle['title'] }}
-                        </h3>
-                        <p class="text-sm leading-relaxed text-body">{{ $principle['body'] }}</p>
-                    </div>
+    <section id="mandat" class="fx-pages-section fx-pages-section--white">
+        <div class="fx-pages-container">
+            <x-fx-pages.heading :eyebrow="__('pages.about.mandate.eyebrow')" :title="__('pages.about.mandate.title')" :aside="__('pages.about.mandate.aside')" />
+            <div class="fx-pages-grid fx-pages-grid--3">
+                @foreach (__('pages.about.mandate.items') as $i => $item)
+                    <x-fx-pages.card :icon="$item['icon']" :gold="$i % 2 === 1" :center="true" :title="$item['title']" :text="$item['text']" />
                 @endforeach
             </div>
         </div>
     </section>
 
-    <x-value-grid
-        tone="surface"
-        eyebrow="Where We Stand"
-        heading="Our Commitments"
-        :items="[
-            ['icon' => 'shield-check', 'title' => 'Integrity', 'text' => 'We operate lawfully and ethically, everywhere. Influence that cannot withstand daylight is not influence we want.'],
-            ['icon' => 'lock', 'title' => 'Discretion', 'text' => 'Client confidence is the foundation of the firm. It is never traded, never published, never diluted.'],
-            ['icon' => 'handshake', 'title' => 'Trust', 'text' => 'We build relationships that outlast a single mandate, and treat every party at the table with respect.'],
-            ['icon' => 'target', 'title' => 'Results', 'text' => 'We exist to deliver outcomes, and we measure ourselves by whether the decision our client needed was made.'],
-        ]"
-        :columns="4"
-    />
+    <section id="valeurs" class="fx-pages-section fx-pages-heritage">
+        <div class="fx-pages-container">
+            <x-fx-pages.heading :eyebrow="__('pages.about.values.eyebrow')" :title="__('pages.about.values.title')" />
+            <div class="fx-pages-grid fx-pages-grid--4">
+                @foreach (__('pages.about.values.items') as $item)
+                    <x-fx-pages.card :icon="$item['icon']" :title="$item['title']" :text="$item['text']" />
+                @endforeach
+            </div>
+        </div>
+    </section>
 
-    <x-cta-band tone="ink" heading="Meet the people behind the firm." text="A small group of partners leads every engagement. Learn who they are, or begin a conversation.">
-        <x-button variant="secondary" href="{{ route('team') }}">
-            Meet the Partners
-            <x-icon name="chevron-right" class="h-3.5 w-3.5" />
-        </x-button>
-    </x-cta-band>
-</x-layout>
+    <section id="impact" class="fx-pages-section fx-pages-section--green">
+        <div class="fx-pages-container">
+            <x-fx-pages.heading :eyebrow="__('pages.about.impact.eyebrow')" :title="__('pages.about.impact.title')" />
+            @php($stats = (array) config('fecapme.stats', []))
+            @if ($stats)
+                <div class="fx-pages-stats" style="margin-bottom:32px">
+                    @foreach ($stats as $stat)
+                        <div>
+                            <div class="fx-pages-stat__value">{{ $stat['value'] ?? '' }}</div>
+                            <div class="fx-pages-stat__label">{{ $stat['label'] ?? '' }}</div>
+                        </div>
+                    @endforeach
+                </div>
+            @endif
+            <div class="fx-pages-grid fx-pages-grid--3">
+                @foreach (__('pages.about.impact.items') as $item)
+                    <x-fx-pages.card :icon="$item['icon']" :gold="true" :title="$item['title']" :text="$item['text']" />
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    <section id="partenaires" class="fx-pages-section fx-pages-heritage">
+        <div class="fx-pages-container">
+            <x-fx-pages.heading :eyebrow="__('pages.about.partners.eyebrow')" :title="__('pages.about.partners.title')" :aside="__('pages.about.partners.aside')">
+                <x-slot:action>
+                    <a class="fx-pages-btn fx-pages-btn--outline" href="{{ route('partners') }}">{{ __('pages.about.partners.link') }} <x-icon name="arrow-right" /></a>
+                </x-slot:action>
+            </x-fx-pages.heading>
+            <div class="fx-pages-grid fx-pages-grid--3">
+                @foreach (array_slice($partnerCategories, 0, 6) as $item)
+                    <x-fx-pages.card :icon="$item['icon']" :title="$item['title']" :text="$item['body']" />
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    <x-fx-pages.cta :title="__('pages.about.cta_title')" :text="__('pages.about.cta_text')">
+        <a class="fx-pages-btn fx-pages-btn--cta" href="{{ route('membership.index') }}"><x-icon name="user-plus" /> {{ __('pages.common.become_member') }}</a>
+        <a class="fx-pages-btn fx-pages-btn--ghost" href="{{ route('pages.governance') }}">{{ __('pages.common.governance') }} <x-icon name="arrow-right" /></a>
+    </x-fx-pages.cta>
+</x-fx-pages.shell>
