@@ -15,6 +15,11 @@ Source of truth: the folder `C:\laragon\www\fecapme\screens and logos\` (untrack
   Mockups are AI renders, so match layout, spacing, proportions, colour, type scale, iconography and component styling. Don't reproduce rendering artefacts or gibberish text.
 - **Local server.** In your worktree run `php artisan serve --host=127.0.0.1 --port=<your port>`. Headless Chrome can't reach `fecapme.test`, so use 127.0.0.1. Read the dev PostgreSQL DB `fecapme` (demo data); **never migrate, seed or write to it**. If your work needs a migration, test it on your own PG test database. Logged-in screenshots use the dev-only route from agent 10 (`/__parity/login/{email}`, which exists only when `APP_ENV=local` and `PARITY_LOGIN=true`). Until it lands, compare logged-in pages by rendering in a feature test with `$this->actingAs(...)->get(...)` and saving the HTML.
 - **Ports:** agent N uses 88N0 (agent 1 = 8810 … agent 10 = 8900).
+- **Parity login (dev only, agent 10).** `GET /__parity/login/{email}[?to=/path]` logs the browser in as that user, marks two-factor as passed for the session, and redirects to `to` (default `/`).
+  - The route is registered only when `APP_ENV=local` **and** `PARITY_LOGIN=true` (`config/parity.php`, default `false`). The controller also returns 404 unless the client IP is exactly `127.0.0.1`. In testing/production it does not exist (covered by `tests/Feature/Design/ParityLoginTest.php`).
+  - Enable it in your worktree `.env` only: `PARITY_LOGIN=true`, then `php artisan config:clear`. Never commit it as true.
+  - Example: `python docs/design/parity.py "http://127.0.0.1:8900/__parity/login/admin@fecapme.example?to=/admin" "<mockup>" out` (parity.py follows the redirect; the session cookie is kept for that run).
+- **Language (agent 10).** French is the default (`APP_LOCALE=fr`); tests run in English. Switch with `?lang=fr|en` (sticks via session + cookie + `users.locale`) or the `<x-fx.locale-switch />` component (POST `locale.switch`). Format with `App\Support\Format` or the Blade directives `@date($d)`, `@number($n)`, `@money($minor)`. `php artisan lang:missing` lists hard-coded strings and missing keys.
 
 ## 1. Foundation (already on the base branch)
 

@@ -37,6 +37,7 @@ use App\Http\Controllers\CapabilityController;
 use App\Http\Controllers\CareersController;
 use App\Http\Controllers\CollaborationController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\Dev\ParityLoginController;
 use App\Http\Controllers\EngagementModelController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\GlobalReachController;
@@ -45,6 +46,7 @@ use App\Http\Controllers\InquiryTrackController;
 use App\Http\Controllers\InsightController;
 use App\Http\Controllers\LandingPageController;
 use App\Http\Controllers\LegalController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MembershipController;
 use App\Http\Controllers\MembershipTrackController;
 use App\Http\Controllers\PartnerController;
@@ -245,3 +247,13 @@ require __DIR__.'/messaging.php';
 require __DIR__.'/voting.php';
 require __DIR__.'/verification.php';
 require __DIR__.'/plans.php';
+
+// Language switcher (FR default / EN). POST + CSRF.
+Route::post('/locale', LocaleController::class)->name('locale.switch');
+
+// DEV ONLY parity login, see docs/design/design-contract.md §0. Not registered unless local + PARITY_LOGIN=true.
+if (ParityLoginController::shouldRegister()) {
+    Route::get('/__parity/login/{email}', ParityLoginController::class)
+        ->where('email', '[^/]+')
+        ->name('parity.login');
+}

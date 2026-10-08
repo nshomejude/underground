@@ -1,15 +1,14 @@
-<x-layout title="Forgot Password">
+<x-layout :title="__('auth_pages.forgot.title')">
     <section class="mx-auto flex max-w-md flex-col gap-10 px-4 py-16 sm:px-6 lg:py-24">
-        <a href="{{ url('/') }}" class="mx-auto inline-flex" aria-label="FECAPME home">
+        <a href="{{ url('/') }}" class="mx-auto inline-flex" aria-label="{{ __('auth_pages.home') }}">
             <x-seal :size="112" />
         </a>
-        <x-section-heading tag="h1" eyebrow="Member Account">
-            Forgot Password
+        <x-section-heading tag="h1" :eyebrow="__('auth_pages.eyebrow')">
+            {{ __('auth_pages.forgot.title') }}
         </x-section-heading>
 
         <p class="text-sm leading-relaxed text-body">
-            Enter the email address on your account and, if it matches a member account, we will
-            send a link to reset your password.
+            {{ __('auth_pages.forgot.intro') }}
         </p>
 
         @if (session('status'))
@@ -30,8 +29,8 @@
 
             <div class="flex flex-col gap-2">
                 <label for="email" class="text-xs font-semibold uppercase tracking-widest text-body">
-                    Email <span class="text-gold" aria-hidden="true">*</span>
-                    <span class="sr-only">required</span>
+                    {{ __('auth_pages.email') }} <span class="text-gold" aria-hidden="true">*</span>
+                    <span class="sr-only">{{ __('auth_pages.required') }}</span>
                 </label>
                 <input
                     type="email"
@@ -46,14 +45,14 @@
             </div>
 
             <x-button variant="primary" type="submit">
-                Send Reset Link
+                {{ __('auth_pages.forgot.submit') }}
                 <x-icon name="mail" class="h-3.5 w-3.5" />
             </x-button>
         </form>
 
         <p class="text-sm text-body">
-            Remembered your password?
-            <a href="{{ route('login') }}" class="text-gold underline decoration-gold/40 underline-offset-4 hover:text-gold-bright">Log in</a>
+            {{ __('auth_pages.forgot.remembered') }}
+            <a href="{{ route('login') }}" class="text-gold underline decoration-gold/40 underline-offset-4 hover:text-gold-bright">{{ __('auth_pages.back_login') }}</a>
         </p>
     </section>
 </x-layout>

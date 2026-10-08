@@ -1,11 +1,11 @@
-<x-layout title="Log In">
+<x-layout :title="__('auth_pages.login.title')">
     <section class="mx-auto flex max-w-md flex-col gap-10 px-4 py-16 sm:px-6 lg:py-24">
-        <a href="{{ url('/') }}" class="mx-auto inline-flex" aria-label="FECAPME home">
+        <a href="{{ url('/') }}" class="mx-auto inline-flex" aria-label="{{ __('auth_pages.home') }}">
             <x-seal :size="112" />
         </a>
 
-        <x-section-heading tag="h1" eyebrow="Member Account">
-            Log In
+        <x-section-heading tag="h1" :eyebrow="__('auth_pages.eyebrow')">
+            {{ __('auth_pages.login.title') }}
         </x-section-heading>
 
         @if (session('status'))
@@ -32,8 +32,8 @@
 
             <div class="flex flex-col gap-2">
                 <label for="email" class="text-xs font-semibold uppercase tracking-widest text-body">
-                    Email <span class="text-gold" aria-hidden="true">*</span>
-                    <span class="sr-only">required</span>
+                    {{ __('auth_pages.email') }} <span class="text-gold" aria-hidden="true">*</span>
+                    <span class="sr-only">{{ __('auth_pages.required') }}</span>
                 </label>
                 <input
                     type="email"
@@ -50,8 +50,8 @@
 
             <div class="flex flex-col gap-2">
                 <label for="password" class="text-xs font-semibold uppercase tracking-widest text-body">
-                    Password <span class="text-gold" aria-hidden="true">*</span>
-                    <span class="sr-only">required</span>
+                    {{ __('auth_pages.password') }} <span class="text-gold" aria-hidden="true">*</span>
+                    <span class="sr-only">{{ __('auth_pages.required') }}</span>
                 </label>
                 <input
                     type="password"
@@ -67,20 +67,20 @@
             <div class="flex items-center justify-between gap-4">
                 <label class="inline-flex items-center gap-2 text-sm text-body">
                     <input type="checkbox" name="remember" value="1" class="h-4 w-4 border-border bg-surface text-gold focus:ring-gold" @checked(old('remember'))>
-                    Keep me signed in
+                    {{ __('auth_pages.login.remember') }}
                 </label>
-                <a href="{{ route('password.request') }}" class="text-sm text-gold underline decoration-gold/40 underline-offset-4 hover:text-gold-bright">Forgot password?</a>
+                <a href="{{ route('password.request') }}" class="text-sm text-gold underline decoration-gold/40 underline-offset-4 hover:text-gold-bright">{{ __('auth_pages.login.forgot') }}</a>
             </div>
 
             <x-button variant="primary" type="submit">
-                Log In
+                {{ __('auth_pages.login.submit') }}
                 <x-icon name="arrow-right" class="h-3.5 w-3.5" />
             </x-button>
         </form>
 
         <p class="text-sm text-body">
-            Don't have an account?
-            <a href="{{ route('register') }}" class="text-gold underline decoration-gold/40 underline-offset-4 hover:text-gold-bright">Register</a>
+            {{ __('auth_pages.login.no_account') }}
+            <a href="{{ route('register') }}" class="text-gold underline decoration-gold/40 underline-offset-4 hover:text-gold-bright">{{ __('auth_pages.login.register') }}</a>
         </p>
     </section>
 </x-layout>
