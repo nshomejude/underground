@@ -13,7 +13,8 @@ final class MemberMotionBuckets
     /** Motions the member's rank may see; staff administrators count as the top rank. */
     public static function eligible(int $rank): Builder
     {
-        return Motion::query()->where('min_tier_rank', '<=', $rank)->withCount('votes');
+        // votes_count is a column maintained by App\Models\Vote (no correlated count per motion).
+        return Motion::query()->where('min_tier_rank', '<=', $rank);
     }
 
     public static function open(int $rank): Builder
@@ -31,7 +32,7 @@ final class MemberMotionBuckets
 
     public static function mine(int $userId): Builder
     {
-        return Motion::query()->withCount('votes')->where('created_by', $userId)
+        return Motion::query()->where('created_by', $userId)
             ->where(function ($q): void {
                 $q->where('status', Motion::DRAFT)->orWhere(fn ($c) => $c->where('status', Motion::OPEN)->where('opens_at', '>', now()));
             });

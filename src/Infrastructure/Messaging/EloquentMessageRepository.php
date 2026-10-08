@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Infrastructure\Messaging;
 
+use App\Models\Conversation;
 use App\Models\Message;
 use DateTimeImmutable;
 use DateTimeInterface;
@@ -13,6 +14,8 @@ use Domain\Messaging\ValueObjects\UnreadGroup;
 
 final class EloquentMessageRepository implements MessageRepository
 {
+    private const DIGEST_BATCH = 500;
+
     public function find(int $messageId): ?StoredMessage
     {
         $message = Message::query()->find($messageId);
@@ -65,38 +68,83 @@ final class EloquentMessageRepository implements MessageRepository
         ]);
     }
 
-    public function unreadGroupsOlderThan(DateTimeInterface $olderThan): array
+    /**
+     * Streams the groups in batches of DIGEST_BATCH (conversation, sender) pairs, walked by
+     * keyset so groups marked notified while iterating never shift the window. Each batch
+     * costs four queries (pairs, their message ids, conversations with both parties, and the
+     * "notified within the hour" pairs) instead of loading every unread message with its
+     * relations and running one exists() per group.
+     */
+    public function unreadGroupsOlderThan(DateTimeInterface $olderThan): iterable
     {
-        return Message::query()
+        $floor = now()->subHours(max(1, (int) config('messaging.digest_max_age_hours', 48)));
+        $pending = fn () => Message::query()->toBase()
             ->whereNull('read_at')
             ->whereNull('notified_at')
             ->where('created_at', '<=', $olderThan)
-            ->with(['sender', 'conversation.link.requester', 'conversation.link.addressee'])
-            ->orderBy('id')
-            ->get()
-            ->groupBy(fn (Message $m) => $m->conversation_id.':'.$m->sender_id)
-            ->map(function ($group): UnreadGroup {
-                /** @var Message $first */
-                $first = $group->first();
-                $link = $first->conversation->link;
-                $recipient = $link->otherParty($first->sender);
+            ->where('created_at', '>=', $floor);
 
-                return new UnreadGroup(
-                    conversationId: (int) $first->conversation_id,
-                    senderId: (int) $first->sender_id,
+        $after = [0, 0];
+
+        while (true) {
+            [$lastConversation, $lastSender] = $after;
+            $pairs = $pending()
+                ->where(fn ($w) => $w->where('conversation_id', '>', $lastConversation)
+                    ->orWhere(fn ($x) => $x->where('conversation_id', $lastConversation)->where('sender_id', '>', $lastSender)))
+                ->groupBy('conversation_id', 'sender_id')
+                ->orderBy('conversation_id')->orderBy('sender_id')
+                ->limit(self::DIGEST_BATCH)
+                ->get(['conversation_id', 'sender_id']);
+
+            if ($pairs->isEmpty()) {
+                return;
+            }
+
+            $last = $pairs->last();
+            $after = [(int) $last->conversation_id, (int) $last->sender_id];
+            $conversationIds = $pairs->pluck('conversation_id')->map(fn ($id) => (int) $id)->unique()->values()->all();
+
+            $ids = [];
+            $pending()->whereIn('conversation_id', $conversationIds)->orderBy('id')
+                ->get(['id', 'conversation_id', 'sender_id'])
+                ->each(function (object $m) use (&$ids): void {
+                    $ids[$m->conversation_id.':'.$m->sender_id][] = (int) $m->id;
+                });
+
+            $conversations = Conversation::query()->with(['link.requester', 'link.addressee'])->findMany($conversationIds)->keyBy('id');
+
+            $recent = [];
+            Message::query()->toBase()
+                ->whereIn('conversation_id', $conversationIds)
+                ->where('notified_at', '>', now()->subHour())
+                ->distinct()->get(['conversation_id', 'sender_id'])
+                ->each(function (object $r) use (&$recent): void {
+                    $recent[$r->conversation_id.':'.$r->sender_id] = true;
+                });
+
+            foreach ($pairs as $pair) {
+                $key = $pair->conversation_id.':'.$pair->sender_id;
+                $link = $conversations->get((int) $pair->conversation_id)?->link;
+                if ($link === null || ! isset($ids[$key])) {
+                    continue;
+                }
+                $recipient = (int) $link->requester_id === (int) $pair->sender_id ? $link->addressee : $link->requester;
+
+                yield new UnreadGroup(
+                    conversationId: (int) $pair->conversation_id,
+                    senderId: (int) $pair->sender_id,
                     recipientId: (int) $recipient->id,
-                    messageIds: $group->pluck('id')->map(fn ($id) => (int) $id)->all(),
+                    messageIds: $ids[$key],
                     connectionAccepted: $link->isAccepted(),
                     recipientCanBeEmailed: $recipient->hasVerifiedEmail(),
-                    notifiedRecently: Message::query()
-                        ->where('conversation_id', $first->conversation_id)
-                        ->where('sender_id', $first->sender_id)
-                        ->where('notified_at', '>', now()->subHour())
-                        ->exists(),
+                    notifiedRecently: isset($recent[$key]),
                 );
-            })
-            ->values()
-            ->all();
+            }
+
+            if ($pairs->count() < self::DIGEST_BATCH) {
+                return;
+            }
+        }
     }
 
     public function markNotified(array $messageIds): void

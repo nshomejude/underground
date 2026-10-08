@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Application\Network\Opportunities\Support;
 
 use Domain\Network\Opportunities\ScoreBand;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -38,7 +37,7 @@ final class MatchImpressionLog
                 'score' => max(0, min(100, $score)),
                 'score_band' => $this->bands->of($score),
                 'surface' => $surface,
-                'shown_at' => $now,
+                'shown_at' => $now->format('Y-m-d H:i:s'),
             ];
         }
 
@@ -46,8 +45,9 @@ final class MatchImpressionLog
             return;
         }
 
+        // Queued: the multi-row INSERT no longer runs inside the page render.
         try {
-            DB::table('match_impressions')->insert($rows);
+            InsertMatchImpressions::dispatch($rows);
         } catch (Throwable $e) {
             Log::warning('Could not log match impressions.', ['error' => $e->getMessage()]);
         }

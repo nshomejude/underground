@@ -18,6 +18,14 @@ return [
     'default' => env('CACHE_STORE', 'database'),
 
     /*
+    | Store used by the rate limiter (throttle middleware). Defaults to the
+    | default store; production pins it to redis so throttling never writes
+    | rows to the `cache` table (SELECT ... FOR UPDATE on every request).
+    */
+
+    'limiter' => env('CACHE_LIMITER', env('CACHE_STORE', 'database')),
+
+    /*
     |--------------------------------------------------------------------------
     | Cache Stores
     |--------------------------------------------------------------------------

@@ -10,6 +10,7 @@ use App\Services\MemberAccess;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
+use Shared\Support\RequestMemo;
 
 /**
  * Builds a grouped navigation menu from config items, keeping only items whose
@@ -75,7 +76,10 @@ final class NavMenu
                 }
             }
             if (($middleware === 'member.approved' || $middleware === EnsureApprovedMember::class)
-                && ! ($user instanceof User && app(MemberAccess::class)->canUseNetwork($user))) {
+                && ! ($user instanceof User && RequestMemo::remember(
+                    'nav.network:'.$user->id,
+                    fn (): bool => app(MemberAccess::class)->canUseNetwork($user),
+                ))) {
                 return false;
             }
         }

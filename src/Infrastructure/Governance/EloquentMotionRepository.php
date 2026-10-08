@@ -11,9 +11,12 @@ use Domain\Governance\Repositories\MotionRepository;
 use Domain\Governance\ValueObjects\MotionSnapshot;
 use Domain\Governance\ValueObjects\MotionStatus;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Cache;
 
 final class EloquentMotionRepository implements MotionRepository
 {
+    private const TALLY_TTL_SECONDS = 10;
+
     public function snapshot(int $motionId, bool $forUpdate = false): ?MotionSnapshot
     {
         $motion = Motion::query()->when($forUpdate, fn ($q) => $q->lockForUpdate())->find($motionId);
@@ -43,11 +46,12 @@ final class EloquentMotionRepository implements MotionRepository
 
     public function ballots(int $motionId): array
     {
-        return Vote::query()->toBase()->where('motion_id', $motionId)
+        // Cached briefly during open votes; every vote write forgets it (App\Models\Vote, updateVote).
+        return Cache::remember(Vote::tallyCacheKey($motionId), self::TALLY_TTL_SECONDS, fn (): array => Vote::query()->toBase()->where('motion_id', $motionId)
             ->selectRaw('choice, SUM(weight) as weight, COUNT(*) as voters')
             ->groupBy('choice')->orderBy('choice')->get()
             ->map(fn (object $row) => ['choice' => (string) $row->choice, 'weight' => (int) $row->weight, 'voters' => (int) $row->voters])
-            ->all();
+            ->all());
     }
 
     public function findVote(int $motionId, int $userId, bool $forUpdate = false): ?array
@@ -76,6 +80,9 @@ final class EloquentMotionRepository implements MotionRepository
     public function updateVote(int $voteId, string $choice, int $weight, ?string $comment): void
     {
         Vote::query()->whereKey($voteId)->update(['choice' => $choice, 'weight' => $weight, 'comment' => $comment]);
+        if (($motionId = Vote::query()->whereKey($voteId)->value('motion_id')) !== null) {
+            Cache::forget(Vote::tallyCacheKey((int) $motionId));
+        }
     }
 
     public function countVotes(int $motionId): int

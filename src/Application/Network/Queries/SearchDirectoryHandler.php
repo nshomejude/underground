@@ -9,12 +9,15 @@ use Application\Network\Support\DirectoryReadModel;
 use Application\Network\Support\MatchRanker;
 use Application\Network\Support\ViewerStatus;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Cache;
 
 final class SearchDirectoryHandler
 {
     private const PER_PAGE = 12;
 
     private const SORT_POOL = 300;
+
+    private const TOTAL_TTL_SECONDS = 60;
 
     public function __construct(
         private readonly DirectoryReadModel $directory,
@@ -46,7 +49,20 @@ final class SearchDirectoryHandler
             $builder = $sort === 'name'
                 ? $builder->orderByRaw('LOWER(COALESCE(member_profiles.display_name, \'\'))')
                 : $builder->latest('member_profiles.id');
-            $paginator = $builder->paginate(self::PER_PAGE, ['*'], 'page', $query->page)->withQueryString();
+            // The exact total semi-joins three tables over every listed member (~0.7-2 s at 200k);
+            // it is cached per viewer and filter set for a minute, the page itself is always fresh.
+            $total = (int) Cache::remember(
+                'directory.total:'.$viewer->id.':'.md5((string) json_encode($query->filters)),
+                self::TOTAL_TTL_SECONDS,
+                fn (): int => (clone $builder)->toBase()->getCountForPagination(),
+            );
+            $paginator = new LengthAwarePaginator(
+                $builder->forPage($query->page, self::PER_PAGE)->get(),
+                $total,
+                self::PER_PAGE,
+                $query->page,
+                ['path' => $query->path, 'query' => $query->queryParams],
+            );
             $cards = $this->matches->decorate($viewer, $mine, $paginator->getCollection());
             $paginator->setCollection($cards);
         }

@@ -20,6 +20,9 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class AuthenticateApiKey
 {
+    /** last_used_at is accurate to this many seconds. */
+    public const LAST_USED_RESOLUTION_SECONDS = 60;
+
     public function __construct(private readonly MemberAccess $access) {}
 
     public function handle(Request $request, Closure $next): Response
@@ -41,7 +44,10 @@ final class AuthenticateApiKey
             throw new DomainRuleViolation('API access requires an approved membership and a verified email.', 'membership-required', 403);
         }
 
-        $token->forceFill(['last_used_at' => now()])->save();
+        // Throttled: one UPDATE per key per minute at most, not one per request (hot-row contention).
+        if ($token->last_used_at === null || $token->last_used_at->lt(now()->subSeconds(self::LAST_USED_RESOLUTION_SECONDS))) {
+            $token->forceFill(['last_used_at' => now()])->save();
+        }
 
         $request->setUserResolver(static fn (): User => $user->withAccessToken($token));
 

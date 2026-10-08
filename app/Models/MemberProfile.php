@@ -62,6 +62,30 @@ final class MemberProfile extends Model
         ];
     }
 
+    /**
+     * Directory search keeps one trigram-indexed column (member_profiles.search_text) so that
+     * `search_text ILIKE '%q%'` can use a single GIN index. Fields are newline-separated so a
+     * term never matches across two fields, exactly like the former per-column OR.
+     */
+    public const SEARCH_SEPARATOR = "\n";
+
+    protected static function booted(): void
+    {
+        self::saving(function (self $profile): void {
+            $profile->search_text = self::searchTextFor($profile, $profile->user?->name);
+        });
+    }
+
+    public static function searchTextFor(self $profile, ?string $userName): string
+    {
+        return implode(self::SEARCH_SEPARATOR, [
+            (string) $profile->display_name,
+            (string) $userName,
+            (string) $profile->headline,
+            (string) $profile->organisation_name,
+        ]);
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

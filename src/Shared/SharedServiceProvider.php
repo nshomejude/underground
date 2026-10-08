@@ -25,6 +25,7 @@ use Shared\Bus\Middleware\IdempotencyMiddleware;
 use Shared\Bus\Middleware\TransactionMiddleware;
 use Shared\Bus\QueryBus;
 use Shared\Console\ListFailedOutboxEvents;
+use Shared\Console\PruneAuditLogs;
 use Shared\Console\PruneIdempotencyKeys;
 use Shared\Console\RelayOutbox;
 use Shared\Console\RetryOutboxEvent;
@@ -76,7 +77,7 @@ final class SharedServiceProvider extends ServiceProvider
         }
 
         if ($this->app->runningInConsole()) {
-            $this->commands([RelayOutbox::class, ListFailedOutboxEvents::class, RetryOutboxEvent::class, PruneIdempotencyKeys::class]);
+            $this->commands([RelayOutbox::class, ListFailedOutboxEvents::class, RetryOutboxEvent::class, PruneIdempotencyKeys::class, PruneAuditLogs::class]);
         }
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {

@@ -25,11 +25,13 @@ interface MessageRepository
     public function markReported(int $messageId, int $reporterId, ?string $reason): void;
 
     /**
-     * Unread, un-notified messages older than `$olderThan`, grouped per conversation and sender.
+     * Unread, un-notified messages older than `$olderThan` (and younger than the digest
+     * horizon, config messaging.digest_max_age_hours), grouped per conversation and sender.
+     * Lazily produced in batches, so the caller may mark groups notified while iterating.
      *
-     * @return list<UnreadGroup>
+     * @return iterable<UnreadGroup>
      */
-    public function unreadGroupsOlderThan(DateTimeInterface $olderThan): array;
+    public function unreadGroupsOlderThan(DateTimeInterface $olderThan): iterable;
 
     /** @param list<int> $messageIds */
     public function markNotified(array $messageIds): void;
