@@ -18,9 +18,9 @@ return [
 
     'site_name' => 'FECAPME',
 
-    'default_title' => 'FECAPME | Global Strategic Advisory & Influence Firm',
+    'default_title' => 'FECAPME | Fédération Camerounaise des Petites et Moyennes Entreprises',
 
-    'default_description' => 'FECAPME is a global strategic advisory and influence firm working across government, business, capital and media. Discreet counsel from Washington, D.C., Douala, Abidjan, Lagos and Paris.',
+    'default_description' => 'FECAPME représente, accompagne et défend les petites et moyennes entreprises camerounaises : adhésion, certification, services digitaux, programmes et mise en relation B2B.',
 
     'og_image' => 'images/og-default.png',
 
