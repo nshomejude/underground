@@ -31,32 +31,6 @@
     // ---- Members by region ----
     $regionMax = max(1, ...array_values($byRegion ?: [0]));
     $regionTotal = array_sum($byRegion);
-    // Stylised Cameroon regions (schematic, not survey-accurate), viewBox 0 0 200 270.
-    $shapes = [
-        'far-north' => 'M121,2 L134,10 L148,36 L141,54 L119,60 L101,55 L109,30 Z',
-        'north' => 'M101,55 L119,60 L141,54 L151,62 L161,90 L151,110 L111,112 L96,95 L93,70 Z',
-        'adamawa' => 'M111,112 L151,110 L166,118 L161,141 L121,146 L86,141 L81,126 L96,112 Z',
-        'northwest' => 'M40,131 L61,121 L81,126 L86,141 L71,156 L46,153 Z',
-        'west' => 'M46,153 L71,156 L86,141 L91,161 L76,176 L56,173 Z',
-        'southwest' => 'M20,161 L46,153 L56,173 L51,191 L31,196 L15,181 Z',
-        'littoral' => 'M31,196 L51,191 L56,173 L76,176 L81,196 L66,216 L41,213 Z',
-        'centre' => 'M76,176 L91,161 L86,141 L121,146 L131,171 L121,206 L96,211 L81,196 Z',
-        'east' => 'M121,146 L161,141 L176,171 L181,231 L151,251 L131,231 L121,206 L131,171 Z',
-        'south' => 'M41,213 L66,216 L81,196 L96,211 L121,206 L131,231 L151,251 L111,256 L61,256 L41,251 Z',
-    ];
-    $shade = static function (int $count) use ($regionMax): string {
-        if ($count === 0) {
-            return '#DCE7DF';
-        }
-        $r = $count / $regionMax;
-
-        return match (true) {
-            $r > 0.75 => '#0B5A3C',
-            $r > 0.5 => '#2E7D55',
-            $r > 0.25 => '#5A9E74',
-            default => '#93C3A3',
-        };
-    };
     $kpiIcon = ['companies' => 'users', 'applications' => 'file-text', 'programmes' => 'chart-line', 'communiques' => 'megaphone', 'events' => 'calendar', 'messages' => 'mail'];
 @endphp
 
@@ -162,11 +136,7 @@
                     <h2 class="fx-admin-card__title">{{ __($d.'.by_region') }}</h2>
                 </header>
                 <div class="fx-admin-region">
-                    <svg viewBox="0 0 200 260" class="fx-admin-region__map" role="img" aria-label="{{ __($d.'.by_region') }}">
-                        @foreach ($shapes as $slug => $path)
-                            <path d="{{ $path }}" fill="{{ $shade($byRegion[$slug] ?? 0) }}" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"><title>{{ $regionName($slug) }} : {{ $byRegion[$slug] ?? 0 }}</title></path>
-                        @endforeach
-                    </svg>
+                    <x-fx.cameroon-map :values="$byRegion" :labels="collect($byRegion)->keys()->mapWithKeys(fn ($s) => [$s => $regionName($s)])->all()" :title="__($d.'.by_region')" class="fx-admin-region__map" />
                     <ul class="fx-admin-bars">
                         @foreach ($byRegion as $slug => $count)
                             <li>
