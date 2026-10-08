@@ -5,18 +5,22 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use Application\Companies\Queries\ListHomepageCompanies;
+use Application\Content\Queries\PublicStatistics;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Route;
 
 /**
- * The FECAPME public homepage. Marketing figures come from config('fecapme.stats');
+ * The FECAPME public homepage. Marketing figures come from PublicStatistics (admin: live or manual);
  * the directory teaser lists real, listed member companies. The former narrative
  * landing content stays available through `GET /api/v1/landing-page` and the
  * capabilities / sectors / engagement-model pages.
  */
 final class LandingPageController extends Controller
 {
-    public function __construct(private readonly ListHomepageCompanies $homepageCompanies) {}
+    public function __construct(
+        private readonly ListHomepageCompanies $homepageCompanies,
+        private readonly PublicStatistics $stats,
+    ) {}
 
     public function index(): View
     {
@@ -25,7 +29,7 @@ final class LandingPageController extends Controller
         $link = static fn (string $name, string $fallback = '#'): string => Route::has($name) ? route($name) : $fallback;
 
         return view('welcome', [
-            'stats' => (array) config('fecapme.stats', []),
+            'stats' => $this->stats->homepage(),
             'companies' => $directory['companies'],
             'sectors' => $directory['sectors'],
             'regions' => $directory['regions'],

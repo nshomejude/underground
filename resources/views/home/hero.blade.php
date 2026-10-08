@@ -1,5 +1,5 @@
 <section class="fx-home-hero" aria-labelledby="fx-home-hero-title">
-    <img class="fx-home-hero__photo" src="{{ asset('images/fx/home/hero-reunification.webp') }}" alt="{{ __('home.hero.photo_alt') }}" width="836" height="421" fetchpriority="high" decoding="async">
+    <img class="fx-home-hero__photo" src="@mediaurl('home-hero')" alt="{{ __('home.hero.photo_alt') }}" width="836" height="421" fetchpriority="high" decoding="async">
     <span class="fx-home-hero__pattern" aria-hidden="true"></span>
 
     <div class="fx-home-container fx-home-hero__inner">

@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\EventAdminController;
 use App\Http\Controllers\Admin\InquiryReviewController;
 use App\Http\Controllers\Admin\InsightAdminController;
 use App\Http\Controllers\Admin\MemberAdminController;
+use App\Http\Controllers\Admin\MediaLibraryAdminController;
 use App\Http\Controllers\Admin\MembershipTierAdminController;
 use App\Http\Controllers\Admin\MetricAdminController;
 use App\Http\Controllers\Admin\NarrativeAdminController;
@@ -26,6 +27,7 @@ use App\Http\Controllers\Admin\PartnerCategoryAdminController;
 use App\Http\Controllers\Admin\PillarAdminController;
 use App\Http\Controllers\Admin\PortfolioEngagementAdminController;
 use App\Http\Controllers\Admin\ProjectAdminController;
+use App\Http\Controllers\Admin\PublicStatisticsAdminController;
 use App\Http\Controllers\Admin\SectorAdminController;
 use App\Http\Controllers\Admin\SiteSettingAdminController;
 use App\Http\Controllers\Admin\TeamMemberAdminController;
@@ -237,6 +239,13 @@ Route::prefix('admin')->middleware(['auth', 'admin', 'two-factor.admin'])->name(
 
     Route::get('settings', [SiteSettingAdminController::class, 'edit'])->name('settings.edit');
     Route::put('settings', [SiteSettingAdminController::class, 'update'])->name('settings.update');
+
+    // Public figures (live or manual) and the photo slots of the public pages.
+    Route::get('settings/statistics', [PublicStatisticsAdminController::class, 'edit'])->name('public-statistics.edit');
+    Route::put('settings/statistics', [PublicStatisticsAdminController::class, 'update'])->name('public-statistics.update');
+    Route::get('media', [MediaLibraryAdminController::class, 'index'])->name('media.index');
+    Route::post('media/{slot}', [MediaLibraryAdminController::class, 'store'])->where('slot', '[a-z0-9-]+')->name('media.store');
+    Route::delete('media/{slot}', [MediaLibraryAdminController::class, 'destroy'])->where('slot', '[a-z0-9-]+')->name('media.destroy');
 
     Route::get('certificate-signatures', [CertificateSignatureAdminController::class, 'edit'])->name('certificate-signatures.edit');
     Route::put('certificate-signatures', [CertificateSignatureAdminController::class, 'update'])->name('certificate-signatures.update');

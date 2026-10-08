@@ -306,6 +306,7 @@
     font-size: clamp(14px, calc(10.5 * var(--u) + 1px), 21px); line-height: 1.2; color: var(--fxa-navy);
     overflow-wrap: anywhere; hyphens: auto;
 }
+.fx-adhesion-tier__band { display: inline-block; margin: calc(4 * var(--u)) 0 0; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--tint) 12%, transparent); color: var(--tint); font-size: clamp(10px, calc(7 * var(--u) + 1px), 13px); font-weight: 700; }
 .fx-adhesion-tier__audience { margin: calc(4 * var(--u)) 0 0; font-size: clamp(11px, calc(8 * var(--u) + 1px), 15px); color: var(--fxa-slate); }
 .fx-adhesion-tier__fee { margin: calc(8 * var(--u)) 0 0; font-size: clamp(11px, calc(8 * var(--u) + 1px), 15px); color: var(--fxa-slate); }
 .fx-adhesion-tier__fee strong { font-size: 1.2em; color: var(--tint); }

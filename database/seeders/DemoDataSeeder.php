@@ -46,11 +46,11 @@ use Application\Projects\Commands\RecordManualContribution;
 use Application\Projects\Commands\RecordProjectExpense;
 use Application\Projects\Commands\UpdateProjectFunding;
 use Application\RevenueSharing\Commands\RecordSettlement;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Domain\Membership\ValueObjects\MembershipApplicationStatus;
 use Domain\Payments\Gateway\ProviderStatus;
+use Domain\Projects\ProgrammeFileRules;
 use Domain\Projects\ProjectStatus;
-use Infrastructure\Projects\Models\FundedProject;
-use Infrastructure\Projects\Models\ProjectBeneficiaryReport;
 use Domain\Shared\ValueObjects\EmailAddress;
 use Domain\Shared\ValueObjects\Slug;
 use Illuminate\Database\Seeder;
@@ -58,9 +58,14 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Infrastructure\Benefits\Models\Benefit;
 use Infrastructure\Benefits\Models\BenefitPartner;
 use Infrastructure\Payments\FakeGateway;
+use Infrastructure\Projects\Models\FundedProject;
+use Infrastructure\Projects\Models\ProgrammeFile;
+use Infrastructure\Projects\Models\ProjectBeneficiaryReport;
 use Shared\Bus\CommandBus;
 
 /**
@@ -438,24 +443,15 @@ final class DemoDataSeeder extends Seeder
                 ['icon' => 'file-text', 'title' => 'Appui à la préparation de dossiers de financement', 'text' => 'Assistance technique et revue des plans d’affaires.'],
                 ['icon' => 'chart-column', 'title' => 'Suivi des projets financés', 'text' => 'Accompagnement post-financement et évaluation d’impact.'],
             ],
-            'partners' => [
-                ['name' => 'BICEC', 'logo' => '', 'url' => 'https://www.bicec.com'],
-                ['name' => 'AFD', 'logo' => '', 'url' => 'https://www.afd.fr'],
-                ['name' => 'BAD', 'logo' => '', 'url' => 'https://www.afdb.org'],
-                ['name' => 'IFC', 'logo' => '', 'url' => 'https://www.ifc.org'],
-                ['name' => 'PROPARCO', 'logo' => '', 'url' => 'https://www.proparco.fr'],
-            ],
+            // Partners, documents, brochure and poster are uploaded programme files (see programmeFiles()).
+            'partners' => null,
             'faq' => [
                 ['question' => 'Qui peut postuler au programme ?', 'answer' => 'Les PME camerounaises, membres ou non de la FECAPME, porteuses d’un projet de développement.'],
                 ['question' => 'Le programme accorde-t-il directement des prêts ?', 'answer' => 'Non : il prépare les dossiers et met les PME en relation avec des institutions financières partenaires.'],
             ],
-            'documents' => [
-                ['title' => 'Note de cadrage du programme', 'url' => '', 'type' => 'PDF', 'size' => ''],
-                ['title' => 'Guide du porteur de projet', 'url' => '', 'type' => 'PDF', 'size' => ''],
-                ['title' => 'Formulaire de demande de soutien', 'url' => '', 'type' => 'PDF', 'size' => ''],
-            ],
-            'video_url' => null,
-            'video_poster' => '/images/fx/programmes/programme-video.webp',
+            'documents' => null,
+            'video_url' => $project->video_url,
+            'video_poster' => null,
             'brochure_path' => null,
             'launch_date' => '2023-03-15',
             'duration' => '2023 – 2028',
@@ -468,6 +464,81 @@ final class DemoDataSeeder extends Seeder
             ['project_id' => $project->id, 'category' => 'smes', 'label' => ''],
             ['planned' => 500, 'actual' => 120],
         );
+
+        $this->programmeFiles($project);
+    }
+
+    /**
+     * Demo programme files on the documents disk: a dompdf brochure, three documents, a video
+     * poster and five partners with generated logos. Idempotent (keyed by kind + title) and
+     * safe on existing data: a missing stored file is regenerated.
+     */
+    public function programmeFiles(FundedProject $project): void
+    {
+        $disk = (string) config('filesystems.documents_disk', 'local');
+        $put = function (string $kind, string $title, string $bytes, string $mime, string $ext, ?string $url = null) use ($project, $disk): void {
+            $row = ProgrammeFile::query()->firstOrNew(['project_id' => $project->id, 'kind' => $kind, 'title' => $title]);
+            if ($row->exists && $row->hasFile() && Storage::disk($disk)->exists((string) $row->path)) {
+                return;
+            }
+            $path = 'programmes/'.$project->id.'/'.$kind.'-demo-'.Str::slug($title).'.'.$ext;
+            Storage::disk($disk)->put($path, $bytes);
+            $row->forceFill([
+                'disk' => $disk, 'path' => $path, 'mime' => $mime, 'size' => strlen($bytes),
+                'original_name' => basename($path), 'partner_url' => $url,
+                'position' => $row->position ?? ((int) ProgrammeFile::query()->where('project_id', $project->id)->where('kind', $kind)->max('position') + 1),
+            ])->save();
+        };
+        $pdf = fn (string $title, string $body): string => Pdf::loadHTML(
+            '<html><head><meta charset="utf-8"><style>body{font-family:DejaVu Sans,sans-serif;color:#00231D}h1{color:#003726;font-size:22px;border-bottom:3px solid #CD911A;padding-bottom:6px}p{font-size:12px;line-height:1.5}</style></head><body>'
+            .'<h1>'.e($title).'</h1><p><strong>'.e($project->title).'</strong></p><p>'.e($body).'</p>'
+            .'<p>Document de démonstration — FECAPME. À remplacer par le document officiel.</p></body></html>'
+        )->setPaper('a4')->output();
+
+        $put(ProgrammeFileRules::BROCHURE, 'Brochure du programme', $pdf('Brochure du programme', (string) $project->summary), 'application/pdf', 'pdf');
+        foreach ([
+            'Note de cadrage du programme' => 'Objectifs, périmètre, gouvernance et calendrier du programme.',
+            'Guide du porteur de projet' => 'Étapes de préparation d’un dossier de financement et pièces à fournir.',
+            'Formulaire de demande de soutien' => 'Formulaire à compléter par la PME candidate.',
+        ] as $title => $body) {
+            $put(ProgrammeFileRules::DOCUMENT, $title, $pdf($title, $body), 'application/pdf', 'pdf');
+        }
+
+        $poster = public_path('images/fx/programmes/programme-video.webp');
+        if (is_file($poster)) {
+            $put(ProgrammeFileRules::POSTER, 'Affiche vidéo', (string) file_get_contents($poster), 'image/webp', 'webp');
+        }
+
+        foreach (['BICEC' => 'https://www.bicec.com', 'AFD' => 'https://www.afd.fr', 'BAD' => 'https://www.afdb.org', 'IFC' => 'https://www.ifc.org', 'PROPARCO' => 'https://www.proparco.fr'] as $name => $url) {
+            $logo = $this->demoLogo($name);
+            if ($logo === null) {
+                ProgrammeFile::query()->firstOrCreate(
+                    ['project_id' => $project->id, 'kind' => ProgrammeFileRules::PARTNER, 'title' => $name],
+                    ['partner_url' => $url, 'position' => (int) ProgrammeFile::query()->where('project_id', $project->id)->where('kind', ProgrammeFileRules::PARTNER)->max('position') + 1],
+                );
+            } else {
+                $put(ProgrammeFileRules::PARTNER, $name, $logo, 'image/png', 'png', $url);
+            }
+        }
+    }
+
+    /** A plain text-on-white PNG standing in for a partner logo (null without GD). */
+    private function demoLogo(string $name): ?string
+    {
+        if (! extension_loaded('gd')) {
+            return null;
+        }
+        $img = imagecreatetruecolor(240, 96);
+        imagefill($img, 0, 0, (int) imagecolorallocate($img, 255, 255, 255));
+        $ink = (int) imagecolorallocate($img, 0, 55, 38);
+        imagerectangle($img, 0, 0, 239, 95, (int) imagecolorallocate($img, 205, 145, 26));
+        $font = 5;
+        $x = (int) ((240 - imagefontwidth($font) * strlen($name)) / 2);
+        imagestring($img, $font, max(4, $x), 40, $name, $ink);
+        ob_start();
+        imagepng($img);
+
+        return (string) ob_get_clean();
     }
 
     private function accounting(User $admin): void

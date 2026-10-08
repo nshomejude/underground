@@ -45,12 +45,17 @@
                 <article class="fx-adhesion-tier fx-adhesion-tier--{{ $tints[$i % count($tints)] }}">
                     <span class="fx-adhesion-tier__icon" aria-hidden="true"><x-icon :name="$tier->icon" /></span>
                     <h3>{{ $copy['name'] ?? $tier->name }}</h3>
-                    <p class="fx-adhesion-tier__audience">{{ $copy['audience'] ?? $tier->audience }}</p>
+                    @php($content = $tier->content())
+                    @php($features = $content->features(app()->getLocale()) ?: ($copy['features'] ?? []))
+                    @if ($band = $content->band(app()->getLocale()))
+                        <p class="fx-adhesion-tier__band" data-testid="tier-band">{{ $band }}</p>
+                    @endif
+                    <p class="fx-adhesion-tier__audience">{{ $content->audience(app()->getLocale()) ?? $copy['audience'] ?? $tier->audience }}</p>
                     <p class="fx-adhesion-tier__fee"><strong>{{ $fcfa($tierFees['annual']) }} {{ __('adhesion.currency') }}</strong> {{ __('adhesion.overview.per_year') }}</p>
                     <p class="fx-adhesion-tier__reg">{{ __('adhesion.overview.registration') }} {{ $fcfa($tierFees['registration']) }} {{ __('adhesion.currency') }}</p>
-                    @if (! empty($copy['features']))
+                    @if ($features !== [])
                         <ul class="fx-adhesion-checks">
-                            @foreach ($copy['features'] as $feature)
+                            @foreach ($features as $feature)
                                 <li><x-icon name="check" /> {{ $feature }}</li>
                             @endforeach
                         </ul>

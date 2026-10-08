@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Infrastructure\Providers;
 
+use App\Support\MediaLibrary;
+use Application\Content\Queries\PublicStatistics;
+use Domain\Content\PublicStatistics\PublicStatisticRepository;
 use Domain\Content\Repositories\CapabilityRepository;
 use Domain\Content\Repositories\EngagementModelRepository;
 use Domain\Content\Repositories\EventRepository;
@@ -35,6 +38,7 @@ use Infrastructure\Persistence\Eloquent\Repositories\EloquentPartnerCategoryRepo
 use Infrastructure\Persistence\Eloquent\Repositories\EloquentPillarRepository;
 use Infrastructure\Persistence\Eloquent\Repositories\EloquentPortfolioEngagementRepository;
 use Infrastructure\Persistence\Eloquent\Repositories\EloquentProjectRepository;
+use Infrastructure\Persistence\Eloquent\Repositories\EloquentPublicStatisticRepository;
 use Infrastructure\Persistence\Eloquent\Repositories\EloquentSectorRepository;
 use Infrastructure\Persistence\Eloquent\Repositories\EloquentSiteSettingRepository;
 use Infrastructure\Persistence\Eloquent\Repositories\EloquentTeamMemberRepository;
@@ -64,6 +68,7 @@ final class DomainServiceProvider extends ServiceProvider
         ProjectRepository::class => EloquentProjectRepository::class,
         EventRepository::class => EloquentEventRepository::class,
         SiteSettingRepository::class => EloquentSiteSettingRepository::class,
+        PublicStatisticRepository::class => EloquentPublicStatisticRepository::class,
     ];
 
     public function register(): void
@@ -71,6 +76,10 @@ final class DomainServiceProvider extends ServiceProvider
         foreach (self::REPOSITORIES as $contract => $implementation) {
             $this->app->bind($contract, $implementation);
         }
+
+        // Resolved once per request (public figures and media-library slots).
+        $this->app->scoped(PublicStatistics::class);
+        $this->app->scoped(MediaLibrary::class);
 
         $this->app->register(VerificationServiceProvider::class);
         $this->app->register(ApiProductServiceProvider::class);

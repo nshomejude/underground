@@ -24,7 +24,7 @@
             @foreach (__('home.programmes.items') as $i => $programme)
                 <li>
                     <a href="{{ $links['programmes'] }}" class="fx-home-programme">
-                        <img src="{{ asset('images/fx/home/'.$programmes[$i][0]) }}" alt="" width="149" height="65" loading="lazy" decoding="async">
+                        <img src="@mediaurl('home-programme-'.($loop->index + 1))" alt="" width="149" height="65" loading="lazy" decoding="async">
                         <span class="fx-home-programme__icon"><x-home.icon :name="$programmes[$i][1]" /></span>
                         <span class="fx-home-programme__title">{{ $programme }}</span>
                         <x-home.icon name="arrow-right" class="fx-home-programme__arrow" />

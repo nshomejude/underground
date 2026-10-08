@@ -15,6 +15,10 @@
 
         return ['registration' => \Shared\Money\Money::format($registration), 'membership' => \Shared\Money\Money::format($membership)];
     };
+    // Admin-editable tier copy (turnover band, audience line, features) from Admin > Membership tiers.
+    $tierContent = collect(app(\Domain\Membership\Repositories\MembershipTierRepository::class)->all())
+        ->mapWithKeys(fn ($t) => [$t->slug->value => $t->content()]);
+    $locale = app()->getLocale();
 @endphp
 
 <div class="pl-grid">
@@ -49,8 +53,14 @@
             @endif
 
             <h2 id="plan-{{ $plan->id }}" class="pl-name">{{ $plan->name }}</h2>
+            @php $tc = $tierContent->get($plan->tier_slug); @endphp
+            @if ($tc?->band($locale))
+                <p class="pl-band" data-testid="tier-band">{{ $tc->band($locale) }}</p>
+            @endif
             @if ($plan->tagline)
                 <p class="pl-tagline">{{ $plan->tagline }}</p>
+            @elseif ($tc?->audience($locale))
+                <p class="pl-tagline">{{ $tc->audience($locale) }}</p>
             @endif
 
             @php $fee = $feeFor($plan->tier_slug); @endphp
@@ -61,7 +71,7 @@
             </p>
 
             <ul class="pl-features">
-                @foreach ($plan->features ?? [] as $feature)
+                @foreach (($plan->features ?: null) ?? ($tc?->features($locale) ?? []) as $feature)
                     <li><x-icon name="check" />{{ $feature }}</li>
                 @endforeach
             </ul>

@@ -50,6 +50,86 @@
         <x-button variant="primary" type="submit">{{ __('programmes.admin.save') }}</x-button>
     </form>
 
+    @php
+        $pf = $programme_files ?? collect();
+        $R = \Domain\Projects\ProgrammeFileRules::class;
+        $fileUrl = fn ($f) => route('projects.files.show', ['slug' => $slug, 'file' => $f->id]);
+    @endphp
+    <section class="{{ $card }} mb-6" id="programme-files" aria-labelledby="programme-files-title">
+        <h2 id="programme-files-title" class="text-sm font-semibold text-cream">{{ __('programmes.files.title') }}</h2>
+        <p class="text-xs text-muted">{{ __('programmes.files.help') }}</p>
+        @if (! $project->isVisible())
+            <p class="text-xs text-gold">{{ __('programmes.files.hidden_note') }}</p>
+        @endif
+
+        <div class="grid gap-4 lg:grid-cols-2">
+            @foreach ([$R::BROCHURE => 'application/pdf', $R::POSTER => 'image/jpeg,image/png,image/webp'] as $kind => $accept)
+                @php($current = $pf->get($kind)?->last())
+                <form method="POST" action="{{ $r('files.store') }}" enctype="multipart/form-data" class="flex flex-col gap-2 rounded-adm border border-hairline p-3" data-testid="pf-{{ $kind }}">
+                    @csrf
+                    <input type="hidden" name="kind" value="{{ $kind }}">
+                    <p class="text-xs font-semibold text-cream">{{ __('programmes.files.'.$kind) }}</p>
+                    @if ($current)
+                        <p class="text-xs text-body">{{ $current->original_name }} · {{ $R::describe($current->mime, $current->size) }}
+                            @if ($project->isVisible()) · <a class="text-gold underline" href="{{ $fileUrl($current) }}">{{ __('programmes.files.open') }}</a>@endif</p>
+                    @endif
+                    <input type="file" name="file" accept="{{ $accept }}" required class="text-xs text-body">
+                    <x-button variant="secondary" type="submit">{{ $current ? __('programmes.files.replace') : __('programmes.files.upload') }}</x-button>
+                </form>
+            @endforeach
+        </div>
+
+        <div class="grid gap-4 lg:grid-cols-2">
+            <div class="flex flex-col gap-2 rounded-adm border border-hairline p-3" data-testid="pf-document">
+                <p class="text-xs font-semibold text-cream">{{ __('programmes.files.documents') }} ({{ $pf->get($R::DOCUMENT)?->count() ?? 0 }}/{{ $R::MAX_DOCUMENTS }})</p>
+                <ul class="flex flex-col gap-1 text-xs text-body">
+                    @foreach ($pf->get($R::DOCUMENT, []) as $doc)
+                        <li class="flex items-center justify-between gap-2">
+                            <span>{{ $doc->title }} <span class="text-muted">— {{ $R::describe($doc->mime, $doc->size) }}</span></span>
+                            <form method="POST" action="{{ $r('files.destroy', ['file' => $doc->id]) }}">@csrf @method('DELETE')<button class="text-danger" type="submit">{{ __('programmes.files.remove') }}</button></form>
+                        </li>
+                    @endforeach
+                </ul>
+                <form method="POST" action="{{ $r('files.store') }}" enctype="multipart/form-data" class="flex flex-col gap-2">
+                    @csrf
+                    <input type="hidden" name="kind" value="document">
+                    <label class="text-xs text-muted">{{ __('programmes.files.doc_title') }}<input class="{{ $input }}" name="title" maxlength="200" required></label>
+                    <input type="file" name="file" required accept=".pdf,.doc,.docx,.xls,.xlsx,.pptx,.jpg,.jpeg,.png,.webp" class="text-xs text-body">
+                    <x-button variant="secondary" type="submit">{{ __('programmes.files.add_document') }}</x-button>
+                </form>
+            </div>
+
+            <div class="flex flex-col gap-2 rounded-adm border border-hairline p-3" data-testid="pf-partner">
+                <p class="text-xs font-semibold text-cream">{{ __('programmes.files.partners') }} ({{ $pf->get($R::PARTNER)?->count() ?? 0 }}/{{ $R::MAX_PARTNERS }})</p>
+                <ul class="flex flex-col gap-1 text-xs text-body">
+                    @foreach ($pf->get($R::PARTNER, []) as $partner)
+                        <li class="flex items-center justify-between gap-2">
+                            <span>{{ $partner->title }} @if ($partner->partner_url)<span class="text-muted">— {{ $partner->partner_url }}</span>@endif @if ($partner->hasFile())<span class="text-muted">· logo</span>@endif</span>
+                            <form method="POST" action="{{ $r('files.destroy', ['file' => $partner->id]) }}">@csrf @method('DELETE')<button class="text-danger" type="submit">{{ __('programmes.files.remove') }}</button></form>
+                        </li>
+                    @endforeach
+                </ul>
+                <form method="POST" action="{{ $r('files.store') }}" enctype="multipart/form-data" class="flex flex-col gap-2">
+                    @csrf
+                    <input type="hidden" name="kind" value="partner">
+                    <label class="text-xs text-muted">{{ __('programmes.files.partner_name') }}<input class="{{ $input }}" name="partner_name" maxlength="200" required></label>
+                    <label class="text-xs text-muted">{{ __('programmes.files.partner_url') }}<input class="{{ $input }}" type="url" name="partner_url" maxlength="500" placeholder="https://"></label>
+                    <label class="text-xs text-muted">{{ __('programmes.files.partner_logo') }}<input type="file" name="file" accept="image/jpeg,image/png,image/webp" class="text-xs text-body"></label>
+                    <x-button variant="secondary" type="submit">{{ __('programmes.files.add_partner') }}</x-button>
+                </form>
+            </div>
+        </div>
+        @if ($pf->has($R::BROCHURE) || $pf->has($R::POSTER))
+            <div class="flex flex-wrap gap-3 text-xs">
+                @foreach ([$R::BROCHURE, $R::POSTER] as $kind)
+                    @if ($f = $pf->get($kind)?->last())
+                        <form method="POST" action="{{ $r('files.destroy', ['file' => $f->id]) }}">@csrf @method('DELETE')<button class="text-danger" type="submit">{{ __('programmes.files.remove') }} — {{ __('programmes.files.'.$kind) }}</button></form>
+                    @endif
+                @endforeach
+            </div>
+        @endif
+    </section>
+
     <div class="grid gap-6 lg:grid-cols-2">
         <form method="POST" action="{{ $r('funding') }}" class="{{ $card }}">
             @csrf

@@ -82,7 +82,7 @@
     <section id="impact" class="fx-pages-section fx-pages-section--green">
         <div class="fx-pages-container">
             <x-fx-pages.heading :eyebrow="__('pages.about.impact.eyebrow')" :title="__('pages.about.impact.title')" />
-            @php($stats = (array) config('fecapme.stats', []))
+            @php($stats = app(\Application\Content\Queries\PublicStatistics::class)->homepage())
             @if ($stats)
                 <div class="fx-pages-stats" style="margin-bottom:32px">
                     @foreach ($stats as $stat)

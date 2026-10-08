@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Interfaces\Http\Projects;
 
 use Domain\Projects\Catalog;
+use Domain\Projects\ProgrammeVideo;
 use Domain\Projects\ProjectStatus;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -107,7 +108,11 @@ final class AdminRules
 
         return [
             'tagline' => ['nullable', 'string', 'max:255'],
-            'video_url' => ['nullable', 'url:https', 'max:500'],
+            'video_url' => ['nullable', 'url:https', 'max:500', static function (string $attribute, mixed $value, \Closure $fail): void {
+                if (is_string($value) && $value !== '' && ProgrammeVideo::tryFrom($value) === null) {
+                    $fail(__('programmes.files.bad_video'));
+                }
+            }],
             'video_poster' => $link,
             'brochure_path' => $link,
             'launch_date' => ['nullable', 'date_format:Y-m-d'],

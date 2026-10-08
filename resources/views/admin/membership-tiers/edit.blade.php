@@ -11,6 +11,16 @@
         <x-admin.field name="position" label="Position" type="number" :value="$tier->position" />
         <x-admin.checkbox-field name="self_apply" label="Open to public applications (untick for admin-assigned tiers such as Honorary/Special)" :checked="$tier->selfApply" />
 
+        <fieldset class="flex flex-col gap-4 rounded-adm border border-hairline px-4 py-4">
+            <legend class="px-1 text-[13px] font-semibold text-body">Public content (shown on /adhesion, /membership and the plans page)</legend>
+            <p class="text-xs text-muted">Turnover band, short audience line and feature checklist. One feature per line (at most 8). Leave English empty to reuse French.</p>
+            @foreach (['fr' => 'French', 'en' => 'English'] as $loc => $locName)
+                <x-admin.field :name="'band_'.$loc" :label="'Band label ('.$locName.')'" :value="isset($tier) ? $tier->content()->raw($loc, 'band') : null" :required="false" placeholder="{{ $loc === 'fr' ? 'CA ≤ 10 millions FCFA' : 'Turnover ≤ 10 million FCFA' }}" />
+                <x-admin.field :name="'audience_'.$loc" :label="'Audience line ('.$locName.')'" :value="isset($tier) ? $tier->content()->raw($loc, 'audience') : null" :required="false" />
+                <x-admin.textarea-field :name="'features_'.$loc" :label="'Features ('.$locName.', one per line)'" rows="4" :required="false" :value="isset($tier) ? implode(PHP_EOL, $tier->content()->raw($loc, 'features') ?? []) : null" />
+            @endforeach
+        </fieldset>
+
         <div class="flex items-center gap-4 pt-2">
             <x-button variant="primary" type="submit">Save Changes</x-button>
             <a href="{{ route('admin.membership-tiers.index') }}" class="text-xs font-semibold uppercase tracking-wider text-muted hover:text-cream">Cancel</a>

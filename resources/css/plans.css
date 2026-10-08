@@ -89,6 +89,14 @@
     color: var(--pl-cream);
 }
 
+.pl-band {
+  margin: 0.25rem 0 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #CD911A;
+}
+
 .pl-tagline {
     margin: 0;
     font-size: 15px;

@@ -35,6 +35,12 @@ final class MembershipTierRequest extends FormRequest
             'position' => ['required', 'integer', 'min:0'],
             'certificate_title' => ['nullable', 'string', 'max:255'],
             'self_apply' => ['sometimes', 'boolean'],
+            'band_fr' => ['nullable', 'string', 'max:80'],
+            'band_en' => ['nullable', 'string', 'max:80'],
+            'audience_fr' => ['nullable', 'string', 'max:160'],
+            'audience_en' => ['nullable', 'string', 'max:160'],
+            'features_fr' => ['nullable', 'string', 'max:2000'],
+            'features_en' => ['nullable', 'string', 'max:2000'],
         ];
     }
 

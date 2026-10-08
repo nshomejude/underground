@@ -6,6 +6,7 @@ namespace Application\Projects\Queries;
 
 use Domain\Shared\Exceptions\RuleViolation;
 use Infrastructure\Projects\Models\FundedProject;
+use Infrastructure\Projects\Models\ProgrammeFile;
 use Infrastructure\Projects\Models\ProjectContribution;
 use Infrastructure\Projects\Models\ProjectExpense;
 use Infrastructure\Projects\Models\ProjectHistory;
@@ -33,6 +34,7 @@ final class GetProjectAdminViewHandler
             'updates' => ProjectUpdate::query()->with('attachments')->where('project_id', $p->id)->latest('id')->limit(20)->get(),
             'expenses' => ProjectExpense::query()->where('project_id', $p->id)->latest('id')->limit(50)->get(),
             'contributions' => ProjectContribution::query()->where('project_id', $p->id)->latest('id')->limit(50)->get(),
+            'programme_files' => ProgrammeFile::query()->where('project_id', $p->id)->orderBy('kind')->orderBy('position')->get()->groupBy('kind'),
             'history' => ProjectHistory::query()->where('project_id', $p->id)->latest('id')->limit(30)->get(),
         ];
     }

@@ -120,6 +120,10 @@ a.fx-pages-card:hover, a.fx-pages-card:focus-visible { transform: translateY(-2p
 .fx-pages-card__icon svg { width: 26px; height: 26px; }
 .fx-pages-card__title { margin: 4px 0 0; font-family: var(--fxp-serif); font-weight: 700; font-size: 1.15rem; line-height: 1.3; color: var(--fxp-green-deep); }
 .fx-pages-card__text { margin: 0; font-size: .95rem; line-height: 1.6; color: var(--fxp-muted); }
+.fx-pages-card__band { margin: 0; font-size: .8rem; font-weight: 700; letter-spacing: .02em; color: var(--fx-core-brand-palette-primary-gold, #CD911A); }
+.fx-pages-card__checks { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; font-size: .9rem; color: var(--fxp-muted); }
+.fx-pages-card__checks li { display: flex; gap: 6px; align-items: center; }
+.fx-pages-card__checks .lucide { width: 1em; height: 1em; flex: none; color: var(--fx-core-brand-palette-primary-green, #003726); }
 .fx-pages-card__meta { font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--fxp-gold-dark); }
 .fx-pages-card__link { margin-top: auto; padding-top: 6px; font-size: .9rem; font-weight: 700; color: var(--fxp-green); }
 

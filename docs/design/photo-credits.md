@@ -65,3 +65,7 @@ Cropped from `05_Public_Website/Membership_Overview_and_Benefits.png` (AI mockup
 |---|---|---|
 | representation.webp, formation.webp, reseau.webp, intelligence.webp, conseil.webp, marches.webp, numerique.webp, financement.webp, visibilite.webp | benefit card photos | INTERIM — replace with licensed photography |
 | conseillere.webp | adviser portrait ("Besoin d'aide ?" card) | INTERIM — replace with licensed photography |
+
+## Replacing interim photos (media library)
+
+Admins replace the interim photos without a deploy under **Admin > Content > Media library** (`/admin/media`). Slots are listed in `config/media_slots.php` (home hero, adhesion hero and advisor, benefit cards 1-9, membership hero, services hero and CTA, programme hero, video poster, homepage programme cards 1-6, programme list cards 1-6). Each upload requires a credit/licence line; the page ends with a Markdown table of every replaced slot to paste here. A slot without a replacement keeps showing the interim file listed above.
