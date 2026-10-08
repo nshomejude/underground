@@ -164,6 +164,9 @@
     background: #fbf1dc; color: #3b2a07 !important; text-decoration: none; font-weight: 600; }
 .fx-prog-brochure span { flex: 1; text-align: center; }
 .fx-prog-brochure .lucide { font-size: 20px; color: var(--fx-color-gold-dark, #9a6b0f); }
+.fx-prog-brochure__meta { display: block; font-size: 12px; font-weight: 400; color: var(--fx-color-text-muted, #5b6b66); }
+.fx-prog-video video, .fx-prog-video__frame { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 4px; background: #000; }
+.fx-prog-video__play { border: 0; cursor: pointer; }
 .fx-prog-facts { margin: 0; padding: 6px 18px; background: #fff; border: 1px solid var(--fx-prog-line); border-radius: 6px; }
 .fx-prog-facts > div { display: grid; grid-template-columns: 34px 1fr; align-items: start; padding: 11px 0; }
 .fx-prog-facts .lucide { grid-row: span 2; font-size: 20px; color: var(--fx-prog-green); margin-top: 2px; }

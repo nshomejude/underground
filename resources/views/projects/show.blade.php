@@ -32,7 +32,7 @@
     <div class="fx fx-prog">
         {{-- Hero --}}
         <section class="fx-prog-hero fx-on-dark">
-            <img class="fx-prog-hero__photo" src="{{ asset('images/fx/programmes/programme-hero.webp') }}" alt="" width="596" height="372">
+            <img class="fx-prog-hero__photo" src="@mediaurl('programme-hero')" alt="" width="596" height="372">
             <div class="fx-prog-hero__inner">
                 <nav class="fx-prog-crumbs" aria-label="{{ __('programmes.breadcrumb') }}">
                     <ol>
@@ -248,11 +248,20 @@
                 </div>
 
                 <aside class="fx-prog-side">
-                    @if ($pg['video_url'] || $pg['video_poster'])
-                        <div class="fx-prog-video">
-                            <img src="{{ $pg['video_poster'] ?: asset('images/fx/programmes/programme-video.webp') }}" alt="" loading="lazy">
-                            @if ($pg['video_url'])
-                                <a class="fx-prog-video__play" href="{{ $pg['video_url'] }}" target="_blank" rel="noopener noreferrer" aria-label="{{ __('programmes.play_video') }}"><x-icon name="play" /></a>
+                    @php($video = $pg['video'] ?? null)
+                    @php($poster = $pg['video_poster'] ?: app(\App\Support\MediaLibrary::class)->url('programme-video'))
+                    @if ($video || $pg['video_poster'])
+                        <div class="fx-prog-video" data-testid="programme-video">
+                            @if ($video && ! $video['embed'])
+                                <video controls preload="none" poster="{{ $poster }}" playsinline>
+                                    <source src="{{ $video['url'] }}" type="video/mp4">
+                                </video>
+                            @else
+                                <img src="{{ $poster }}" alt="" loading="lazy">
+                                @if ($video)
+                                    {{-- Click-to-load: the third-party player is only requested on demand (privacy, no autoplay). --}}
+                                    <button type="button" class="fx-prog-video__play" data-embed="{{ $video['url'] }}" data-title="{{ $project['title'] }}" aria-label="{{ __('programmes.play_video') }}"><x-icon name="play" /></button>
+                                @endif
                             @endif
                             <p class="fx-prog-video__caption">{{ __('programmes.video') }}</p>
                         </div>
@@ -260,7 +269,7 @@
 
                     <x-fx.button variant="primary" :href="$applyUrl" iconRight="arrow-right" block class="fx-prog-apply">{{ __('programmes.apply') }}</x-fx.button>
                     @if ($pg['brochure_url'])
-                        <a class="fx-prog-brochure" href="{{ $pg['brochure_url'] }}" download><x-icon name="file-text" /><span>{{ __('programmes.brochure') }}</span><x-icon name="download" /></a>
+                        <a class="fx-prog-brochure" href="{{ $pg['brochure_url'] }}" download data-testid="programme-brochure"><x-icon name="file-text" /><span>{{ __('programmes.brochure') }}@if (! empty($pg['brochure_meta']))<small class="fx-prog-brochure__meta">{{ $pg['brochure_meta'] }}</small>@endif</span><x-icon name="download" /></a>
                     @endif
 
                     <dl class="fx-prog-facts" aria-label="{{ __('programmes.details') }}">
@@ -306,6 +315,19 @@
         </div>
     </div>
     <script>
+        document.querySelectorAll('[data-embed]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var f = document.createElement('iframe');
+                f.src = btn.getAttribute('data-embed') + '?autoplay=1';
+                f.title = btn.getAttribute('data-title') || '';
+                f.allow = 'autoplay; fullscreen; picture-in-picture';
+                f.setAttribute('allowfullscreen', '');
+                f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+                f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation allow-popups');
+                f.className = 'fx-prog-video__frame';
+                btn.parentNode.replaceChild(f, btn);
+            });
+        });
         document.querySelectorAll('[data-prog-tabs] a').forEach(function (a, _, all) {
             a.addEventListener('click', function () {
                 all.forEach(function (o) { o.removeAttribute('aria-current'); });

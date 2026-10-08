@@ -6,8 +6,11 @@ namespace Application\Projects\Queries;
 
 use Domain\Projects\Catalog;
 use Domain\Projects\KpiProgress;
+use Domain\Projects\ProgrammeFileRules;
+use Domain\Projects\ProgrammeVideo;
 use Illuminate\Support\Facades\Storage;
 use Infrastructure\Projects\Models\FundedProject;
+use Infrastructure\Projects\Models\ProgrammeFile;
 use Infrastructure\Projects\Models\ProjectBeneficiary;
 use Infrastructure\Projects\Models\ProjectBeneficiaryReport;
 use Infrastructure\Projects\Models\ProjectContribution;
@@ -155,18 +158,40 @@ final class ProjectPresenter
     /** Programme detail content (all optional; empty lists hide their section). @return array<string, mixed> */
     public static function programme(FundedProject $p): array
     {
+        $files = ProgrammeFile::query()->where('project_id', $p->id)->orderBy('position')->orderBy('id')->get()->groupBy('kind');
+        $url = fn (ProgrammeFile $f): ?string => $f->hasFile() ? route('projects.files.show', ['slug' => $p->slug, 'file' => $f->id]) : null;
+        $locale = app()->getLocale();
+        $brochure = $files->get(ProgrammeFileRules::BROCHURE)?->last();
+        $poster = $files->get(ProgrammeFileRules::POSTER)?->last();
+        $video = ProgrammeVideo::tryFrom($p->video_url);
+
+        $documents = collect($files->get(ProgrammeFileRules::DOCUMENT, []))->map(fn (ProgrammeFile $f): array => [
+            'title' => (string) $f->title,
+            'url' => $url($f),
+            'type' => ProgrammeFileRules::DOCUMENT_MIMES[(string) $f->mime] ?? null,
+            'size' => $f->size !== null ? ProgrammeFileRules::humanSize((int) $f->size, $locale) : null,
+            'uploaded' => true,
+        ])->all();
+        $partners = collect($files->get(ProgrammeFileRules::PARTNER, []))->map(fn (ProgrammeFile $f): array => [
+            'name' => (string) $f->title,
+            'logo' => $url($f) ?? '',
+            'url' => (string) $f->partner_url,
+        ])->all();
+
         return [
             'icon' => $p->icon,
             'tagline' => $p->tagline,
             'features' => $p->features ?? [],
             'objectives' => $p->objectives ?? [],
             'activities' => $p->activities ?? [],
-            'partners' => $p->partners ?? [],
+            'partners' => array_merge($partners, $p->partners ?? []),
             'faq' => $p->faq ?? [],
-            'documents' => $p->documents ?? [],
-            'video_url' => $p->video_url,
-            'video_poster' => $p->video_poster,
-            'brochure_url' => $p->brochure_path,
+            'documents' => array_merge($documents, $p->documents ?? []),
+            'video_url' => $video?->source,
+            'video' => $video !== null ? ['kind' => $video->kind, 'url' => $video->url, 'embed' => $video->isEmbed()] : null,
+            'video_poster' => $poster !== null ? $url($poster) : $p->video_poster,
+            'brochure_url' => $brochure !== null ? $url($brochure) : $p->brochure_path,
+            'brochure_meta' => $brochure !== null ? ProgrammeFileRules::describe($brochure->mime, $brochure->size, $locale) : null,
             'launch_date' => $p->launch_date?->toDateString(),
             'duration' => $p->duration,
             'zone' => $p->zone,
