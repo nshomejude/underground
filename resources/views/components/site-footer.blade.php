@@ -25,6 +25,7 @@
                 </span>
             </a>
             <p class="fx-footer__about">{{ __('shell.footer.about') }}</p>
+            <x-seal :size="72" class="fx-footer__seal" />
             @if ($socials)
                 <ul class="fx-footer__socials" role="list" aria-label="{{ __('shell.socials') }}">
                     @foreach ($socials as $social)

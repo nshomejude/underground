@@ -111,7 +111,7 @@ return [
     ],
 
     'footer' => [
-        'about' => "La FECAPME représente, accompagne et défend les intérêts des petites et moyennes entreprises camerounaises.",
+        'about' => 'La FECAPME représente, accompagne et défend les intérêts des petites et moyennes entreprises camerounaises.',
         'contact' => 'Nous contacter',
         'newsletter' => 'Restez informé',
         'newsletter_text' => 'Actualités, événements et opportunités pour les PME membres.',

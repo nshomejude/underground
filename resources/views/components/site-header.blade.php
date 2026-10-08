@@ -3,7 +3,7 @@
     $utility = \App\View\PublicNavigation::utility();
     $siteSetting = app(\Domain\Content\Repositories\SiteSettingRepository::class)->current();
     $socials = \App\View\SocialLinks::from($siteSetting->socialLinks ?? []);
-    $searchAction = \App\View\PublicNavigation::url('network.index') ?? route('insights.index');
+    $searchAction = \App\View\PublicNavigation::url('search') ?? \App\View\PublicNavigation::url('network.index') ?? route('insights.index');
     $verifyHref = \App\View\PublicNavigation::url('membership.track') ?? route('membership.index');
     $joinHref = route('membership.index');
     $locale = app()->getLocale();
