@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AboutController;
+use App\Http\Controllers\AdhesionController;
 use App\Http\Controllers\AccountApplicationsController;
 use App\Http\Controllers\AccountCardController;
 use App\Http\Controllers\AccountCertificateController;
@@ -111,6 +112,10 @@ Route::post('/confidential-inquiry', [InquiryController::class, 'store'])
 
 // Public, no-login status lookup by reference — see InquiryTrackController.
 Route::get('/confidential-inquiry/track', [InquiryTrackController::class, 'show'])->middleware('throttle:10,1')->name('inquiries.track');
+
+// Public "Adhésion" section: overview and member benefits (the apply flow stays on /membership).
+Route::get('/adhesion', [AdhesionController::class, 'index'])->name('adhesion.index');
+Route::get('/adhesion/avantages', [AdhesionController::class, 'benefits'])->name('adhesion.benefits');
 
 Route::get('/membership', [MembershipController::class, 'index'])->name('membership.index');
 Route::get('/membership/cards', [MembershipController::class, 'cards'])->name('membership.cards');
