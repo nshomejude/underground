@@ -148,6 +148,30 @@ final class ProjectPresenter
             'beneficiaries' => self::beneficiaries($p),
             'spending_by_category' => $spending,
             'contributors_count' => $p->contributions()->where('status', 'confirmed')->count(),
+            'programme' => self::programme($p),
+        ];
+    }
+
+    /** Programme detail content (all optional; empty lists hide their section). @return array<string, mixed> */
+    public static function programme(FundedProject $p): array
+    {
+        return [
+            'icon' => $p->icon,
+            'tagline' => $p->tagline,
+            'features' => $p->features ?? [],
+            'objectives' => $p->objectives ?? [],
+            'activities' => $p->activities ?? [],
+            'partners' => $p->partners ?? [],
+            'faq' => $p->faq ?? [],
+            'documents' => $p->documents ?? [],
+            'video_url' => $p->video_url,
+            'video_poster' => $p->video_poster,
+            'brochure_url' => $p->brochure_path,
+            'launch_date' => $p->launch_date?->toDateString(),
+            'duration' => $p->duration,
+            'zone' => $p->zone,
+            'target_audience' => $p->target_audience,
+            'contact_email' => $p->contact_email,
         ];
     }
 }

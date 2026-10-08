@@ -87,6 +87,68 @@ final class AdminRules
         ];
     }
 
+    /** Line formats of the programme list textareas (pipe-separated columns, one item per line). */
+    public const PROGRAMME_LISTS = [
+        'features' => ['icon', 'title', 'text'],
+        'objectives' => ['icon', 'title'],
+        'activities' => ['icon', 'title', 'text'],
+        'partners' => ['name', 'logo', 'url'],
+        'faq' => ['question', 'answer'],
+        'documents' => ['title', 'url', 'type', 'size'],
+    ];
+
+    /** Columns that become links or images: only http(s) or site-relative paths are kept. */
+    private const LINK_COLUMNS = ['logo', 'url'];
+
+    /** @return array<string, mixed> */
+    public static function programme(): array
+    {
+        $link = ['nullable', 'string', 'max:500', 'regex:#^(https?://|/)#i'];
+
+        return [
+            'tagline' => ['nullable', 'string', 'max:255'],
+            'video_url' => ['nullable', 'url:https', 'max:500'],
+            'video_poster' => $link,
+            'brochure_path' => $link,
+            'launch_date' => ['nullable', 'date_format:Y-m-d'],
+            'duration' => ['nullable', 'string', 'max:120'],
+            'zone' => ['nullable', 'string', 'max:160'],
+            'target_audience' => ['nullable', 'string', 'max:255'],
+            'contact_email' => ['nullable', 'email', 'max:190'],
+        ] + array_fill_keys(array_keys(self::PROGRAMME_LISTS), ['nullable', 'string', 'max:10000']);
+    }
+
+    /** Turns "a | b | c" lines into keyed rows; unsafe link columns are dropped. @return list<array<string, string>> */
+    public static function parseLines(string $field, ?string $text): array
+    {
+        $columns = self::PROGRAMME_LISTS[$field];
+        $rows = [];
+        foreach (preg_split('/\R/', (string) $text) ?: [] as $line) {
+            if (trim($line) === '') {
+                continue;
+            }
+            $parts = array_map('trim', explode('|', $line, count($columns)));
+            $row = [];
+            foreach ($columns as $i => $column) {
+                $value = mb_substr($parts[$i] ?? '', 0, 1000);
+                if (in_array($column, self::LINK_COLUMNS, true) && $value !== '' && ! preg_match('#^(https?://|/)#i', $value)) {
+                    $value = '';
+                }
+                $row[$column] = $value;
+            }
+            $rows[] = $row;
+        }
+
+        return $rows;
+    }
+
+    /** The inverse of parseLines, for pre-filling the admin form. @param list<array<string, string>>|null $rows */
+    public static function toLines(string $field, ?array $rows): string
+    {
+        return collect($rows ?? [])->map(fn (array $row): string => collect(self::PROGRAMME_LISTS[$field])
+            ->map(fn (string $c): string => (string) ($row[$c] ?? ''))->join(' | '))->join("\n");
+    }
+
     /** @return list<array{path: string, original_name: string, mime: string, size: int}> */
     public static function storeAttachments(Request $request): array
     {
