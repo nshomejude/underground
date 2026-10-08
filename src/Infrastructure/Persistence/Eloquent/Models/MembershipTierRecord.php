@@ -17,6 +17,8 @@ final class MembershipTierRecord extends Model
 
     protected $guarded = [];
 
+    protected $casts = ['public_content' => 'array'];
+
     protected static function newFactory(): MembershipTierRecordFactory
     {
         return MembershipTierRecordFactory::new();

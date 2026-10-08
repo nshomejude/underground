@@ -6,6 +6,7 @@ namespace Infrastructure\Persistence\Eloquent\Repositories;
 
 use Domain\Membership\Entities\MembershipTier;
 use Domain\Membership\Repositories\MembershipTierRepository;
+use Domain\Membership\ValueObjects\TierPublicContent;
 use Domain\Shared\ValueObjects\Slug;
 use Infrastructure\Persistence\Eloquent\Models\MembershipTierRecord;
 
@@ -44,6 +45,7 @@ final class EloquentMembershipTierRepository implements MembershipTierRepository
                 'position' => $tier->position,
                 'certificate_title' => $tier->certificateTitle,
                 'self_apply' => $tier->selfApply,
+                'public_content' => $tier->publicContent?->toArray(),
             ],
         );
     }
@@ -63,6 +65,7 @@ final class EloquentMembershipTierRepository implements MembershipTierRepository
             position: (int) $record->position,
             certificateTitle: $record->certificate_title,
             selfApply: (bool) ($record->self_apply ?? true),
+            publicContent: is_array($record->public_content) ? TierPublicContent::fromArray($record->public_content) : null,
         );
     }
 }

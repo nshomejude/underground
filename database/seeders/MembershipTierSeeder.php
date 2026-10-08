@@ -78,8 +78,49 @@ final class MembershipTierSeeder extends Seeder
 
     public function run(): void
     {
+        $content = self::publicContent();
         foreach (self::tiers() as $tier) {
-            MembershipTierRecord::query()->updateOrCreate(['slug' => $tier['slug']], $tier);
+            $record = MembershipTierRecord::query()->updateOrCreate(['slug' => $tier['slug']], $tier);
+            // Never overwrite copy an admin has already edited.
+            if ($record->public_content === null && isset($content[$tier['slug']])) {
+                $record->forceFill(['public_content' => $content[$tier['slug']]])->save();
+            }
         }
+    }
+
+    /**
+     * Default public copy per tier (turnover band, audience line, feature checklist), FR + EN.
+     * Editorial defaults only: admins change them under Admin > Membership tiers.
+     *
+     * @return array<string, array<string, array{band: string, audience: string, features: list<string>}>>
+     */
+    public static function publicContent(): array
+    {
+        return [
+            'micro-small-enterprise' => [
+                'fr' => ['band' => 'CA ≤ 10 millions FCFA', 'audience' => 'TPE et micro-entreprises', 'features' => ['Accompagnement personnalisé', 'Formations et ateliers', 'Réseautage', 'Carte de membre']],
+                'en' => ['band' => 'Turnover ≤ 10 million FCFA', 'audience' => 'Very small and micro-enterprises', 'features' => ['Personal support', 'Training and workshops', 'Networking', 'Membership card']],
+            ],
+            'startup' => [
+                'fr' => ['band' => 'Moins de 5 ans d’existence', 'audience' => 'Jeunes entreprises innovantes', 'features' => ['Mentorat', 'Visibilité', 'Mise en relation investisseurs', 'Carte de membre']],
+                'en' => ['band' => 'Less than 5 years old', 'audience' => 'Young innovative companies', 'features' => ['Mentoring', 'Visibility', 'Investor introductions', 'Membership card']],
+            ],
+            'standard-company' => [
+                'fr' => ['band' => 'CA de 10 à 1 000 millions FCFA', 'audience' => 'PME et sociétés enregistrées', 'features' => ['Répertoire des membres', 'Avantages membres', 'Droit de vote', 'Carte de membre']],
+                'en' => ['band' => 'Turnover 10–1,000 million FCFA', 'audience' => 'Registered SMEs and companies', 'features' => ['Member directory', 'Member benefits', 'Voting rights', 'Membership card']],
+            ],
+            'cooperative-association' => [
+                'fr' => ['band' => 'Groupements structurés', 'audience' => 'Coopératives, associations et groupements', 'features' => ['Représentation sectorielle', 'Projets collectifs', 'Plaidoyer']],
+                'en' => ['band' => 'Structured groups', 'audience' => 'Cooperatives, associations and business groups', 'features' => ['Sector representation', 'Collective projects', 'Advocacy']],
+            ],
+            'institutional-partner' => [
+                'fr' => ['band' => 'Grandes organisations et institutions', 'audience' => 'Institutions, chambres et partenaires stratégiques', 'features' => ['Partenariats stratégiques', 'Programmes conjoints', 'Visibilité']],
+                'en' => ['band' => 'Large organisations and institutions', 'audience' => 'Institutions, chambers and strategic partners', 'features' => ['Strategic partnerships', 'Joint programmes', 'Visibility']],
+            ],
+            'honorary-special' => [
+                'fr' => ['band' => 'Sur décision de la fédération', 'audience' => 'Personnalités et organisations distinguées', 'features' => ['Distinction honorifique', 'Invitations aux événements']],
+                'en' => ['band' => 'By decision of the federation', 'audience' => 'Distinguished individuals and organisations', 'features' => ['Honorary distinction', 'Event invitations']],
+            ],
+        ];
     }
 }

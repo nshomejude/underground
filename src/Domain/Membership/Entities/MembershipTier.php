@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Membership\Entities;
 
+use Domain\Membership\ValueObjects\TierPublicContent;
 use Domain\Shared\ValueObjects\Slug;
 
 /**
@@ -24,7 +25,14 @@ final readonly class MembershipTier
         public int $position,
         public ?string $certificateTitle = null,
         public bool $selfApply = true,
+        public ?TierPublicContent $publicContent = null,
     ) {}
+
+    /** The public marketing copy (band, audience line, features); empty when none is set. */
+    public function content(): TierPublicContent
+    {
+        return $this->publicContent ?? TierPublicContent::empty();
+    }
 
     /** The title printed on this tier's membership certificate. */
     public function certificateTitle(): string
@@ -44,6 +52,7 @@ final readonly class MembershipTier
             'position' => $this->position,
             'certificate_title' => $this->certificateTitle(),
             'self_apply' => $this->selfApply,
+            'public_content' => $this->content()->toArray(),
         ];
     }
 }

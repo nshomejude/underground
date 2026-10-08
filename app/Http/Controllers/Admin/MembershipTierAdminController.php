@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Concerns\ReportsRuleViolations;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\MembershipTierRequest;
 use Domain\Membership\Entities\MembershipTier;
 use Domain\Membership\Repositories\MembershipTierRepository;
+use Domain\Membership\ValueObjects\TierPublicContent;
+use Domain\Shared\Exceptions\RuleViolation;
 use Domain\Shared\ValueObjects\Slug;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -19,6 +22,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final class MembershipTierAdminController extends Controller
 {
+    use ReportsRuleViolations;
+
     public function __construct(private readonly MembershipTierRepository $tiers) {}
 
     public function index(): View
@@ -43,6 +48,7 @@ final class MembershipTierAdminController extends Controller
             position: (int) $data['position'],
             certificateTitle: ($data['certificate_title'] ?? null) ?: null,
             selfApply: (bool) ($data['self_apply'] ?? false),
+            publicContent: $this->publicContent($data),
         ));
 
         return redirect()->route('admin.membership-tiers.index')->with('status', 'Membership tier created.');
@@ -78,6 +84,7 @@ final class MembershipTierAdminController extends Controller
                 position: (int) $data['position'],
                 certificateTitle: ($data['certificate_title'] ?? null) ?: null,
                 selfApply: (bool) ($data['self_apply'] ?? false),
+                publicContent: $this->publicContent($data),
             ),
             originalSlug: $original->slug,
         );
@@ -90,5 +97,24 @@ final class MembershipTierAdminController extends Controller
         $this->tiers->delete(Slug::fromString($membership_tier));
 
         return redirect()->route('admin.membership-tiers.index')->with('status', 'Membership tier removed.');
+    }
+
+    /** Builds the FR/EN public copy from the form; a domain rule breach becomes a field error. @param array<string, mixed> $data */
+    private function publicContent(array $data): TierPublicContent
+    {
+        $input = [];
+        foreach (TierPublicContent::LOCALES as $locale) {
+            $input[$locale] = [
+                'band' => $data["band_{$locale}"] ?? null,
+                'audience' => $data["audience_{$locale}"] ?? null,
+                'features' => (string) ($data["features_{$locale}"] ?? ''),
+            ];
+        }
+
+        try {
+            return TierPublicContent::fromArray($input);
+        } catch (RuleViolation $violation) {
+            throw $this->asValidationError($violation);
+        }
     }
 }
