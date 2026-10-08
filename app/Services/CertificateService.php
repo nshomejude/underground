@@ -43,7 +43,7 @@ final class CertificateService
         ]);
 
         $certificate->forceFill([
-            'serial' => sprintf('UGC-%s-%06d', $issuedAt->format('Y'), $certificate->id),
+            'serial' => sprintf('FEC-%s-%06d', $issuedAt->format('Y'), $certificate->id),
         ])->save();
 
         return $certificate;

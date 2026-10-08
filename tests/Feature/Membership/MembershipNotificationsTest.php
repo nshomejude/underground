@@ -93,13 +93,13 @@ final class MembershipNotificationsTest extends TestCase
             'tier' => 'Standard Company',
             'name' => 'Amara Diallo',
             'memberId' => 'UG · 2026 · 000001',
-            'serial' => 'UGC-2026-000001',
+            'serial' => 'FEC-2026-000001',
         ]);
 
         $mail = $n->toMail(new User);
         $html = (string) view($mail->view[0], $mail->viewData)->render();
 
         $this->assertStringContainsString('your membership is', $html);
-        $this->assertStringContainsString('UGC-2026-000001', $html);
+        $this->assertStringContainsString('FEC-2026-000001', $html);
     }
 }
