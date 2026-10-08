@@ -75,6 +75,7 @@ final class EloquentSiteSettingRepository implements SiteSettingRepository
             'network_animation_enabled' => $setting->networkAnimationEnabled,
             'blocks_animation_enabled' => $setting->blocksAnimationEnabled,
             'globe_atlas_enabled' => $setting->globeAtlasEnabled,
+            'contact_address' => $setting->contactAddress,
         ])->save();
     }
 
@@ -98,6 +99,7 @@ final class EloquentSiteSettingRepository implements SiteSettingRepository
             networkAnimationEnabled: (bool) ($record->network_animation_enabled ?? true),
             blocksAnimationEnabled: (bool) ($record->blocks_animation_enabled ?? true),
             globeAtlasEnabled: (bool) ($record->globe_atlas_enabled ?? true),
+            contactAddress: $record->contact_address ?? null,
         );
     }
 }

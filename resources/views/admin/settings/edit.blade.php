@@ -17,6 +17,7 @@
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <x-admin.field name="contact_email" label="Contact Email" type="email" :value="$setting->contactEmail" />
                 <x-admin.field name="contact_phone" label="Contact Phone" :value="$setting->contactPhone" :required="false" />
+                <x-admin.field name="contact_address" label="Postal Address (membership card)" :value="$setting->contactAddress" :required="false" />
             </div>
         </fieldset>
 

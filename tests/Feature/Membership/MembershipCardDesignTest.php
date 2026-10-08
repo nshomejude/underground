@@ -10,6 +10,8 @@ use Application\Membership\Actions\ApproveMembershipApplication;
 use Application\Membership\DataTransferObjects\MembershipApplicationPayload;
 use Application\Membership\Queries\ListMembershipTiers;
 use Database\Seeders\MembershipTierSeeder;
+use Domain\Content\Entities\SiteSetting;
+use Domain\Content\Repositories\SiteSettingRepository;
 use Domain\Membership\Entities\MembershipApplication;
 use Domain\Membership\ValueObjects\MembershipApplicationStatus;
 use Domain\Shared\ValueObjects\EmailAddress;
@@ -54,6 +56,41 @@ final class MembershipCardDesignTest extends TestCase
     public function test_french_dates_are_capitalised_for_the_card(): void
     {
         $this->assertSame('06 Octobre 2026', MembershipCardIssuer::frenchDate(new \DateTimeImmutable('2026-10-06')));
+    }
+
+    public function test_long_company_names_shrink_then_wrap_then_ellipsis(): void
+    {
+        $this->assertSame(['size' => 8.8, 'lines' => ['Opesware SARL']], MembershipCardIssuer::fitCompany('Opesware SARL'));
+
+        $long = 'Société Camerounaise de Transformation Agro-Industrielle SAR';
+        $this->assertSame(60, mb_strlen($long));
+        $fit = MembershipCardIssuer::fitCompany($long);
+
+        $this->assertCount(2, $fit['lines']);
+        $this->assertStringEndsWith('…', $fit['lines'][1]);
+        $this->assertLessThanOrEqual(41.0, max(array_map('mb_strlen', $fit['lines'])) * $fit['size'] * 0.3528 * 0.68);
+    }
+
+    public function test_the_card_address_comes_from_site_settings_with_config_fallback(): void
+    {
+        $repo = $this->app->make(SiteSettingRepository::class);
+        $this->assertNull($repo->current()->contactAddress);
+
+        $repo->update(new SiteSetting(...$this->settingArgs($repo->current(), 'Akwa, Douala')));
+        $this->assertSame('Akwa, Douala', $repo->current()->contactAddress);
+    }
+
+    /** @return array<string, mixed> */
+    private function settingArgs(SiteSetting $s, string $address): array
+    {
+        return [
+            'siteName' => $s->siteName, 'siteTagline' => $s->siteTagline, 'contactEmail' => $s->contactEmail,
+            'contactPhone' => $s->contactPhone, 'socialLinks' => $s->socialLinks, 'footerNote' => $s->footerNote,
+            'metaTitle' => $s->metaTitle, 'metaDescription' => $s->metaDescription, 'ogImageUrl' => $s->ogImageUrl,
+            'twitterHandle' => $s->twitterHandle, 'maintenanceMode' => $s->maintenanceMode,
+            'maintenanceMessage' => $s->maintenanceMessage, 'publicRegistrationEnabled' => $s->publicRegistrationEnabled,
+            'contactAddress' => $address,
+        ];
     }
 
     public function test_an_approved_member_sees_the_card_page_and_downloads_the_pdf(): void

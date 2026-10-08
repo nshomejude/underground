@@ -55,18 +55,60 @@ final class MembershipCardIssuer
             'tier' => (string) $application->tier_name,
             'validThrough' => $through->format('d/m/Y'),
             'joinedOn' => self::frenchDate($joined),
-            'validity' => self::frenchDate($joined).' � '.self::frenchDate($through),
+            'validity' => self::frenchDate($joined).' – '.self::frenchDate($through),
             'publicVerifyUrl' => rtrim((string) config('app.url'), '/').'/verify',
             'contact' => [
                 'website' => (string) preg_replace('#^https?://#', '', rtrim((string) config('app.url'), '/')),
                 'email' => $settings->contactEmail,
                 'phone' => (string) ($settings->contactPhone ?? ''),
-                'address' => (string) config('certificates.card.address'),
+                'address' => (string) ($settings->contactAddress ?: config('certificates.card.address')),
             ],
         ];
     }
 
-    /** "06 Octobre 2026" � the card is printed in French first. */
+    /**
+     * Auto-fits the company name into a fixed-width column (the QR/hologram column
+     * stays clear): shrink the font in steps, then wrap to two lines, then ellipsis.
+     *
+     * @param  float  $em  average uppercase glyph width in em for the face used
+     * @return array{size: float, lines: list<string>}
+     */
+    public static function fitCompany(string $name, float $widthMm = 41.0, float $em = 0.68): array
+    {
+        $name = trim((string) preg_replace('/\s+/u', ' ', $name));
+        $fits = fn (string $text, float $pt): bool => mb_strlen($text) * $pt * 0.3528 * $em <= $widthMm;
+
+        foreach ([8.8, 7.8, 6.8, 6.0] as $pt) {
+            if ($fits($name, $pt)) {
+                return ['size' => $pt, 'lines' => [$name]];
+            }
+        }
+
+        $pt = 6.0;
+        $max = (int) floor($widthMm / ($pt * 0.3528 * $em));
+        $lines = [];
+        $rest = $name;
+        while ($rest !== '' && count($lines) < 2) {
+            if (mb_strlen($rest) <= $max) {
+                $lines[] = $rest;
+                $rest = '';
+                break;
+            }
+            if (count($lines) === 1) {
+                $lines[] = rtrim(mb_substr($rest, 0, $max - 1)).'…';
+                $rest = '';
+                break;
+            }
+            $cut = mb_strrpos(mb_substr($rest, 0, $max + 1), ' ');
+            $cut = $cut === false || $cut === 0 ? $max : $cut;
+            $lines[] = rtrim(mb_substr($rest, 0, $cut));
+            $rest = ltrim(mb_substr($rest, $cut));
+        }
+
+        return ['size' => $pt, 'lines' => $lines];
+    }
+
+    /** "06 Octobre 2026", the card is printed in French first. */
     public static function frenchDate(DateTimeInterface $date): string
     {
         return ucwords(Carbon::instance($date)->locale('fr')->translatedFormat('d F Y'));

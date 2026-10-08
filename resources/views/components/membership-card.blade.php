@@ -52,8 +52,9 @@
     $publicVerify = rtrim((string) config('app.url'), '/').'/verify';
     $settings = app(\Domain\Content\Repositories\SiteSettingRepository::class)->current();
     $site = preg_replace('#^https?://#', '', rtrim((string) config('app.url'), '/'));
-    $companyLen = mb_strlen($company);
-    $companySize = $companyLen > 30 ? 6.6 : ($companyLen > 22 ? 7.6 : 8.8);
+    // Same auto-fit as the print card; the QR + hologram column stays clear.
+    $fit = \Infrastructure\Fees\MembershipCardIssuer::fitCompany($company, 41.0, 0.74);
+    $address = $settings->contactAddress ?: config('certificates.card.address');
     $art = fn (string $f) => asset('images/fx/card/'.$f);
 @endphp
 
@@ -64,7 +65,7 @@
             <img src="{{ asset('images/brand/fecapme-emblem-128.png') }}" alt="" class="fx-card-cmp-emblem">
             <div class="fx-card-cmp-brand">
                 <b>FECAPME</b>
-                <span>Fédération camerounaise des petites<br>et moyennes entreprises</span>
+                <span>Fédération camerounaise des petites et moyennes entreprises</span>
             </div>
             <div class="fx-card-cmp-kind"><span>CARTE DE MEMBRE</span><span>MEMBERSHIP CARD</span></div>
         </div>
@@ -100,7 +101,7 @@
         {{-- ================================ FRONT ================================ --}}
         <div class="fx-card-face fx-card-front">
             <img class="fx-l" src="{{ $art('front-panel.png') }}" alt="" style="left:0;top:0;width:calc(var(--u)*28.05);height:100%">
-            <img class="fx-l" src="{{ $art('monument.png') }}" alt="" style="left:calc(var(--u)*61.6);top:calc(var(--u)*3.6);width:calc(var(--u)*12.4)">
+            <img class="fx-l" src="{{ $art('monument.png') }}" alt="" style="left:calc(var(--u)*61.6);top:calc(var(--u)*3.6);width:calc(var(--u)*12.4);opacity:.12">
             <img class="fx-l" src="{{ asset('images/brand/fecapme-emblem-256.png') }}" alt="" style="left:calc(var(--u)*6.9);top:calc(var(--u)*3.2);width:calc(var(--u)*11.6)">
             <span class="fx-l fx-card-word">FECAPME</span>
             <span class="fx-l fx-card-fed" style="top:calc(var(--u)*20.2)">Fédération camerounaise<br>des petites et moyennes<br>entreprises</span>
@@ -116,16 +117,15 @@
             <i class="fx-l fx-card-rule" style="left:calc(var(--u)*30.6);top:calc(var(--u)*15.6);width:calc(var(--u)*17)"></i>
 
             <span class="fx-l fx-card-lbl" style="top:calc(var(--u)*19.2)"><b>Entreprise</b> / <i>Company</i></span>
-            <span class="fx-l fx-card-company" style="top:calc(var(--u)*21.6);font-size:calc(var(--pt)*{{ $companySize }})">{{ $company }}</span>
+            <span class="fx-l fx-card-company" style="top:calc(var(--u)*21.5);font-size:calc(var(--pt)*{{ $fit['size'] }})">{!! collect($fit['lines'])->map(fn ($l) => e($l))->implode('<br>') !!}</span>
             <span class="fx-l fx-card-lbl" style="top:calc(var(--u)*27.4)"><b>N° de membre</b> / <i>Member No.</i></span>
             <span class="fx-l fx-card-val" style="top:calc(var(--u)*29.6)">{{ $memberId }}</span>
             <span class="fx-l fx-card-lbl" style="top:calc(var(--u)*34.4)"><b>Catégorie</b> / <i>Category</i></span>
             <span class="fx-l fx-card-val" style="top:calc(var(--u)*36.6)">{{ $tier->name }}</span>
-            <span class="fx-l fx-card-lbl" style="top:calc(var(--u)*41.6)"><b>Date d'adhésion</b> / <i>Membership Date</i></span>
-            <span class="fx-l fx-card-val fx-card-val--sm" style="top:calc(var(--u)*43.8)">{{ $joined }}</span>
-            <i class="fx-l fx-card-vrule"></i>
-            <span class="fx-l fx-card-lbl" style="left:calc(var(--u)*55);top:calc(var(--u)*41.6)"><b>Validité</b> / <i>Validity</i></span>
-            <span class="fx-l fx-card-val fx-card-val--sm" style="left:calc(var(--u)*55);top:calc(var(--u)*43.8)">{{ $joined }} –<br>{{ $until }}</span>
+            <span class="fx-l fx-card-lbl" style="top:calc(var(--u)*40.6)"><b>Date d'adhésion</b> / <i>Membership Date</i></span>
+            <span class="fx-l fx-card-val fx-card-val--sm" style="top:calc(var(--u)*42.6)">{{ $joined }}</span>
+            <span class="fx-l fx-card-lbl" style="top:calc(var(--u)*46.2)"><b>Validité</b> / <i>Validity</i></span>
+            <span class="fx-l fx-card-val fx-card-val--sm" style="top:calc(var(--u)*48.2)">{{ $joined }} – {{ $until }}</span>
 
             <span class="fx-l fx-card-qr">{!! $qrSvg !!}</span>
             <img class="fx-l fx-card-holo" src="{{ $art('hologram.png') }}" alt="">
@@ -136,7 +136,7 @@
 
         {{-- ================================ BACK ================================ --}}
         <div class="fx-card-face fx-card-back">
-            <img class="fx-l" src="{{ $art('cameroon-map.png') }}" alt="" style="left:calc(var(--u)*70.4);top:calc(var(--u)*30.6);width:calc(var(--u)*14.6)">
+            <img class="fx-l" src="{{ $art('cameroon-map.png') }}" alt="" style="left:calc(var(--u)*72.4);top:calc(var(--u)*31.6);width:calc(var(--u)*13)">
             <img class="fx-l" src="{{ $art('back-band.png') }}" alt="" style="left:0;top:0;width:100%;height:calc(var(--u)*7.7)">
             <span class="fx-l fx-card-bword">FECAPME</span>
             <span class="fx-l fx-card-motto">Une PME forte pour un Cameroun plus prospère<br>A strong SME sector for a more prosperous Cameroon</span>
@@ -175,7 +175,7 @@
                 <span><x-icon name="globe" /> {{ $site }}</span>
                 <span><x-icon name="mail" /> {{ $settings->contactEmail }}</span>
                 @if ($settings->contactPhone)<span><x-icon name="phone" /> {{ $settings->contactPhone }}</span>@endif
-                <span><x-icon name="map-pin" /> {{ config('certificates.card.address') }}</span>
+                <span><x-icon name="map-pin" /> {{ $address }}</span>
             </div>
 
             <div class="fx-card-uv-wash" aria-hidden="true"></div>
