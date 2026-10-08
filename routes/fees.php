@@ -16,6 +16,7 @@ use Interfaces\Http\Web\Fees\PrintRequestAdminController;
 Route::middleware(['auth'])->group(function (): void {
     // Registration invoices may be matched by email: a verified email is required (M4).
     Route::get('/account/registration-fee', [AccountFeesController::class, 'registration'])->middleware('verified')->name('account.registration-fee.index');
+    Route::get('/account/registration-fee/{invoice}/print', [AccountFeesController::class, 'printRegistration'])->whereNumber('invoice')->middleware('verified')->name('account.registration-fee.print');
     Route::post('/account/registration-fee/{invoice}/pay', [AccountFeesController::class, 'payRegistration'])
         ->whereNumber('invoice')->middleware(['verified', 'throttle:10,60'])->name('account.registration-fee.pay');
 

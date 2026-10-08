@@ -1,18 +1,19 @@
-{{-- Bulletproof button: real padding (not line-height), VML for Outlook, full width on phones. --}}
-<table role="presentation" class="btn-wrap" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;">
+{{-- Bulletproof button: real padding (not line-height), VML for Outlook, full width on phones.
+     Brand style: primary green with a gold keyline, white label. --}}
+<table role="presentation" class="btn-wrap" cellpadding="0" cellspacing="0" border="0" style="margin:0;">
     <tr>
-        <td align="center">
+        <td align="left">
             <!--[if mso]>
-            <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="{{ $url }}" style="height:54px;v-text-anchor:middle;width:300px;" arcsize="0%" strokecolor="#E0BE7E" strokeweight="1px" fillcolor="#C9A25A">
+            <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="{{ $url }}" style="height:50px;v-text-anchor:middle;width:280px;" arcsize="12%" strokecolor="#CD911A" strokeweight="1px" fillcolor="#003726">
                 <w:anchorlock/>
-                <center style="color:#16140F;font-family:Arial,sans-serif;font-size:14px;font-weight:bold;letter-spacing:2px;">{{ strtoupper($label) }}</center>
+                <center style="color:#FFFFFF;font-family:Arial,sans-serif;font-size:15px;font-weight:bold;">{{ $label }}</center>
             </v:roundrect>
             <![endif]-->
             <!--[if !mso]><!-->
             <table role="presentation" class="btn-wrap" cellpadding="0" cellspacing="0" border="0">
                 <tr>
-                    <td align="center" bgcolor="#C9A25A" style="background-color:#C9A25A;border:1px solid #E0BE7E;">
-                        <a class="btn-link" href="{{ $url }}" target="_blank" style="display:inline-block;padding:18px 44px;background-color:#C9A25A;font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:18px;font-weight:bold;letter-spacing:2px;text-transform:uppercase;text-decoration:none;color:#16140F;text-align:center;mso-hide:all;">{{ $label }}</a>
+                    <td align="center" bgcolor="#003726" style="background-color:#003726;border:1px solid #CD911A;border-radius:6px;">
+                        <a class="btn-link" href="{{ $url }}" target="_blank" style="display:inline-block;padding:15px 34px;background-color:#003726;border-radius:6px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:20px;font-weight:bold;text-decoration:none;color:#FFFFFF;text-align:center;mso-hide:all;">{{ $label }} &rarr;</a>
                     </td>
                 </tr>
             </table>

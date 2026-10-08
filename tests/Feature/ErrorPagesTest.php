@@ -33,7 +33,7 @@ final class ErrorPagesTest extends TestCase
     {
         $this->get('/this-page-does-not-exist-anywhere')
             ->assertNotFound()
-            ->assertSee('This page has moved in the shadows')
+            ->assertSee('Page not found')
             ->assertDontSee('Symfony\\', false);
     }
 
@@ -43,7 +43,7 @@ final class ErrorPagesTest extends TestCase
 
         $this->actingAs($user)->get(route('admin.applications.index'))
             ->assertForbidden()
-            ->assertSee('This room is private', false)
+            ->assertSee('Access denied', false)
             ->assertDontSee('admin.applications');
     }
 

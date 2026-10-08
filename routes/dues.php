@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth'])->group(function (): void {
     Route::get('/account/dues', [AccountDuesController::class, 'index'])->name('account.dues.index');
+    Route::get('/account/dues/{invoice}/print', [AccountDuesController::class, 'print'])->whereNumber('invoice')->name('account.dues.print');
     Route::post('/account/dues/{invoice}/pay', [AccountDuesController::class, 'pay'])
         ->whereNumber('invoice')->middleware('throttle:10,60')->name('account.dues.pay');
 

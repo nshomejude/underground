@@ -7,7 +7,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
-    <meta name="theme-color" content="#0b0b0c">
+    <meta name="theme-color" content="#003726">
     <title>{{ $title ?? $headline }} | FECAPME</title>
     @if (! empty($refresh))
         <meta http-equiv="refresh" content="{{ (int) $refresh }}">

@@ -7,10 +7,10 @@
 @endphp
 @include('errors.minimal', [
     'code' => 500,
-    'title' => 'Something went wrong',
-    'headline' => 'Something went wrong on our side',
-    'message' => 'This is not your doing. Our team has been told, and it is usually fixed quickly.',
-    'hint' => 'Please try again shortly. If it keeps happening, quote the reference below when you write to us.',
-    'actions' => [['Go home', '/', true], ['Contact us', '/contact']],
+    'title' => __('documents.errors.500.title'),
+    'headline' => __('documents.errors.500.title'),
+    'message' => __('documents.errors.500.message'),
+    'hint' => __('documents.errors.500.hint'),
+    'actions' => [[__('documents.errors.home'), '/', true], [__('documents.errors.contact'), '/contact']],
     'reference' => $reference,
 ])

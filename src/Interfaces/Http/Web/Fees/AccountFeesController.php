@@ -15,6 +15,7 @@ use Closure;
 use Domain\Shared\Exceptions\RuleViolation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\View\View;
 use Interfaces\Http\Api\V1\Dues\PayRequest;
 use Interfaces\Http\Api\V1\Fees\FeesResources;
@@ -34,6 +35,31 @@ final class AccountFeesController extends Controller
     {
         return view('fees.account.registration', [
             'invoices' => $this->queries->ask(new ListMyRegistrationInvoices((int) $request->user()->id)),
+        ]);
+    }
+
+    /** Printable registration-fee invoice (or receipt once paid), on FECAPME letterhead. */
+    public function printRegistration(Request $request, int $invoice): View
+    {
+        $record = collect($this->queries->ask(new ListMyRegistrationInvoices((int) $request->user()->id)))
+            ->firstWhere('id', $invoice) ?? abort(404);
+        $paid = $record->status === 'paid';
+
+        return view('documents.invoice', [
+            'kind' => $paid ? __('documents.invoice.receipt') : __('documents.invoice.invoice'),
+            'isReceipt' => $paid,
+            'number' => $record->number,
+            'issuedAt' => Carbon::parse($record->issued_at ?? $record->created_at),
+            'billedTo' => $request->user()->name,
+            'memberId' => null,
+            'lines' => [[__('documents.invoice.registration_line'), (int) $record->amount_minor]],
+            'currency' => (string) $record->currency,
+            'meta' => array_filter([
+                __('documents.invoice.status') => ucfirst((string) $record->status),
+                __('documents.invoice.reference') => $record->application_reference,
+                __('documents.invoice.paid_on') => $record->paid_at ? Carbon::parse($record->paid_at)->format('d/m/Y') : null,
+            ]),
+            'back' => route('account.registration-fee.index'),
         ]);
     }
 

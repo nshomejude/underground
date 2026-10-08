@@ -170,14 +170,14 @@ final class FinanceController extends Controller
             'to' => ['nullable', 'date_format:Y-m-d'],
             'account' => ['nullable', 'string', 'max:20'],
             'year' => ['nullable', 'integer', 'between:2000,2100'],
-            'format' => ['nullable', Rule::in(['html', 'csv'])],
+            'format' => ['nullable', Rule::in(['html', 'csv', 'print'])],
         ]);
 
         $data = $this->guard(fn () => $this->queries->ask(new GetFinanceReport($request->user()->id, $report, $v)), 'account');
 
         return ($v['format'] ?? 'html') === 'csv'
             ? CsvResponse::report($data)
-            : view('admin.finance.report', ['report' => $data, 'reports' => LedgerReports::REPORTS, 'input' => $v]);
+            : view((($v['format'] ?? 'html') === 'print') ? 'admin.finance.report-print' : 'admin.finance.report', ['report' => $data, 'reports' => LedgerReports::REPORTS, 'input' => $v]);
     }
 
     public function sageExport(Request $request, SageExport $export): Response

@@ -57,7 +57,7 @@ final class WelcomeLetterTest extends TestCase
             ->assertSee('Amara')
             ->assertSee('Standard Company')
             ->assertSee('Founder &amp; Managing Partner', false)
-            ->assertSee('images/seal/seal-gold', false)
+            ->assertSee('images/brand/seal-variants/fecapme-seal-official', false)
             ->assertHeader('X-Robots-Tag', 'noindex, nofollow');
     }
 
@@ -75,7 +75,7 @@ final class WelcomeLetterTest extends TestCase
 
     public function test_the_seal_appears_on_the_login_page_and_site_footer(): void
     {
-        $this->get(route('login'))->assertOk()->assertSee('images/seal/seal-gold', false);
-        $this->get(route('about'))->assertOk()->assertSee('images/seal/seal-gold', false);
+        $this->get(route('login'))->assertOk()->assertSee('images/brand/seal-variants/fecapme-seal-official', false);
+        $this->get(route('about'))->assertOk()->assertSee('images/brand/seal-variants/fecapme-seal-official', false);
     }
 }

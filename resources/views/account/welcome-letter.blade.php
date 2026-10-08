@@ -17,15 +17,15 @@
     <div class="ltr-stage">
         <article class="letter" aria-label="Welcome letter">
             <div class="ltr-paper">
+                <img class="ltr-watermark" src="{{ asset('images/brand/seal-variants/fecapme-seal-official-512.png') }}" alt="" aria-hidden="true">
                 <header class="ltr-head">
                     <div class="ltr-brand">
-                        <x-seal :size="76" />
-                        <div>
-                            <b>FECAPME</b>
-                            <small>Power beneath the surface</small>
-                        </div>
+                        <img class="ltr-logo" src="{{ asset('images/brand/fecapme-logo-horizontal-480.png') }}" alt="FECAPME" width="240" height="64">
                     </div>
-                    <div class="ltr-meta"><b>Office of the Founder</b><br>Washington, D.C.</div>
+                    <div class="ltr-meta">
+                        {{ trans('documents.motto', [], 'fr') }}
+                        <span>{{ trans('documents.motto', [], 'en') }}</span>
+                    </div>
                 </header>
 
                 <div class="ltr-date">{{ $issuedAt->format('j F Y') }}</div>
@@ -61,14 +61,18 @@
                 <p>We look forward to being of service, quietly and well.</p>
 
                 <div class="ltr-sign">
-                    <p>With discretion,</p>
-                    <b class="ltr-name">Tony Smith</b>
-                    <small>Founder &amp; Managing Partner</small>
+                    <div>
+                        <p>With discretion,</p>
+                        <b class="ltr-name">Tony Smith</b>
+                        <small>Founder &amp; Managing Partner</small>
+                    </div>
+                    <x-seal size="md" :alt="__('documents.seal_alt')" />
                 </div>
 
+                @php($org = config('documents'))
                 <footer class="ltr-foot">
-                    <x-seal :size="52" variant="ink" />
-                    <span>{{ config('app.legal_name') }} &middot; 200 Massachusetts Ave NW, Washington, DC 20001<br>info@fecapme.example &middot; +1-571-508-9170 &middot; fecapme.example</span>
+                    <span><b>{{ $org['legal_name'] }}</b><br>{{ $org['address'] }} &middot; {{ $org['email'] }}@if ($org['phone']) &middot; {{ $org['phone'] }}@endif &middot; {{ $org['website'] }}</span>
+                    <span class="ltr-foot-r">{{ trans('documents.page_footer', ['name' => 'FECAPME'], 'fr') }}<br>{{ trans('documents.page_footer', ['name' => 'FECAPME'], 'en') }}</span>
                 </footer>
             </div>
         </article>

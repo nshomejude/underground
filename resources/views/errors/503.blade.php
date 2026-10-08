@@ -1,3 +1,4 @@
+{{-- Also the maintenance page (php artisan down). --}}
 @php
     $reference = strtoupper(bin2hex(random_bytes(4)));
     $note = '';
@@ -6,16 +7,16 @@
     } catch (\Throwable) {
     }
     if ($note === '') {
-        $note = 'We are carrying out some quiet maintenance. Please check back in a few minutes.';
+        $note = __('documents.errors.503.message');
     }
 @endphp
 @include('errors.minimal', [
     'code' => 503,
-    'title' => 'Briefly unavailable',
-    'headline' => 'Briefly unavailable',
+    'title' => __('documents.errors.503.title'),
+    'headline' => __('documents.errors.503.title'),
     'message' => $note,
-    'hint' => 'This page checks again by itself every minute.',
-    'actions' => [['Try again', '/', true]],
+    'hint' => __('documents.errors.503.hint'),
+    'actions' => [[__('documents.errors.retry'), '/', true]],
     'reference' => $reference,
     'refresh' => 60,
 ])

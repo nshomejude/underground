@@ -9,13 +9,14 @@
 
     <div class="er-panel">
         @if ($standalone)
-            <img class="er-seal" src="/images/seal/seal-gold.png" srcset="/images/seal/seal-gold.png 1x, /images/seal/seal-gold@2x.png 2x" width="88" height="88" alt="FECAPME seal">
+            <img class="er-seal" src="/images/brand/seal-variants/fecapme-seal-official-128.png" srcset="/images/brand/seal-variants/fecapme-seal-official-128.png 1x, /images/brand/seal-variants/fecapme-seal-official-256.png 2x" width="96" height="96" alt="{{ __('documents.seal_alt') }}">
         @else
-            <x-seal :size="88" class="er-seal" />
+            <x-seal :size="96" class="er-seal" :alt="__('documents.seal_alt')" />
         @endif
 
-        <p class="er-eyebrow">Error {{ $code }}</p>
+        <p class="er-eyebrow">{{ __('documents.errors.eyebrow', ['code' => $code]) }}</p>
         <h1 id="er-title" class="er-title">{{ $headline }}</h1>
+        <hr class="er-rule">
         <p class="er-text">{{ $message }}</p>
 
         @if (! empty($hint))
@@ -31,7 +32,9 @@
         @endif
 
         @if (! empty($reference))
-            <p class="er-ref">Reference <code>{{ $reference }}</code></p>
+            <p class="er-ref">{{ __('documents.errors.reference') }} <code>{{ $reference }}</code></p>
         @endif
+
+        <p class="er-org">{{ __('documents.motto') }}</p>
     </div>
 </section>

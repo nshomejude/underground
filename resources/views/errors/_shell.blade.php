@@ -10,7 +10,7 @@
 
     try {
         if (! empty($withAccount)) {
-            $actions[] = auth()->check() ? ['My account', '/account'] : ['Sign in', '/login'];
+            $actions[] = auth()->check() ? [__('documents.errors.my_account'), '/account'] : [__('documents.errors.sign_in'), '/login'];
         }
 
         $html = view('errors._chromed', array_merge($data, ['actions' => $actions]))->render();
