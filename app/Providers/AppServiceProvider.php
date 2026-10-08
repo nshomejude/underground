@@ -3,8 +3,8 @@
 namespace App\Providers;
 
 use App\Models\User;
-use App\Services\Portal\PortalContext;
 use App\Services\Admin\AdminOverview;
+use App\Services\Portal\PortalContext;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Gate;
@@ -29,6 +29,8 @@ class AppServiceProvider extends ServiceProvider
         // Locale-aware formatting helpers (fr-CM default), see App\Support\Format.
         Blade::directive('date', fn (string $e): string => "<?php echo e(\\App\\Support\\Format::date({$e})); ?>");
         Blade::directive('number', fn (string $e): string => "<?php echo e(\\App\\Support\\Format::number({$e})); ?>");
+        // Photo slot URL from the media library (admin replacement, else the interim file).
+        Blade::directive('mediaurl', fn (string $e): string => "<?php echo e(app(\\App\\Support\\MediaLibrary::class)->url({$e})); ?>");
         Blade::directive('money', fn (string $e): string => "<?php echo e(\\App\\Support\\Format::money({$e})); ?>");
 
         // Backs the `admin` route middleware alias (see bootstrap/app.php):

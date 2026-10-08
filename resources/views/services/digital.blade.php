@@ -6,13 +6,14 @@
     $categories = collect(config('digital_services.categories', []))
         ->filter(fn (string $c) => $services->contains('category', $c));
     $catIcons = ['all' => 'users', 'adhesion' => 'user-plus', 'annuaire' => 'book-open', 'formations' => 'graduation-cap', 'financement' => 'coins', 'conseil' => 'message-circle', 'evenements' => 'calendar'];
-    $members = collect(config('fecapme.stats', []))->firstWhere('key', 'members')['value'] ?? null;
+    $publicStats = app(\Application\Content\Queries\PublicStatistics::class);
+    $members = $publicStats->value('members') ?: null;
 @endphp
 <x-layout :title="__('programmes.services.title')" :description="__('programmes.services.meta')">
     @vite('resources/css/fx/programmes.css')
     <div class="fx fx-prog fx-svc">
         <section class="fx-prog-hero fx-svc-hero fx-on-dark">
-            <img class="fx-prog-hero__photo" src="{{ asset('images/fx/programmes/services-hero.webp') }}" alt="" width="596" height="372">
+            <img class="fx-prog-hero__photo" src="@mediaurl('services-hero')" alt="" width="596" height="372">
             <div class="fx-prog-hero__inner">
                 <nav class="fx-prog-crumbs" aria-label="{{ __('programmes.breadcrumb') }}">
                     <ol>
@@ -52,7 +53,7 @@
         </div>
 
         <section class="fx-svc-cta">
-            <img class="fx-svc-cta__photo" src="{{ asset('images/fx/programmes/services-cta-person.webp') }}" alt="" width="380" height="356" loading="lazy">
+            <img class="fx-svc-cta__photo" src="@mediaurl('services-cta')" alt="" width="380" height="356" loading="lazy">
             <div class="fx-svc-cta__body">
                 <div class="fx-svc-cta__top">
                     <div>
@@ -70,8 +71,8 @@
                         <div><x-icon name="users" /><dt>{{ __('programmes.services.stat_members') }}</dt><dd>{{ $members }}</dd></div>
                     @endif
                     <div><x-icon name="layers" /><dt>{{ __('programmes.services.stat_services') }}</dt><dd data-testid="services-count">{{ $services->count() }}</dd></div>
-                    <div><x-icon name="shield-check" /><dt>{{ __('programmes.services.stat_satisfaction') }}</dt><dd>{{ config('digital_services.satisfaction') }}</dd></div>
-                    <div><x-icon name="lock" /><dt>{{ __('programmes.services.stat_secure') }}</dt><dd>{{ config('digital_services.secure') }}</dd></div>
+                    <div><x-icon name="shield-check" /><dt>{{ __('programmes.services.stat_satisfaction') }}</dt><dd>{{ $publicStats->value('satisfaction') }}</dd></div>
+                    <div><x-icon name="lock" /><dt>{{ __('programmes.services.stat_secure') }}</dt><dd>{{ $publicStats->value('secure') }}</dd></div>
                 </dl>
             </div>
         </section>

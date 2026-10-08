@@ -70,6 +70,8 @@ return [
         ['group' => 'Overview', 'label' => 'Analytics', 'route' => 'admin.analytics.index', 'icon' => 'target'],
 
         ['group' => 'System', 'label' => 'Configuration', 'route' => 'admin.settings.edit', 'pattern' => 'admin.settings.*', 'icon' => 'sliders-horizontal'],
+        ['group' => 'Content', 'label' => 'Public statistics', 'route' => 'admin.public-statistics.edit', 'pattern' => 'admin.public-statistics.*', 'icon' => 'chart-column'],
+        ['group' => 'Content', 'label' => 'Media library', 'route' => 'admin.media.index', 'pattern' => 'admin.media.*', 'icon' => 'camera'],
         ['group' => 'System', 'label' => 'Queues', 'route' => 'horizon.index', 'pattern' => 'horizon.*', 'icon' => 'sliders-horizontal', 'gate' => 'viewHorizon'],
         ['group' => 'System', 'label' => 'Narrative', 'route' => 'admin.narrative.edit', 'pattern' => 'admin.narrative.*', 'icon' => 'library'],
     ],

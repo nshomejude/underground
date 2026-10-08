@@ -8,7 +8,7 @@
 
     <div class="fx-adhesion">
         <section class="fx-adhesion-hero" aria-labelledby="fx-adhesion-title">
-            <img class="fx-adhesion-hero__photo" src="{{ asset('images/fx/portal/hero-monument.webp') }}" alt="" width="922" height="336" loading="eager">
+            <img class="fx-adhesion-hero__photo" src="@mediaurl('adhesion-hero')" alt="" width="922" height="336" loading="eager">
             <div class="fx-adhesion-hero__pattern" aria-hidden="true"></div>
             <div class="fx-adhesion-container fx-adhesion-hero__inner">
                 <nav aria-label="{{ __('pages.common.breadcrumb') }}">
@@ -48,7 +48,7 @@
                 </nav>
 
                 <div class="fx-adhesion-help">
-                    <img src="{{ asset('images/fx/adhesion/conseillere.webp') }}" alt="{{ __('adhesion.help.photo_alt') }}" width="183" height="264" loading="lazy">
+                    <img src="@mediaurl('adhesion-advisor')" alt="{{ __('adhesion.help.photo_alt') }}" width="183" height="264" loading="lazy">
                     <div class="fx-adhesion-help__body">
                         <h2>{{ __('adhesion.help.title') }}</h2>
                         <p>{{ __('adhesion.help.text') }}</p>

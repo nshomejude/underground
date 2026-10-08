@@ -30,7 +30,7 @@
                     <span @class(['fx-adhesion-benefit__icon', 'is-gold' => in_array($i, [2, 3, 7, 8], true), 'is-blue' => in_array($i, [1, 4, 5], true)]) aria-hidden="true"><x-icon :name="$item['icon']" /></span>
                     <h3>{{ $item['title'] }}</h3>
                     <p>{{ $item['text'] }}</p>
-                    <img src="{{ asset('images/fx/adhesion/'.$item['image'].'.webp') }}" alt="" width="441" height="150" loading="lazy">
+                    <img src="@mediaurl('benefit-'.($loop->index + 1))" alt="" width="441" height="150" loading="lazy">
                 </li>
             @endforeach
         </ul>

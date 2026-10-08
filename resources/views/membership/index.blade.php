@@ -5,7 +5,7 @@
         :title="__('pages.membership.title')"
         :lead="__('pages.membership.lead')"
         :crumbs="[__('pages.common.membership') => null]"
-        image="images/fx/pages/monument-yaounde.webp"
+        :image="app(\App\Support\MediaLibrary::class)->url('membership-hero')"
         :image-alt="__('pages.common.interim_alt_monument')"
         :caption="__('pages.common.photo_monument')"
         :caption-place="__('pages.common.photo_monument_place')"
@@ -25,7 +25,18 @@
                     <div class="fx-pages-card">
                         <span @class(['fx-pages-card__icon', 'fx-pages-card__icon--gold' => $i % 2 === 1]) aria-hidden="true"><x-icon :name="$tier->icon" /></span>
                         <h3 class="fx-pages-card__title">{{ $tier->name }}</h3>
-                        <p class="fx-pages-card__text">{{ $tier->audience }}</p>
+                        @php($content = $tier->content())
+                        @if ($band = $content->band(app()->getLocale()))
+                            <p class="fx-pages-card__band" data-testid="tier-band">{{ $band }}</p>
+                        @endif
+                        <p class="fx-pages-card__text">{{ $content->audience(app()->getLocale()) ?? $tier->audience }}</p>
+                        @if ($features = $content->features(app()->getLocale()))
+                            <ul class="fx-pages-card__checks">
+                                @foreach ($features as $feature)
+                                    <li><x-icon name="check" /> {{ $feature }}</li>
+                                @endforeach
+                            </ul>
+                        @endif
                         @if ($tierFees)
                             <p class="fx-pages-price" style="margin:8px 0 0">{{ $fcfa($tierFees['annual']) }} <small>{{ __('pages.membership.currency') }} {{ __('pages.membership.per_year') }}</small></p>
                             <p class="fx-pages-card__text" style="font-size:.85rem">+ {{ $fcfa($tierFees['registration']) }} {{ __('pages.membership.currency') }} — {{ __('pages.membership.registration') }} ({{ __('pages.membership.registration_note') }})</p>

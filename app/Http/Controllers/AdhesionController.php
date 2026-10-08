@@ -4,19 +4,16 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Support\Format;
+use Application\Content\Queries\PublicStatistics;
 use Application\Fees\Support\FeeSchedule;
 use Application\Membership\Queries\ListMembershipTiers;
-use Domain\Companies\ValueObjects\CompanyStatus;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\View;
-use Infrastructure\Companies\Models\Company;
-use Throwable;
 
 /**
  * The public "Adhésion" section (overview and member benefits). Membership categories are the
- * real self-apply tiers with fees from the fee catalogue; the members figure is the live count of
- * active companies, falling back to the editorial figure in config('fecapme.stats').
+ * real self-apply tiers with fees from the fee catalogue; the members figure comes from
+ * PublicStatistics (live count of active companies, or an admin-entered value).
  * The application flow itself stays on /membership.
  */
 final class AdhesionController extends Controller
@@ -24,6 +21,7 @@ final class AdhesionController extends Controller
     public function __construct(
         private readonly ListMembershipTiers $tiers,
         private readonly FeeSchedule $fees,
+        private readonly PublicStatistics $stats,
     ) {}
 
     public function index(): View
@@ -77,26 +75,10 @@ final class AdhesionController extends Controller
         return $out;
     }
 
-    /** Live count of active member companies; the config figure when there are none (or no table). */
+    /** The members figure (Admin > Public statistics: live active companies, or a manual value). */
     private function membersFigure(): string
     {
-        try {
-            $count = Company::query()->where('status', CompanyStatus::Active->value)->count();
-        } catch (Throwable) {
-            $count = 0;
-        }
-
-        if ($count > 0) {
-            return Format::number($count);
-        }
-
-        foreach ((array) config('fecapme.stats', []) as $stat) {
-            if (($stat['key'] ?? null) === 'members') {
-                return (string) $stat['value'];
-            }
-        }
-
-        return '';
+        return $this->stats->value('members');
     }
 
     /** @return array<string, array{registration: int, annual: int}> */
