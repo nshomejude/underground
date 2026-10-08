@@ -6,7 +6,7 @@
 
     <x-seo-head :title="__('certificates.page_title')" :description="__('certificates.page_description')" :site-setting="app(\Domain\Content\Repositories\SiteSettingRepository::class)->current()" />
 
-    @include('certificates.partials.membership-style')
+    @include('certificates.partials.membership-style', ['inline' => true])
     <style>
         @page { size: A4 portrait; margin: 0; }
         .fxc-page { margin: 0; background: #1f2a24; min-height: 100vh; font-family: "Source Sans 3", system-ui, sans-serif; }

@@ -44,12 +44,31 @@ final class AccountCertificateController extends Controller
     {
         [$application, $certificate] = $this->resolve($request);
 
-        $bytes = $issuer->render('certificates.membership', $this->data($request, $application, $certificate), (string) $certificate->verify_token);
+        $data = $this->data($request, $application, $certificate);
+        // Fingerprint of everything printed (art and signatures included) — a change re-issues the PDF.
+        $dataHash = $issuer->contentHash(array_map(static fn (mixed $v): mixed => is_string($v) && strlen($v) > 512 ? hash('sha256', $v) : $v, $data));
+        $stored = $certificate->pdf_path !== null && $certificate->pdf_data_hash === $dataHash
+            && $issuer->isIntact((string) $certificate->pdf_path, (string) $certificate->pdf_sha256, $certificate->pdf_signature)
+            ? $issuer->read((string) $certificate->pdf_path) : null;
 
-        return response($bytes, 200, self::privateHeaders() + [
+        if ($stored === null) {
+            $stored = $issuer->render('certificates.membership', $data, (string) $certificate->verify_token);
+            $path = 'certificates/membership/'.$certificate->id.'/'.substr($dataHash, 0, 16).'.pdf';
+            $issuer->disk()->put($path, $stored);
+            $sha = hash('sha256', $stored);
+            $certificate->forceFill([
+                'pdf_path' => $path,
+                'pdf_sha256' => $sha,
+                'pdf_signature' => $issuer->sign($sha),
+                'pdf_data_hash' => $dataHash,
+                'pdf_issued_at' => now(),
+            ])->save();
+        }
+
+        return response($stored, 200, self::privateHeaders() + [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'inline; filename="certificat-'.$certificate->serial.'.pdf"',
-            'X-Content-SHA256' => hash('sha256', $bytes),
+            'X-Content-SHA256' => (string) $certificate->pdf_sha256,
         ]);
     }
 

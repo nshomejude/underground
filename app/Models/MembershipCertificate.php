@@ -23,6 +23,11 @@ final class MembershipCertificate extends Model
         'valid_through',
         'revoked_at',
         'revoked_reason',
+        'pdf_path',
+        'pdf_sha256',
+        'pdf_signature',
+        'pdf_data_hash',
+        'pdf_issued_at',
     ];
 
     protected function casts(): array
@@ -31,6 +36,7 @@ final class MembershipCertificate extends Model
             'issued_at' => 'datetime',
             'valid_through' => 'datetime',
             'revoked_at' => 'datetime',
+            'pdf_issued_at' => 'datetime',
         ];
     }
 

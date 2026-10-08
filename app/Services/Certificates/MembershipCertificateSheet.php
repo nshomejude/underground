@@ -9,6 +9,7 @@ use App\Support\Code128;
 use Carbon\CarbonInterface;
 use Domain\Membership\Entities\MembershipApplication;
 use Illuminate\Support\Facades\DB;
+use Shared\Certificates\CertificateIssuer;
 
 /**
  * Builds the view data for the A4 membership certificate (PDF and HTML preview share it).
@@ -21,8 +22,16 @@ final class MembershipCertificateSheet
 {
     private const MONTHS = ['JANVIER', 'FÉVRIER', 'MARS', 'AVRIL', 'MAI', 'JUIN', 'JUILLET', 'AOÛT', 'SEPTEMBRE', 'OCTOBRE', 'NOVEMBRE', 'DÉCEMBRE'];
 
+    public const ROLES = ['president', 'secretary'];
+
     /** @var array<string, string> */
     private static array $art = [];
+
+    /** Private-disk path of an uploaded signature image (admin > certificate signatures). */
+    public static function signaturePath(string $role): string
+    {
+        return 'certificates/signatures/'.$role.'.png';
+    }
 
     public static function variantFor(string $tierSlug): string
     {
@@ -88,6 +97,7 @@ final class MembershipCertificateSheet
             'classic' => resource_path('certificates/art/frame-classic.jpg'),
             'institutional' => resource_path('certificates/art/frame-institutional.jpg'),
             'hologram' => resource_path('certificates/art/hologram.jpg'),
+            'cartouche' => resource_path('certificates/art/cartouche.png'),
             'emblem' => public_path('images/brand/fecapme-emblem-256.png'),
             'seal' => public_path('images/brand/fecapme-seal-512.png'),
         ];
@@ -105,14 +115,18 @@ final class MembershipCertificateSheet
     {
         $out = [];
 
-        foreach (['president', 'secretary'] as $role) {
+        $disk = app(CertificateIssuer::class)->disk();
+
+        foreach (self::ROLES as $role) {
             $name = config("certificates.signatories.$role.name");
             $image = config("certificates.signatories.$role.image");
             $path = is_string($image) && $image !== '' ? (is_file($image) ? $image : base_path($image)) : null;
+            $bytes = $disk->exists(self::signaturePath($role)) ? $disk->get(self::signaturePath($role))
+                : ($path !== null && is_file($path) ? file_get_contents($path) : null);
 
             $out[$role] = [
                 'name' => is_string($name) && $name !== '' ? $name : null,
-                'image' => $path !== null && is_file($path) ? 'data:image/png;base64,'.base64_encode((string) file_get_contents($path)) : null,
+                'image' => is_string($bytes) && $bytes !== '' ? 'data:image/png;base64,'.base64_encode($bytes) : null,
             ];
         }
 

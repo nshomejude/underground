@@ -1,4 +1,19 @@
+@php
+    // Optional display fonts (OFL TTFs dropped into resources/fonts/certificates/). Absent = DejaVu Serif.
+    $fxcFonts = [];
+    foreach (['FX Display' => ['Cinzel-Bold.ttf', 'bold'], 'FX Serif' => ['SourceSerif4-Semibold.ttf', 'normal'], 'FX Serif Bold' => ['SourceSerif4-Bold.ttf', 'bold']] as $family => [$file, $weight]) {
+        $path = resource_path('fonts/certificates/'.$file);
+        if (is_file($path)) {
+            $fxcFonts[$family] = [str_replace('\\', '/', $path), $weight];
+        }
+    }
+    $fxcDisplay = isset($fxcFonts['FX Display']) ? '"FX Display", ' : '';
+@endphp
 <style>
+    @foreach ($fxcFonts as $family => [$path, $weight])
+    @font-face { font-family: "{{ $family }}"; src: url("{{ ($inline ?? false) ? 'data:font/ttf;base64,'.base64_encode((string) file_get_contents($path)) : $path }}") format("truetype"); font-weight: {{ $weight }}; }
+    @endforeach
+    .fxc-title, .fxc-subtitle, .fxc-cat, .fxc-honor-fr, .fxc-holder, .fxi-plate-fr { font-family: {!! $fxcDisplay !!}"DejaVu Serif", Georgia, serif; }
     /* dompdf-safe: no CSS variables, flex or grid. Coordinates in mm on a 210 x 297 sheet. */
     .fxc-sheet { position: relative; width: 210mm; height: 296mm; overflow: hidden; background: #FBF7E8; color: #1d1a12; font-family: "DejaVu Serif", Georgia, "Times New Roman", serif; }
     .fxc-sheet * { box-sizing: border-box; }
@@ -31,10 +46,11 @@
     .fxc-honor-fr { font-weight: bold; font-size: 22pt; line-height: 1; color: #eeb337; }
     .fxc-honor-en { font-weight: bold; font-size: 12pt; color: #eeb337; letter-spacing: 1px; margin-top: 1mm; }
 
-    .fxc-cartouche { left: 18mm; width: 174mm; height: 21mm; text-align: center; background: #f6ecd0; border: 0.6mm solid #c98d18; border-radius: 10mm; padding-top: 2.6mm; }
+    .fxc-cartouche { left: 18mm; width: 174mm; height: 25.3mm; text-align: center; padding-top: 4.2mm; }
+    .fxc-cartouche-art { left: 18mm; width: 174mm; height: 25.3mm; }
     .fxc-holder { font-weight: bold; line-height: 1.05; color: #0f1a12; }
     .fxc-holder-sub { font-weight: bold; font-size: 9.5pt; letter-spacing: 1.6px; color: #6b4f12; margin-top: 1.4mm; }
-    .fxc-v-honorary .fxc-cartouche { background: transparent; border: 0; }
+    .fxc-v-honorary .fxc-cartouche { padding-top: 2mm; }
 
     .fxc-data { left: 25mm; width: 150mm; border-collapse: collapse; font-size: 8.8pt; line-height: 1.08; }
     .fxc-data th { width: 63mm; text-align: left; font-weight: normal; padding: 0.7mm 0; vertical-align: top; color: #1d1a12; }

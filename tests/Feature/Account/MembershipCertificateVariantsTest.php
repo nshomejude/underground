@@ -15,6 +15,7 @@ use Domain\Shared\ValueObjects\EmailAddress;
 use Domain\Shared\ValueObjects\Slug;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Infrastructure\Persistence\Eloquent\Models\MembershipTierRecord;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -111,6 +112,29 @@ final class MembershipCertificateVariantsTest extends TestCase
         $response->assertSee('GÉRANT');
         $certificate = MembershipCertificate::query()->firstOrFail();
         $response->assertSee($certificate->serial);
+    }
+
+    public function test_the_pdf_is_stored_signed_and_reissued_when_printed_facts_change(): void
+    {
+        Storage::fake('local');
+        config(['certificates.disk' => 'local', 'certificates.signing_key' => 'test-key']);
+        $user = $this->member('standard-company', 'store@example.com');
+
+        $first = $this->actingAs($user)->get(route('account.certificate.pdf'))->assertOk();
+        $certificate = MembershipCertificate::query()->firstOrFail();
+        $this->assertNotNull($certificate->pdf_path);
+        Storage::disk('local')->assertExists((string) $certificate->pdf_path);
+        $this->assertSame(hash('sha256', (string) $first->getContent()), $certificate->pdf_sha256);
+        $this->assertSame(hash_hmac('sha256', (string) $certificate->pdf_sha256, 'test-key'), $certificate->pdf_signature);
+
+        $again = $this->actingAs($user)->get(route('account.certificate.pdf'));
+        $this->assertSame($first->getContent(), $again->getContent());
+
+        config(['certificates.place' => 'Douala']);
+        $this->actingAs($user)->get(route('account.certificate.pdf'))->assertOk();
+        $reissued = $certificate->fresh();
+        $this->assertNotSame($certificate->pdf_path, $reissued?->pdf_path);
+        $this->assertSame($certificate->verify_token, $reissued?->verify_token);
     }
 
     public function test_the_pdf_is_private_to_its_member(): void

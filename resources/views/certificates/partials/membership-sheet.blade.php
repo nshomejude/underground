@@ -66,6 +66,7 @@
             </div>
         @endif
 
+        @unless ($honor)<img class="fxc-cartouche-art" style="top: {{ $y['cart'] }}mm" src="{{ $art['cartouche'] }}" alt="">@endunless
         <div class="fxc-cartouche" style="top: {{ $y['cart'] }}mm">
             <div class="fxc-holder" style="font-size: {{ $nameSize }}pt">{{ mb_strtoupper($holder) }}</div>
             <div class="fxc-holder-sub">&#8212;&#8212; RAISON SOCIALE · LEGAL NAME &#8212;&#8212;</div>
