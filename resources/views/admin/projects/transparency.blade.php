@@ -24,6 +24,32 @@
         <x-admin.stat-card label="Spent" :value="$money($funding['spent_minor'])" icon="clock" />
     </div>
 
+    @php $lines = fn (string $f) => old($f, \Interfaces\Http\Projects\AdminRules::toLines($f, $project->{$f})); @endphp
+    <form method="POST" action="{{ $r('programme') }}" class="{{ $card }} mb-6" id="programme-content">
+        @csrf
+        <h2 class="text-sm font-semibold text-cream">{{ __('programmes.admin.title') }}</h2>
+        <p class="text-xs text-muted">{{ __('programmes.admin.help') }}</p>
+        <div class="grid gap-4 lg:grid-cols-3">
+            <label class="text-xs text-muted lg:col-span-3">{{ __('programmes.admin.tagline') }}<input class="{{ $input }}" name="tagline" value="{{ old('tagline', $project->tagline) }}" maxlength="255"></label>
+            <label class="text-xs text-muted">{{ __('programmes.admin.launch_date') }}<input class="{{ $input }}" type="date" name="launch_date" value="{{ old('launch_date', $project->launch_date?->toDateString()) }}"></label>
+            <label class="text-xs text-muted">{{ __('programmes.admin.duration') }}<input class="{{ $input }}" name="duration" value="{{ old('duration', $project->duration) }}"></label>
+            <label class="text-xs text-muted">{{ __('programmes.admin.zone') }}<input class="{{ $input }}" name="zone" value="{{ old('zone', $project->zone) }}"></label>
+            <label class="text-xs text-muted">{{ __('programmes.admin.target_audience') }}<input class="{{ $input }}" name="target_audience" value="{{ old('target_audience', $project->target_audience) }}"></label>
+            <label class="text-xs text-muted">{{ __('programmes.admin.contact_email') }}<input class="{{ $input }}" type="email" name="contact_email" value="{{ old('contact_email', $project->contact_email) }}"></label>
+            <label class="text-xs text-muted">{{ __('programmes.admin.brochure_path') }}<input class="{{ $input }}" name="brochure_path" value="{{ old('brochure_path', $project->brochure_path) }}" placeholder="/storage/…pdf"></label>
+            <label class="text-xs text-muted">{{ __('programmes.admin.video_url') }}<input class="{{ $input }}" type="url" name="video_url" value="{{ old('video_url', $project->video_url) }}" placeholder="https://www.youtube.com/embed/…"></label>
+            <label class="text-xs text-muted">{{ __('programmes.admin.video_poster') }}<input class="{{ $input }}" name="video_poster" value="{{ old('video_poster', $project->video_poster) }}"></label>
+        </div>
+        <div class="grid gap-4 lg:grid-cols-2">
+            @foreach (\Interfaces\Http\Projects\AdminRules::PROGRAMME_LISTS as $list => $cols)
+                <label class="text-xs text-muted">{{ __('programmes.admin.'.$list) }} <span class="font-mono">({{ implode(' | ', $cols) }})</span>
+                    <textarea class="{{ $input }} font-mono" name="{{ $list }}" rows="5">{{ $lines($list) }}</textarea>
+                </label>
+            @endforeach
+        </div>
+        <x-button variant="primary" type="submit">{{ __('programmes.admin.save') }}</x-button>
+    </form>
+
     <div class="grid gap-6 lg:grid-cols-2">
         <form method="POST" action="{{ $r('funding') }}" class="{{ $card }}">
             @csrf

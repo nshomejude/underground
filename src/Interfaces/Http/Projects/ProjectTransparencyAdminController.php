@@ -16,6 +16,7 @@ use Application\Projects\Commands\RecordBeneficiaries;
 use Application\Projects\Commands\RecordKpiReading;
 use Application\Projects\Commands\RecordManualContribution;
 use Application\Projects\Commands\RecordProjectExpense;
+use Application\Projects\Commands\UpdateProgrammeContent;
 use Application\Projects\Commands\UpdateProjectFunding;
 use Application\Projects\Queries\GetProjectAdminView;
 use Domain\Shared\Exceptions\RuleViolation;
@@ -50,6 +51,16 @@ final class ProjectTransparencyAdminController extends Controller
             $d['currency'] ?? (string) config('projects.currency', 'XAF'), $d['start_date'] ?? null, $d['end_date'] ?? null,
             $d['region'] ?? null, $d['summary'] ?? null, $request->boolean('is_public'),
         ));
+    }
+
+    public function programme(Request $request, string $project): RedirectResponse
+    {
+        $d = $request->validate(AdminRules::programme());
+        foreach (array_keys(AdminRules::PROGRAMME_LISTS) as $list) {
+            $d[$list] = AdminRules::parseLines($list, $d[$list] ?? null);
+        }
+
+        return $this->run($project, 'Programme content saved.', fn (int $id, int $actor) => new UpdateProgrammeContent($actor, $id, $d));
     }
 
     public function status(Request $request, string $project): RedirectResponse

@@ -50,6 +50,6 @@ final class DirectoryDesignPagesTest extends CompaniesTestCase
         $this->actingAs($this->listedMember('Viewer'))->get(route('companies.index'))->assertOk()
             ->assertSee('Découvrez nos entreprises membres')->assertSee('Membre vérifié');
         $this->get(route('verify.index'))->assertSee('Vérifier une adhésion');
-        $this->get(route('services.digital'))->assertOk()->assertSee('FECAPME Accounting')->assertSee('Portail développeurs');
+        $this->get(route('services.digital'))->assertOk()->assertSee('Services numériques')->assertSee('Annuaire des membres');
     }
 }

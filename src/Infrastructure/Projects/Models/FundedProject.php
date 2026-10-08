@@ -29,6 +29,13 @@ final class FundedProject extends Model
             'is_public' => 'boolean',
             'start_date' => 'immutable_date',
             'end_date' => 'immutable_date',
+            'launch_date' => 'immutable_date',
+            'features' => 'array',
+            'objectives' => 'array',
+            'activities' => 'array',
+            'partners' => 'array',
+            'faq' => 'array',
+            'documents' => 'array',
         ];
     }
 

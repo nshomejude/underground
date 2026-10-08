@@ -25,6 +25,7 @@ Route::middleware('web')->group(function (): void {
         ->name('admin.projects.transparency.')->group(function (): void {
             Route::get('/transparency', [Admin::class, 'show'])->name('show');
             Route::post('/funding', [Admin::class, 'funding'])->name('funding');
+            Route::post('/programme', [Admin::class, 'programme'])->name('programme');
             Route::post('/status', [Admin::class, 'status'])->name('status');
             Route::post('/kpis', [Admin::class, 'defineKpi'])->name('kpis');
             Route::post('/kpis/{kpi}/readings', [Admin::class, 'kpiReading'])->whereNumber('kpi')->name('kpi-readings');

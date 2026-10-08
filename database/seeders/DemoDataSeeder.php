@@ -48,6 +48,9 @@ use Application\Projects\Commands\UpdateProjectFunding;
 use Application\RevenueSharing\Commands\RecordSettlement;
 use Domain\Membership\ValueObjects\MembershipApplicationStatus;
 use Domain\Payments\Gateway\ProviderStatus;
+use Domain\Projects\ProjectStatus;
+use Infrastructure\Projects\Models\FundedProject;
+use Infrastructure\Projects\Models\ProjectBeneficiaryReport;
 use Domain\Shared\ValueObjects\EmailAddress;
 use Domain\Shared\ValueObjects\Slug;
 use Illuminate\Database\Seeder;
@@ -93,6 +96,8 @@ final class DemoDataSeeder extends Seeder
 
             return;
         }
+        $this->programme();
+
         if (User::query()->where('email', self::OWNER_EMAIL)->exists()) {
             $this->command?->info('Demo data already present; nothing to do.');
 
@@ -368,7 +373,7 @@ final class DemoDataSeeder extends Seeder
 
     private function projects(User $admin, User $member, int $companyId): void
     {
-        $projectId = (int) DB::table('projects')->orderBy('id')->value('id');
+        $projectId = (int) DB::table('projects')->where('slug', '!=', self::PROGRAMME_SLUG)->orderBy('id')->value('id');
         if ($projectId === 0) {
             return;
         }
@@ -391,6 +396,78 @@ final class DemoDataSeeder extends Seeder
         $this->bus->dispatch(new RecordKpiReading($admin->id, $kpi, 64, now()->toDateString()));
         $this->bus->dispatch(new RecordBeneficiaries($admin->id, $projectId, 'women_led', 'Women-led businesses trained', 200, 64));
         $this->bus->dispatch(new PublishProjectUpdate($admin->id, $projectId, 'First cohort graduated', 'Sixty-four trainees completed the first module in Douala.'));
+    }
+
+    public const PROGRAMME_SLUG = 'appui-au-financement-des-pme';
+
+    /**
+     * The "Appui au Financement des PME" programme page (/projects/appui-au-financement-des-pme).
+     * Idempotent: runs on every seed, keyed by slug. Documents have no file yet (no download link);
+     * partner entries are text badges (official logos need the partners' permission).
+     */
+    public function programme(): void
+    {
+        $project = FundedProject::query()->firstOrNew(['slug' => self::PROGRAMME_SLUG]);
+        $project->forceFill([
+            'icon' => 'chart-column',
+            'title' => 'Appui au Financement des PME',
+            'sector' => 'Finance & Investissement',
+            'position' => $project->position ?? 0,
+            'summary' => 'Un programme structurant pour faciliter l’accès des PME camerounaises aux financements adaptés et renforcer leurs capacités de préparation, de gestion et de suivi de projets.',
+            'body' => 'Le programme d’Appui au Financement des PME vise à améliorer l’accès des petites et moyennes entreprises camerounaises à des sources de financement locales et internationales, à travers un accompagnement technique, le renforcement des capacités et la mise en relation avec des partenaires financiers.',
+            'status' => $project->exists && $project->status !== ProjectStatus::Draft ? $project->status : ProjectStatus::InProgress,
+            'is_public' => true,
+            'region' => 'National',
+            'start_date' => '2023-03-15',
+            'end_date' => '2028-12-31',
+            'tagline' => 'Accès au financement • Accompagnement • Partenariats',
+            'features' => [
+                ['icon' => 'target', 'title' => 'Accès aux financements', 'text' => 'Faciliter la mise en relation avec des institutions financières'],
+                ['icon' => 'settings', 'title' => 'Renforcement des capacités', 'text' => 'Formation et coaching en montage de projets'],
+                ['icon' => 'handshake', 'title' => 'Partenariats stratégiques', 'text' => 'Collaboration avec des banques, des fonds et des bailleurs'],
+                ['icon' => 'chart-column', 'title' => 'Suivi et impact', 'text' => 'Suivi des projets financés et mesure des résultats'],
+            ],
+            'objectives' => [
+                ['icon' => 'target', 'title' => 'Améliorer l’accès au crédit des PME'],
+                ['icon' => 'settings', 'title' => 'Renforcer les capacités de montage et de gestion de projets'],
+                ['icon' => 'lightbulb', 'title' => 'Promouvoir des instruments de financement innovants (digital, vert, etc.)'],
+            ],
+            'activities' => [
+                ['icon' => 'presentation', 'title' => 'Sessions de formation et ateliers sur le financement', 'text' => 'Renforcement des capacités des dirigeants de PME.'],
+                ['icon' => 'handshake', 'title' => 'Mise en relation avec des institutions financières', 'text' => 'Forums, rencontres B2B et plateformes de mise en relation.'],
+                ['icon' => 'file-text', 'title' => 'Appui à la préparation de dossiers de financement', 'text' => 'Assistance technique et revue des plans d’affaires.'],
+                ['icon' => 'chart-column', 'title' => 'Suivi des projets financés', 'text' => 'Accompagnement post-financement et évaluation d’impact.'],
+            ],
+            'partners' => [
+                ['name' => 'BICEC', 'logo' => '', 'url' => 'https://www.bicec.com'],
+                ['name' => 'AFD', 'logo' => '', 'url' => 'https://www.afd.fr'],
+                ['name' => 'BAD', 'logo' => '', 'url' => 'https://www.afdb.org'],
+                ['name' => 'IFC', 'logo' => '', 'url' => 'https://www.ifc.org'],
+                ['name' => 'PROPARCO', 'logo' => '', 'url' => 'https://www.proparco.fr'],
+            ],
+            'faq' => [
+                ['question' => 'Qui peut postuler au programme ?', 'answer' => 'Les PME camerounaises, membres ou non de la FECAPME, porteuses d’un projet de développement.'],
+                ['question' => 'Le programme accorde-t-il directement des prêts ?', 'answer' => 'Non : il prépare les dossiers et met les PME en relation avec des institutions financières partenaires.'],
+            ],
+            'documents' => [
+                ['title' => 'Note de cadrage du programme', 'url' => '', 'type' => 'PDF', 'size' => ''],
+                ['title' => 'Guide du porteur de projet', 'url' => '', 'type' => 'PDF', 'size' => ''],
+                ['title' => 'Formulaire de demande de soutien', 'url' => '', 'type' => 'PDF', 'size' => ''],
+            ],
+            'video_url' => null,
+            'video_poster' => '/images/fx/programmes/programme-video.webp',
+            'brochure_path' => null,
+            'launch_date' => '2023-03-15',
+            'duration' => '2023 – 2028',
+            'zone' => 'National',
+            'target_audience' => 'PME membres et non membres',
+            'contact_email' => 'programmes@fecapme.cm',
+        ])->save();
+
+        ProjectBeneficiaryReport::query()->updateOrCreate(
+            ['project_id' => $project->id, 'category' => 'smes', 'label' => ''],
+            ['planned' => 500, 'actual' => 120],
+        );
     }
 
     private function accounting(User $admin): void
