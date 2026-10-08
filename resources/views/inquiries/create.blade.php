@@ -177,7 +177,7 @@
                         @if ($errors->has('brief')) aria-invalid="true" aria-describedby="brief-error" @endif
                         class="border border-border bg-surface px-4 py-3 text-sm text-cream placeholder:text-muted focus:border-gold focus:outline-none focus:ring-1 focus:ring-gold"
                         placeholder="{{ __('pages.inquiries.f_brief_ph') }}"
-                    >{{ old('brief') }}</textarea>
+                    >{{ old('brief', is_string(request()->query('programme')) ? __('programmes.apply_brief', ['programme' => \Illuminate\Support\Str::limit(request()->query('programme'), 150)]) : '') }}</textarea>
                     @error('brief')
                         <p id="brief-error" class="text-xs text-danger">{{ $message }}</p>
                     @enderror
