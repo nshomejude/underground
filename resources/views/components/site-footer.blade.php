@@ -1,88 +1,75 @@
 @php
     $siteSetting = app(\Domain\Content\Repositories\SiteSettingRepository::class)->current();
+    $socials = \App\View\SocialLinks::from($siteSetting->socialLinks ?? []);
+    $org = config('seo.organization');
+    $url = static fn (string $name): ?string => \App\View\PublicNavigation::url($name);
 
-    $navGroups = [
-        'Company' => [
-            'About' => route('about'),
-            'Team' => route('team'),
-            'Careers' => route('careers'),
-            'Partners' => route('partners'),
-            'Contact' => route('contact'),
-        ],
-        'What We Do' => [
-            'Capabilities' => route('capabilities.index'),
-            'Expertise' => route('sectors.index'),
-            'Global Reach' => route('global-reach'),
-            'Portfolio' => route('portfolio'),
-            'Projects' => route('projects'),
-        ],
-        'Resources' => [
-            'Insights' => route('insights.index'),
-            'Events' => route('events'),
-            'Terms' => route('terms'),
-            'Privacy' => route('privacy'),
-        ],
+    // Footer columns: each link resolves to a registered route or is dropped.
+    $groups = [
+        'about' => ['who' => 'about', 'executive' => 'team', 'partners' => 'partners', 'collaboration' => 'collaboration', 'careers' => 'careers'],
+        'membership' => ['why_join' => 'membership.index', 'cards' => 'membership.cards', 'track' => 'membership.track', 'benefits' => 'benefits.index', 'companies' => 'network.index'],
+        'programmes' => ['capabilities' => 'capabilities.index', 'sectors' => 'sectors.index', 'engagement' => 'engagement-models.index', 'projects' => 'projects', 'impact' => 'portfolio', 'investments' => 'investments.index'],
+        'news' => ['insights' => 'insights.index', 'events' => 'events', 'global_reach' => 'global-reach', 'transparency' => 'transparency', 'petitions' => 'petitions.index', 'developers' => 'developers'],
     ];
-    // Member programmes (ERP): shown when the context is installed; members-only pages send guests to login.
-    foreach (['Transparency' => 'transparency', 'Petitions' => 'petitions.index', 'Investments' => 'investments.index', 'Member benefits' => 'benefits.index'] as $label => $name) {
-        if (\Illuminate\Support\Facades\Route::has($name)) {
-            $navGroups['Resources'][$label] = route($name);
-        }
-    }
 @endphp
 
-<footer class="border-t border-border bg-ink pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0">
-    <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4 lg:gap-12">
-            <div class="col-span-2 flex flex-col items-start gap-4 lg:col-span-1">
-                <x-seal :size="84" />
-                <x-brand-mark />
-                <p class="max-w-xs text-sm leading-relaxed text-body">
-                    A global network delivering discreet, high-conviction execution across sectors and borders.
-                </p>
-                <ul class="flex flex-col gap-1.5 text-sm text-body">
-                    <li><a href="mailto:info@fecapme.example" class="transition-colors hover:text-gold">info@fecapme.example</a></li>
-                    <li><a href="tel:+15715089170" class="transition-colors hover:text-gold">+1-571-508-9170</a></li>
-                    <li class="text-muted">Washington, DC &middot; Douala &middot; Abidjan &middot; Lagos &middot; Paris</li>
+<footer class="fx fx-footer fx-on-dark">
+    <div class="fx-footer__rule" aria-hidden="true"></div>
+    <div class="fx-container fx-footer__grid">
+        <div class="fx-footer__brand">
+            <a href="{{ url('/') }}" class="fx-brand fx-brand--on-dark" aria-label="{{ __('shell.home_link') }}">
+                <img src="{{ asset('images/brand/fecapme-emblem-128.png') }}" alt="" width="72" height="72" class="fx-brand__emblem" loading="lazy">
+                <span class="fx-brand__text">
+                    <span class="fx-brand__name">FECAPME</span>
+                    <span class="fx-brand__federation">{{ __('shell.federation_short') }}</span>
+                </span>
+            </a>
+            <p class="fx-footer__about">{{ __('shell.footer.about') }}</p>
+            <x-seal :size="72" class="fx-footer__seal" />
+            @if ($socials)
+                <ul class="fx-footer__socials" role="list" aria-label="{{ __('shell.socials') }}">
+                    @foreach ($socials as $social)
+                        <li><a href="{{ $social['url'] }}" rel="noopener" target="_blank" aria-label="{{ $social['label'] }}"><x-icon :name="$social['icon']" class="fx-icon" /></a></li>
+                    @endforeach
                 </ul>
-            </div>
-
-            @foreach ($navGroups as $group => $links)
-                <nav aria-label="{{ $group }}">
-                    <h2 class="text-[10px] font-semibold uppercase tracking-[0.25em] text-muted">{{ $group }}</h2>
-                    <ul class="mt-4 space-y-2.5">
-                        @foreach ($links as $label => $href)
-                            <li>
-                                <a href="{{ $href }}" class="text-sm text-body transition-colors hover:text-gold">{{ $label }}</a>
-                            </li>
-                        @endforeach
-                    </ul>
-                </nav>
-            @endforeach
+            @endif
         </div>
 
-        @if (! empty($siteSetting->socialLinks))
-            <nav aria-label="Social" class="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-t border-border pt-8 sm:justify-start">
-                @foreach ($siteSetting->socialLinks as $social)
-                    <a href="{{ $social['url'] }}" class="text-xs font-semibold uppercase tracking-widest text-body transition-colors hover:text-gold" rel="noopener" target="_blank">
-                        {{ $social['label'] }}
-                    </a>
-                @endforeach
+        @foreach ($groups as $group => $links)
+            <nav class="fx-footer__col" aria-label="{{ __('shell.nav.'.$group) }}">
+                <h2 class="fx-footer__title">{{ __('shell.nav.'.$group) }}</h2>
+                <ul role="list">
+                    @foreach ($links as $key => $route)
+                        @if ($href = $url($route))
+                            <li><a href="{{ $href }}">{{ __('shell.links.'.$key) }}</a></li>
+                        @endif
+                    @endforeach
+                </ul>
             </nav>
-        @endif
+        @endforeach
 
-        <div class="mt-12 flex flex-col items-center gap-2 border-t border-border pt-6 text-center sm:flex-row sm:justify-between sm:text-left">
-            <p class="text-[11px] uppercase tracking-widest text-muted">
-                &copy; {{ now()->year }} {{ config('app.legal_name') }}. All rights reserved.
-            </p>
-            <div class="flex flex-col items-center gap-1 sm:items-end">
+        <div class="fx-footer__col fx-footer__contact">
+            <h2 class="fx-footer__title">{{ __('shell.footer.contact') }}</h2>
+            <ul role="list">
+                <li><x-icon name="mail" class="fx-icon" /><a href="mailto:{{ $org['email'] }}">{{ $org['email'] }}</a></li>
+                <li><x-icon name="phone" class="fx-icon" /><a href="tel:{{ preg_replace('/[^+0-9]/', '', $org['telephone']) }}">{{ $org['telephone'] }}</a></li>
+                <li><x-icon name="map-pin" class="fx-icon" /><span>{{ $org['city'] }}</span></li>
+            </ul>
+            <x-fx.button variant="on-dark" size="sm" icon="message-square" :href="route('contact')">{{ __('shell.footer.newsletter_cta') }}</x-fx.button>
+        </div>
+    </div>
+
+    <div class="fx-footer__bottom">
+        <div class="fx-container fx-footer__bottom-inner">
+            <p>&copy; {{ now()->year }} {{ config('app.legal_name') }}. {{ __('shell.footer.rights') }}</p>
+            <ul role="list" class="fx-footer__legal">
+                <li><a href="{{ route('terms') }}">{{ __('shell.links.terms') }}</a></li>
+                <li><a href="{{ route('privacy') }}">{{ __('shell.links.privacy') }}</a></li>
                 @if ($siteSetting->footerNote)
-                    <p class="text-[11px] uppercase tracking-widest text-muted">{{ $siteSetting->footerNote }}</p>
+                    <li>{{ $siteSetting->footerNote }}</li>
                 @endif
-                <p class="text-[11px] uppercase tracking-widest text-muted">
-                    Powered by <a href="https://opesware.com" class="text-body transition-colors hover:text-gold" rel="noopener" target="_blank">opesware.com</a>
-                </p>
-            </div>
+                <li>{{ __('shell.footer.powered') }} <a href="https://opesware.com" rel="noopener" target="_blank">opesware.com</a></li>
+            </ul>
         </div>
     </div>
 </footer>

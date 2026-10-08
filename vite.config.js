@@ -1,26 +1,21 @@
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
-import { bunny } from 'laravel-vite-plugin/fonts';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
     plugins: [
         laravel({
+            // Design system: fonts are self-hosted via @fontsource-variable
+            // (imported by resources/css/fx/base.css), no external font CDN.
             input: [
                 'resources/css/app.css',
                 'resources/js/app.js',
+                'resources/css/fx/base.css',
+                'resources/css/fx/shell.css',
                 'resources/css/fx/documents.css',
                 'resources/css/fx/pages.css',
             ],
             refresh: true,
-            fonts: [
-                bunny('Instrument Sans', {
-                    weights: [400, 500, 600],
-                }),
-                bunny('Playfair Display', {
-                    weights: [600, 700, 800],
-                }),
-            ],
         }),
         tailwindcss(),
     ],

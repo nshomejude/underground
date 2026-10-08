@@ -9,3 +9,8 @@ All INTERIM - replace with licensed photography. Cropped from the 05_Public_Webs
 - pagode-douala.webp - Public_Website_Navigation_and_Responsive_System mega menu
 - mont-cameroun.webp - Public_Website_Navigation_and_Responsive_System mobile drawer
 - renforcement-capacites.webp, femmes-entrepreneures.webp - Homepage_Full_Long_Page programmes row
+| File | Source | Status |
+|---|---|---|
+| public/images/fx/shell/monument-reunification.webp | Crop of mockup 05_Public_Website/Homepage_Landing_Page_Variant_01.png (hero) | INTERIM — replace with licensed photography |
+| public/images/fx/shell/pagode-douala.webp | Crop of mockup 05_Public_Website/Public_Website_Navigation_and_Responsive_System.png (mega menu card) | INTERIM — replace with licensed photography |
+| public/images/fx/shell/mont-cameroun.webp | Crop of mockup 05_Public_Website/Public_Website_Navigation_and_Responsive_System.png (mobile drawer art) | INTERIM — replace with licensed photography |
