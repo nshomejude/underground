@@ -3,7 +3,19 @@
     'eyebrow' => 'Admin',
     'description' => null,
     'maxWidth' => 'max-w-7xl',
+    // Dashboard renders its own page heading; every other page keeps the shared one.
+    'bare' => false,
 ])
+
+@php
+    $overview = app(\App\Services\Admin\AdminOverview::class);
+    $badges = $overview->badges();
+    $notificationCount = array_sum($badges);
+    $user = auth()->user();
+    $isFinance = $user !== null && \Illuminate\Support\Facades\Gate::forUser($user)->allows('finance');
+    $navLabel = static fn (string $key): string => \Illuminate\Support\Facades\Lang::has("admin.nav.$key") ? __("admin.nav.$key") : $key;
+    $version = (string) config('app.version', '1.0.0');
+@endphp
 
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -12,16 +24,18 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
 
         <title>{{ $title ? $title . ' — Admin — ' . config('app.name', 'FECAPME') : 'Admin — ' . config('app.name', 'FECAPME') }}</title>
+        <link rel="icon" href="{{ asset('images/brand/favicon.ico') }}">
 
-        {{-- Blocking, pre-paint: apply a previously-saved theme choice
-             before first render so switching themes never flashes the
-             other one. Admin-only — the public site has no such script
-             and always renders its fixed dark brand palette. --}}
+        {{-- Blocking, pre-paint: apply the saved theme / collapsed sidebar
+             before first render so neither ever flashes. --}}
         <script>
             (function () {
                 try {
-                    if (localStorage.getItem('admin-theme') === 'light') {
-                        document.documentElement.setAttribute('data-theme', 'light');
+                    if (localStorage.getItem('fx-admin-theme') === 'dark') {
+                        document.documentElement.setAttribute('data-admin-theme', 'dark');
+                    }
+                    if (localStorage.getItem('fx-admin-collapsed') === '1') {
+                        document.documentElement.setAttribute('data-admin-collapsed', '1');
                     }
                 } catch (e) {}
             })();
@@ -29,129 +43,153 @@
 
         @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
             @fonts
-            @vite(['resources/css/app.css', 'resources/js/app.js'])
+            @vite(['resources/css/app.css', 'resources/css/fx/admin.css', 'resources/js/app.js'])
         @endif
     </head>
-    <body class="min-h-screen bg-ink font-sans text-sm text-body antialiased">
-        <div class="flex min-h-screen">
-            {{-- Desktop sidebar --}}
-            <aside class="sticky top-0 hidden h-screen w-60 shrink-0 flex-col overflow-y-auto bg-surface lg:flex">
-                <a href="{{ route('admin.index') }}" class="flex items-center gap-2.5 px-4 py-4">
-                    <x-brand-mark :compact="true" />
-                </a>
+    <body class="fx-admin min-h-screen font-sans text-sm antialiased">
+        <a href="#fx-admin-main" class="fx-admin-skip">{{ __('Skip to content') }}</a>
 
-                <div class="flex-1 overflow-y-auto px-2.5 py-2">
+        <div class="fx-admin-frame">
+            {{-- Sidebar (desktop: fixed column; mobile: off-canvas drawer) --}}
+            <div class="fx-admin-drawer__scrim" aria-hidden="true"></div>
+
+            <aside class="fx-admin-sidebar" id="fx-admin-sidebar" aria-label="{{ __('admin.administration') }}">
+                <div class="fx-admin-sidebar__brand">
+                    <a href="{{ route('admin.index') }}" class="fx-admin-brand">
+                        <img src="{{ asset('images/brand/fecapme-emblem-128.webp') }}" alt="" width="56" height="56" class="fx-admin-brand__emblem">
+                        <span class="fx-admin-brand__text">
+                            <span class="fx-admin-brand__name">FECAPME</span>
+                            <span class="fx-admin-brand__federation">{{ __('admin.federation') }}</span>
+                        </span>
+                    </a>
+                    <button type="button" data-fx-admin-close class="fx-admin-iconbtn fx-admin-sidebar__close" aria-label="{{ __('admin.close_menu') }}">
+                        <x-icon name="x" class="h-4 w-4" />
+                    </button>
+                </div>
+
+                <div class="fx-admin-sidebar__scroll">
                     <x-admin.sidebar-nav />
                 </div>
 
-                <div class="flex flex-col gap-0.5 border-t border-hairline px-2.5 py-3">
-                    <a href="{{ url('/') }}" class="flex items-center gap-2.5 rounded-adm px-2.5 py-1.5 text-[13px] font-medium text-muted transition-colors hover:bg-surface-raised hover:text-cream">
-                        <x-icon name="arrow-right" class="h-3.5 w-3.5 shrink-0 rotate-180" />
-                        View Site
-                    </a>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" class="flex w-full items-center gap-2.5 rounded-adm px-2.5 py-1.5 text-left text-[13px] font-medium text-muted transition-colors hover:bg-surface-raised hover:text-cream">
-                            <x-icon name="x" class="h-3.5 w-3.5 shrink-0" />
-                            Log Out
-                        </button>
-                    </form>
+                <div class="fx-admin-sidebar__foot">
+                    <img src="{{ asset('images/fx/admin/sidebar-monument.webp') }}" alt="" class="fx-admin-sidebar__monument" loading="lazy">
+                    <div class="fx-admin-sidebar__version">
+                        <span class="fx-admin-sidebar__version-name">FECAPME</span>
+                        <span>{{ __('admin.administration') }}</span>
+                        <span class="fx-admin-sidebar__version-num">v{{ $version }}</span>
+                    </div>
                 </div>
             </aside>
 
-            {{-- Mobile off-canvas sidebar --}}
-            <div id="admin-sidebar" data-drawer class="fixed inset-0 z-50 hidden lg:hidden" aria-hidden="true">
-                <div data-drawer-close class="absolute inset-0 bg-ink/80"></div>
-
-                <div class="absolute inset-y-0 left-0 flex w-full max-w-xs flex-col overflow-y-auto bg-surface shadow-adm-md">
-                    <div class="flex items-center justify-between px-4 py-4">
-                        <x-brand-mark :compact="true" />
-                        <button type="button" data-drawer-close aria-label="Close menu" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-adm border border-hairline text-body hover:border-gold hover:text-gold">
-                            <x-icon name="x" class="h-3.5 w-3.5" />
-                        </button>
-                    </div>
-
-                    <div class="flex-1 px-2.5 py-2">
-                        <x-admin.sidebar-nav />
-                    </div>
-
-                    <div class="flex flex-col gap-0.5 border-t border-hairline px-2.5 py-3">
-                        <a href="{{ url('/') }}" class="flex items-center gap-2.5 rounded-adm px-2.5 py-1.5 text-[13px] font-medium text-muted transition-colors hover:bg-surface-raised hover:text-cream">
-                            <x-icon name="arrow-right" class="h-3.5 w-3.5 shrink-0 rotate-180" />
-                            View Site
-                        </a>
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <button type="submit" class="flex w-full items-center gap-2.5 rounded-adm px-2.5 py-1.5 text-left text-[13px] font-medium text-muted transition-colors hover:bg-surface-raised hover:text-cream">
-                                <x-icon name="x" class="h-3.5 w-3.5 shrink-0" />
-                                Log Out
-                            </button>
-                        </form>
-                    </div>
-                </div>
-            </div>
-
             {{-- Main column --}}
-            <div class="flex min-w-0 flex-1 flex-col">
-                <header class="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-4 bg-ink/90 px-4 shadow-[0_1px_0_var(--color-hairline)] backdrop-blur sm:px-6 lg:px-8">
+            <div class="fx-admin-main">
+                <header class="fx-admin-topbar">
                     <button
                         type="button"
-                        data-drawer-toggle="admin-sidebar"
-                        aria-label="Open admin menu"
+                        data-fx-admin-menu
+                        aria-label="{{ __('admin.open_menu') }}"
                         aria-expanded="false"
-                        aria-controls="admin-sidebar"
-                        class="flex h-8 w-8 shrink-0 items-center justify-center rounded-adm border border-hairline text-body lg:hidden"
+                        aria-controls="fx-admin-sidebar"
+                        class="fx-admin-iconbtn"
                     >
-                        <x-icon name="menu" class="h-4 w-4" />
+                        <x-icon name="menu" class="h-5 w-5" />
                     </button>
 
-                    <x-brand-mark :compact="true" class="lg:hidden" />
+                    @if (Route::has('admin.companies.index'))
+                        <form method="GET" action="{{ route('admin.companies.index') }}" role="search" class="fx-admin-search">
+                            <label for="fx-admin-search" class="sr-only">{{ __('admin.search_label') }}</label>
+                            <x-icon name="search" class="fx-admin-search__icon" />
+                            <input id="fx-admin-search" type="search" name="q" value="{{ request()->routeIs('admin.companies.index') ? request('q') : '' }}" placeholder="{{ __('admin.search_placeholder') }}" autocomplete="off">
+                        </form>
+                    @else
+                        <div class="fx-admin-search fx-admin-search--spacer"></div>
+                    @endif
 
-                    <nav aria-label="Breadcrumb" class="hidden items-center gap-1.5 text-[13px] text-muted lg:flex">
-                        <span>{{ $eyebrow }}</span>
-                        @if ($title)
-                            <x-icon name="chevron-right" class="h-3 w-3 shrink-0" />
-                            <span class="font-medium text-cream">{{ $title }}</span>
-                        @endif
-                    </nav>
+                    <div class="fx-admin-topbar__tools">
+                        <span class="fx-admin-locale" title="{{ app()->getLocale() }}">
+                            <svg viewBox="0 0 30 30" class="fx-admin-locale__flag" aria-hidden="true">
+                                <clipPath id="fx-flag-clip"><circle cx="15" cy="15" r="15" /></clipPath>
+                                <g clip-path="url(#fx-flag-clip)">
+                                    <rect width="10" height="30" fill="#007A5E" /><rect x="10" width="10" height="30" fill="#CE1126" /><rect x="20" width="10" height="30" fill="#FCD116" />
+                                    <path d="M15 11.2l1 3h3.1l-2.5 1.8 1 3-2.6-1.9-2.6 1.9 1-3-2.5-1.8H14z" fill="#FCD116" />
+                                </g>
+                            </svg>
+                            <span>{{ strtoupper(substr(app()->getLocale(), 0, 2)) }}</span>
+                        </span>
 
-                    <div class="ml-auto flex items-center gap-2">
-                        <button
-                            type="button"
-                            data-theme-toggle
-                            aria-label="Toggle light and dark mode"
-                            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-adm text-muted transition-colors hover:bg-surface-raised hover:text-cream"
-                        >
-                            <x-icon name="sun" class="h-4 w-4" data-theme-icon="light" />
-                            <x-icon name="moon" class="hidden h-4 w-4" data-theme-icon="dark" />
+                        <details class="fx-admin-pop">
+                            <summary class="fx-admin-iconbtn" aria-label="{{ __('admin.notifications') }}">
+                                <x-icon name="bell" class="h-5 w-5" />
+                                @if ($notificationCount > 0)
+                                    <span class="fx-admin-count">{{ $notificationCount > 99 ? '99+' : $notificationCount }}</span>
+                                @endif
+                            </summary>
+                            <div class="fx-admin-pop__panel">
+                                <p class="fx-admin-pop__title">{{ __('admin.notifications') }}</p>
+                                @forelse ($badges as $route => $count)
+                                    <a href="{{ route($route) }}" class="fx-admin-pop__item">
+                                        <span>{{ $navLabel($route === 'admin.applications.index' ? 'Applications' : 'Inquiries') }}</span>
+                                        <span class="fx-admin-nav__badge">{{ $count }}</span>
+                                    </a>
+                                @empty
+                                    <p class="fx-admin-pop__empty">{{ __('admin.notifications_empty') }}</p>
+                                @endforelse
+                            </div>
+                        </details>
+
+                        <button type="button" data-fx-admin-fullscreen class="fx-admin-iconbtn fx-admin-hide-sm" aria-label="{{ __('admin.fullscreen') }}">
+                            <x-icon name="maximize" class="h-5 w-5" />
+                        </button>
+
+                        <button type="button" data-fx-admin-theme class="fx-admin-iconbtn fx-admin-hide-sm" aria-label="{{ __('admin.theme') }}">
+                            <x-icon name="moon" class="h-5 w-5" data-fx-theme-icon="light" />
+                            <x-icon name="sun" class="hidden h-5 w-5" data-fx-theme-icon="dark" />
                         </button>
 
                         @auth
-                            <span class="hidden items-center gap-2 border-l border-hairline pl-3 sm:flex">
-                                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gold/15 text-[11px] font-semibold uppercase text-gold">
-                                    {{ Str::of(auth()->user()->name)->substr(0, 1) }}
-                                </span>
-                                <span class="flex flex-col leading-tight">
-                                    <span class="text-[13px] font-medium text-cream">{{ auth()->user()->name }}</span>
-                                    <span class="text-[11px] text-muted">Staff Admin</span>
-                                </span>
-                            </span>
+                            <details class="fx-admin-pop fx-admin-user">
+                                <summary class="fx-admin-user__summary">
+                                    <span class="fx-admin-user__avatar" aria-hidden="true">
+                                        <x-icon name="user" class="h-6 w-6" />
+                                    </span>
+                                    <span class="fx-admin-user__text">
+                                        <span class="fx-admin-user__name">{{ $user->name }}</span>
+                                        <span class="fx-admin-user__role">{{ $isFinance ? __('admin.role_finance') : __('admin.role_admin') }}</span>
+                                    </span>
+                                    <x-icon name="chevron-down" class="h-4 w-4 shrink-0" />
+                                </summary>
+                                <div class="fx-admin-pop__panel fx-admin-pop__panel--right">
+                                    @if (Route::has('account.show'))
+                                        <a href="{{ route('account.show') }}" class="fx-admin-pop__item"><x-icon name="user" class="h-4 w-4" /><span>{{ $user->email }}</span></a>
+                                    @endif
+                                    <a href="{{ url('/') }}" class="fx-admin-pop__item"><x-icon name="arrow-left" class="h-4 w-4" /><span>{{ __('admin.view_site') }}</span></a>
+                                    <form method="POST" action="{{ route('logout') }}">
+                                        @csrf
+                                        <button type="submit" class="fx-admin-pop__item"><x-icon name="log-out" class="h-4 w-4" /><span>{{ __('admin.logout') }}</span></button>
+                                    </form>
+                                </div>
+                            </details>
                         @endauth
                     </div>
                 </header>
 
-                <main class="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-                    <div class="mx-auto flex w-full {{ $maxWidth }} flex-col gap-6">
-                        @if ($title)
-                            <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                <main id="fx-admin-main" class="fx-admin-content">
+                    <div class="mx-auto flex w-full {{ $bare ? 'fx-admin-wide' : $maxWidth }} flex-col gap-6">
+                        @if ($title && ! $bare)
+                            <nav aria-label="Breadcrumb" class="fx-admin-crumbs">
+                                <a href="{{ route('admin.index') }}">{{ __('admin.breadcrumb_root') }}</a>
+                                <x-icon name="chevron-right" class="h-3 w-3 shrink-0" />
+                                <span>{{ $eyebrow }}</span>
+                            </nav>
+                            <div class="fx-admin-pagehead">
                                 <div class="flex flex-col gap-1">
-                                    <h1 class="text-xl font-semibold tracking-tight text-cream sm:text-2xl">{{ $title }}</h1>
+                                    <h1 class="fx-admin-title">{{ $title }}</h1>
                                     @if ($description)
-                                        <p class="text-sm text-muted">{{ $description }}</p>
+                                        <p class="fx-admin-subtitle">{{ $description }}</p>
                                     @endif
                                 </div>
                                 @isset($actions)
-                                    <div class="flex shrink-0 items-center gap-3">
+                                    <div class="flex shrink-0 flex-wrap items-center gap-3">
                                         {{ $actions }}
                                     </div>
                                 @endisset
@@ -159,15 +197,15 @@
                         @endif
 
                         @if (session('status'))
-                            <div class="flex items-center gap-3 rounded-adm border border-success/25 bg-success/10 px-4 py-3 text-sm text-success">
+                            <div class="fx-admin-flash fx-admin-flash--ok" role="status">
                                 <x-icon name="check-circle" class="h-4 w-4 shrink-0" />
                                 {{ session('status') }}
                             </div>
                         @endif
 
                         @if (session('error'))
-                            <div class="flex items-center gap-3 rounded-adm border border-danger/25 bg-danger/10 px-4 py-3 text-sm text-danger">
-                                <x-icon name="flag" class="h-4 w-4 shrink-0" />
+                            <div class="fx-admin-flash fx-admin-flash--error" role="alert">
+                                <x-icon name="triangle-alert" class="h-4 w-4 shrink-0" />
                                 {{ session('error') }}
                             </div>
                         @endif
@@ -177,5 +215,68 @@
                 </main>
             </div>
         </div>
+
+        <script>
+            (function () {
+                var root = document.documentElement;
+                var sidebar = document.getElementById('fx-admin-sidebar');
+                var menu = document.querySelector('[data-fx-admin-menu]');
+                var desktop = window.matchMedia('(min-width: 1024px)');
+                var store = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
+
+                var setOpen = function (open) {
+                    root.toggleAttribute('data-admin-drawer', open);
+                    menu.setAttribute('aria-expanded', open ? 'true' : 'false');
+                    if (open) { sidebar.querySelector('a, button')?.focus(); }
+                };
+
+                menu.addEventListener('click', function () {
+                    if (desktop.matches) {
+                        var collapsed = !root.hasAttribute('data-admin-collapsed');
+                        root.toggleAttribute('data-admin-collapsed', collapsed);
+                        store('fx-admin-collapsed', collapsed ? '1' : '0');
+                        menu.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+                    } else {
+                        setOpen(!root.hasAttribute('data-admin-drawer'));
+                    }
+                });
+                document.querySelectorAll('[data-fx-admin-close], .fx-admin-drawer__scrim').forEach(function (el) {
+                    el.addEventListener('click', function () { setOpen(false); menu.focus(); });
+                });
+                document.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape' && root.hasAttribute('data-admin-drawer')) { setOpen(false); menu.focus(); }
+                });
+
+                var fs = document.querySelector('[data-fx-admin-fullscreen]');
+                if (fs) {
+                    fs.addEventListener('click', function () {
+                        if (document.fullscreenElement) { document.exitFullscreen(); } else if (root.requestFullscreen) { root.requestFullscreen(); }
+                    });
+                }
+
+                var theme = document.querySelector('[data-fx-admin-theme]');
+                var syncTheme = function () {
+                    var dark = root.getAttribute('data-admin-theme') === 'dark';
+                    theme.querySelector('[data-fx-theme-icon="light"]').classList.toggle('hidden', dark);
+                    theme.querySelector('[data-fx-theme-icon="dark"]').classList.toggle('hidden', !dark);
+                };
+                if (theme) {
+                    syncTheme();
+                    theme.addEventListener('click', function () {
+                        var dark = root.getAttribute('data-admin-theme') !== 'dark';
+                        if (dark) { root.setAttribute('data-admin-theme', 'dark'); } else { root.removeAttribute('data-admin-theme'); }
+                        store('fx-admin-theme', dark ? 'dark' : 'light');
+                        syncTheme();
+                    });
+                }
+
+                // Close popovers when clicking elsewhere.
+                document.addEventListener('click', function (e) {
+                    document.querySelectorAll('details.fx-admin-pop[open]').forEach(function (d) {
+                        if (!d.contains(e.target)) { d.removeAttribute('open'); }
+                    });
+                });
+            })();
+        </script>
     </body>
 </html>

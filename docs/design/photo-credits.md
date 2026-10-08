@@ -27,3 +27,5 @@ All INTERIM — replace with licensed photography. Cropped from the AI mockups i
 | prog-digitalisation, prog-comptabilite, prog-capacites, prog-entrepreneuriat, prog-marches, prog-femmes-jeunes (.webp) | Homepage_Full_Long_Page | Programme photos (people, port) |
 - `public/images/fx/portal/hero-monument.webp`: cropped from mockup Member_Portal_Dashboard.png (Monument de la Réunification, Yaoundé). INTERIM — replace with licensed photography.
 - `public/images/fx/portal/side-monument.webp`: cropped from mockup Member_Portal_Dashboard.png (sidebar monument art). INTERIM — replace with licensed photography.
+
+- `public/images/fx/admin/sidebar-monument.webp` — Monument de la Réunification, cropped from Administration_Platform_Dashboard.png mockup (agent 7). INTERIM — replace with licensed photography.
