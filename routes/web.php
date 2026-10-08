@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\EngagementModelAdminController;
 use App\Http\Controllers\Admin\EventAdminController;
 use App\Http\Controllers\Admin\InquiryReviewController;
 use App\Http\Controllers\Admin\InsightAdminController;
+use App\Http\Controllers\Admin\MemberAdminController;
 use App\Http\Controllers\Admin\MembershipTierAdminController;
 use App\Http\Controllers\Admin\MetricAdminController;
 use App\Http\Controllers\Admin\NarrativeAdminController;
@@ -188,6 +189,20 @@ Route::prefix('admin')->middleware(['auth', 'admin', 'two-factor.admin'])->name(
     Route::get('/inquiries', [InquiryReviewController::class, 'index'])->name('inquiries.index');
     Route::get('/inquiries/{reference}', [InquiryReviewController::class, 'show'])->where('reference', '[A-Za-z]{2,3}-[0-9]{4}-[A-Za-z0-9]{6}')->name('inquiries.show');
     Route::post('/inquiries/{reference}/transition', [InquiryReviewController::class, 'transition'])->where('reference', '[A-Za-z]{2,3}-[0-9]{4}-[A-Za-z0-9]{6}')->name('inquiries.transition');
+
+    // Unified member record: an approved application is the member (design-13).
+    Route::get('/members', [MemberAdminController::class, 'index'])->name('members.index');
+    Route::prefix('/members/{reference}')->where(['reference' => '[A-Za-z]{2,3}-[0-9]{4}-[A-Za-z0-9]{6}'])->name('members.')->group(function (): void {
+        Route::get('/', [MemberAdminController::class, 'show'])->name('show');
+        Route::get('/card.pdf', [MemberAdminController::class, 'card'])->middleware('throttle:20,1')->name('card');
+        Route::post('/renew', [MemberAdminController::class, 'renew'])->name('renew');
+        Route::post('/category', [MemberAdminController::class, 'category'])->name('category');
+        Route::post('/standing', [MemberAdminController::class, 'standing'])->name('standing');
+        Route::post('/certificate', [MemberAdminController::class, 'certificate'])->name('certificate');
+        Route::post('/notice', [MemberAdminController::class, 'notice'])->middleware('throttle:10,1')->name('notice');
+        Route::post('/notes', [MemberAdminController::class, 'note'])->name('note');
+        Route::post('/manager', [MemberAdminController::class, 'manager'])->name('manager');
+    });
 
     Route::get('/users', [UserAdminController::class, 'index'])->name('users.index');
     Route::post('/users/{user}/toggle-admin', [UserAdminController::class, 'toggleAdmin'])->name('users.toggle-admin');

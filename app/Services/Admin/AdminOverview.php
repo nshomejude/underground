@@ -7,6 +7,7 @@ namespace App\Services\Admin;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Infrastructure\Companies\Models\Company;
 use Infrastructure\Persistence\Eloquent\Models\EventRecord;
@@ -36,6 +37,36 @@ final class AdminOverview
             'admin.applications.index' => MembershipApplicationRecord::query()->whereIn('status', self::PENDING_APPLICATION_STATUSES)->count(),
             'admin.inquiries.index' => InquiryRecord::query()->whereIn('status', self::OPEN_INQUIRY_STATUSES)->count(),
         ]);
+    }
+
+    /** @var array<string, array{count: int, route: string}>|null */
+    private ?array $alerts = null;
+
+    /**
+     * Top-bar alerts (triangle): items needing staff attention beyond the
+     * review queues — verifications awaiting review, company documents
+     * awaiting review and, for finance staff, open reconciliation exceptions.
+     *
+     * @return array<string, array{count: int, route: string}> key => count + target route (zero counts dropped)
+     */
+    public function alerts(bool $finance): array
+    {
+        if ($this->alerts !== null) {
+            return $this->alerts;
+        }
+
+        $reviewable = ['submitted', 'in_review'];
+        $alerts = [
+            'verifications' => ['route' => 'admin.verifications.index', 'count' => DB::table('identity_verifications')->whereIn('status', $reviewable)->count()
+                + DB::table('company_verifications')->whereIn('status', $reviewable)->count()],
+            'documents' => ['route' => 'admin.companies.index', 'count' => DB::table('company_documents')->where('status', 'pending')->count()],
+        ];
+
+        if ($finance) {
+            $alerts['reconciliation'] = ['route' => 'admin.payments.reconciliation', 'count' => DB::table('reconciliation_exceptions')->where('status', 'open')->count()];
+        }
+
+        return $this->alerts = array_filter($alerts, static fn (array $a): bool => $a['count'] > 0 && Route::has($a['route']));
     }
 
     /** @return list<array{key: string, value: int, delta: ?int, icon: string, tone: string, route: string}> */

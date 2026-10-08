@@ -11,6 +11,7 @@
     $overview = app(\App\Services\Admin\AdminOverview::class);
     $badges = $overview->badges();
     $notificationCount = array_sum($badges);
+    $quickCreate = array_filter((array) config('admin.quick_create', []), static fn (string $route): bool => Route::has($route));
     $user = auth()->user();
     $isFinance = $user !== null && \Illuminate\Support\Facades\Gate::forUser($user)->allows('finance');
     $navLabel = static fn (string $key): string => \Illuminate\Support\Facades\Lang::has("admin.nav.$key") ? __("admin.nav.$key") : $key;
@@ -43,7 +44,7 @@
 
         @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
             @fonts
-            @vite(['resources/css/app.css', 'resources/css/fx/admin.css', 'resources/js/app.js'])
+            @vite(['resources/css/app.css', 'resources/css/fx/admin.css', 'resources/css/fx/admin-member.css', 'resources/js/app.js'])
         @endif
     </head>
     <body class="fx-admin min-h-screen font-sans text-sm antialiased">
@@ -106,6 +107,22 @@
                     @endif
 
                     <div class="fx-admin-topbar__tools">
+                        @if ($quickCreate !== [])
+                            <details class="fx-admin-pop fx-admin-create">
+                                <summary class="fx-admin-create__btn">
+                                    <x-icon name="plus" class="h-4 w-4" />
+                                    <span class="fx-admin-hide-sm">{{ __('admin_member.create.label') }}</span>
+                                    <x-icon name="chevron-down" class="h-3.5 w-3.5" />
+                                </summary>
+                                <div class="fx-admin-pop__panel">
+                                    <p class="fx-admin-pop__title">{{ __('admin_member.create.title') }}</p>
+                                    @foreach ($quickCreate as $key => $route)
+                                        <a href="{{ route($route) }}" class="fx-admin-pop__item"><span>{{ __('admin_member.create.'.$key) }}</span></a>
+                                    @endforeach
+                                </div>
+                            </details>
+                        @endif
+
                         <span class="fx-admin-locale" title="{{ app()->getLocale() }}">
                             <svg viewBox="0 0 30 30" class="fx-admin-locale__flag" aria-hidden="true">
                                 <clipPath id="fx-flag-clip"><circle cx="15" cy="15" r="15" /></clipPath>
@@ -133,6 +150,27 @@
                                     </a>
                                 @empty
                                     <p class="fx-admin-pop__empty">{{ __('admin.notifications_empty') }}</p>
+                                @endforelse
+                            </div>
+                        </details>
+
+                        @php($alerts = $user !== null ? $overview->alerts($isFinance) : [])
+                        <details class="fx-admin-pop">
+                            <summary class="fx-admin-iconbtn" aria-label="{{ __('admin_member.alerts.title') }}">
+                                <x-icon name="triangle-alert" class="h-5 w-5" />
+                                @if ($alerts !== [])
+                                    <span class="fx-admin-count fx-admin-count--gold">{{ min(99, array_sum(array_column($alerts, 'count'))) }}</span>
+                                @endif
+                            </summary>
+                            <div class="fx-admin-pop__panel">
+                                <p class="fx-admin-pop__title">{{ __('admin_member.alerts.title') }}</p>
+                                @forelse ($alerts as $key => $alert)
+                                    <a href="{{ route($alert['route']) }}" class="fx-admin-pop__item">
+                                        <span>{{ __('admin_member.alerts.'.$key) }}</span>
+                                        <span class="fx-admin-nav__badge">{{ $alert['count'] }}</span>
+                                    </a>
+                                @empty
+                                    <p class="fx-admin-pop__empty">{{ __('admin_member.alerts.empty') }}</p>
                                 @endforelse
                             </div>
                         </details>
