@@ -22,6 +22,7 @@ use Infrastructure\Benefits\Models\Benefit;
 use Infrastructure\Benefits\Models\BenefitPartner;
 use Shared\Bus\CommandBus;
 use Shared\Bus\QueryBus;
+use Shared\Csv\CsvCell;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /** /admin/benefits, /admin/benefit-partners, the redemption report and the staff redeem desk. */
@@ -126,7 +127,7 @@ final class BenefitAdminController extends Controller
                 $out = fopen('php://output', 'wb');
                 fputcsv($out, ['month', 'partner', 'claimed', 'redeemed', 'value_minor', 'currency']);
                 foreach ($rows as $r) {
-                    fputcsv($out, [$r['month'], $r['partner'], $r['claimed'], $r['redeemed'], $r['value_minor'], $r['currency']]);
+                    fputcsv($out, array_map(CsvCell::safe(...), [$r['month'], $r['partner'], $r['claimed'], $r['redeemed'], $r['value_minor'], $r['currency']]));
                 }
                 fclose($out);
             }, "benefit-redemptions-{$from}-{$to}.csv", ['Content-Type' => 'text/csv; charset=UTF-8']);

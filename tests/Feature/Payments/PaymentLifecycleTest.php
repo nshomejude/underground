@@ -14,6 +14,7 @@ use Domain\Payments\Gateway\ProviderNotification;
 use Domain\Payments\Gateway\ProviderStatus;
 use Domain\Shared\Exceptions\RuleViolation;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Infrastructure\Payments\FakeGateway;
 use RuntimeException;
@@ -48,8 +49,8 @@ final class PaymentLifecycleTest extends PaymentsTestCase
     {
         $payer = User::factory()->create();
 
-        $orange = $this->initiate($payer, ['msisdn' => '+237 699 00 00 00', 'idempotencyKey' => 'o']);
-        $explicit = $this->initiate($payer, ['msisdn' => '699000000', 'channel' => 'mtn_momo', 'idempotencyKey' => 'e']);
+        $orange = $this->initiate($payer, ['msisdn' => '+237 699 00 00 00', 'idempotencyKey' => 'o', 'payableId' => '1']);
+        $explicit = $this->initiate($payer, ['msisdn' => '699000000', 'channel' => 'mtn_momo', 'idempotencyKey' => 'e', 'payableId' => '2']);
 
         $this->assertSame('orange_money', $this->intentRow($orange)->channel);
         $this->assertSame('mtn_momo', $this->intentRow($explicit)->channel);
@@ -150,6 +151,53 @@ final class PaymentLifecycleTest extends PaymentsTestCase
         $this->assertSame(0, DB::table('payment_webhook_receipts')->where('signature_valid', true)->count());
     }
 
+    public function test_prompts_to_one_number_are_rate_limited_across_payers_and_purposes(): void
+    {
+        config(['payments.msisdn_limits' => ['per_10_minutes' => 3, 'per_day' => 5]]);
+        $start = fn (int $i) => $this->initiate(User::factory()->create(), ['idempotencyKey' => "k-{$i}", 'payableId' => (string) $i, 'msisdn' => '+237 677 123 456']);
+
+        foreach (range(1, 3) as $i) {
+            $start($i);
+        }
+        try {
+            $start(4);
+            $this->fail('A 4th prompt within 10 minutes must be refused.');
+        } catch (RuleViolation $e) {
+            $this->assertSame(429, $e->status());
+        }
+        $this->assertSame(3, DB::table('payment_intents')->count());
+
+        // Another number is unaffected; the daily cap applies after the window.
+        $this->initiate(User::factory()->create(), ['idempotencyKey' => 'other', 'msisdn' => '699000001']);
+        $this->travel(11)->minutes();
+        $start(5);
+        $start(6);
+        try {
+            $start(7);
+            $this->fail('The daily cap must hold.');
+        } catch (RuleViolation $e) {
+            $this->assertSame(429, $e->status());
+        }
+    }
+
+    public function test_invalid_deliveries_are_capped_per_intent_and_hour_and_pruned(): void
+    {
+        $id = $this->initiate(User::factory()->create());
+
+        foreach (range(1, 5) as $i) {
+            $this->notify($id, ['event_id' => "evt-{$i}"], secret: 'wrong')->assertUnauthorized();
+        }
+        $this->assertSame(1, DB::table('payment_webhook_receipts')->where('signature_valid', false)->count());
+
+        $this->travel(61)->minutes();
+        $this->notify($id, secret: 'wrong')->assertUnauthorized();
+        $this->assertSame(2, DB::table('payment_webhook_receipts')->where('signature_valid', false)->count());
+
+        $this->travel((int) config('payments.invalid_receipt_retention_days', 30) + 1)->days();
+        $this->artisan('payments:expire')->assertSuccessful();
+        $this->assertSame(0, DB::table('payment_webhook_receipts')->where('signature_valid', false)->count());
+    }
+
     public function test_the_callback_route_needs_no_csrf_token_or_session(): void
     {
         $id = $this->initiate(User::factory()->create());
@@ -166,6 +214,20 @@ final class PaymentLifecycleTest extends PaymentsTestCase
     {
         $id = $this->initiate(User::factory()->create());
         FakeGateway::settle('fake-'.$id, ProviderStatus::SUCCEEDED, amountMinor: 100);
+
+        $this->notify($id)->assertOk();
+
+        $this->assertSame('processing', $this->intentRow($id)->status);
+        $this->assertSame('amount_mismatch', DB::table('reconciliation_exceptions')->where('intent_id', $id)->value('kind'));
+    }
+
+    public function test_a_success_without_a_provider_amount_is_not_credited(): void
+    {
+        $id = $this->initiate(User::factory()->create());
+        FakeGateway::settle('fake-'.$id, ProviderStatus::SUCCEEDED);
+        // Simulate MTN omitting amount/currency in its status body.
+        $key = 'payments:fake:fake-'.$id;
+        Cache::put($key, ['amount' => null, 'currency' => null] + Cache::get($key), now()->addDay());
 
         $this->notify($id)->assertOk();
 
@@ -192,9 +254,9 @@ final class PaymentLifecycleTest extends PaymentsTestCase
 
     public function test_reconcile_requeries_open_intents_whose_callback_never_came(): void
     {
-        $old = $this->initiate(User::factory()->create(), ['idempotencyKey' => 'old']);
+        $old = $this->initiate(User::factory()->create(), ['idempotencyKey' => 'old', 'payableId' => '1']);
         $this->travel(11)->minutes();
-        $recent = $this->initiate(User::factory()->create(), ['idempotencyKey' => 'recent']);
+        $recent = $this->initiate(User::factory()->create(), ['idempotencyKey' => 'recent', 'payableId' => '2']);
         FakeGateway::settle('fake-'.$old, ProviderStatus::SUCCEEDED);
         FakeGateway::settle('fake-'.$recent, ProviderStatus::SUCCEEDED);
 

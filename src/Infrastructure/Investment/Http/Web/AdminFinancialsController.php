@@ -20,6 +20,7 @@ use Infrastructure\Companies\Http\Web\DispatchesCompanyCommands;
 use Infrastructure\Investment\Models\FinancialReport;
 use Shared\Bus\CommandBus;
 use Shared\Bus\QueryBus;
+use Shared\Csv\CsvCell;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /** /admin/financials: submissions queue, acknowledge/query, growth dashboards (SVG) and CSV export. */
@@ -102,8 +103,6 @@ final class AdminFinancialsController extends Controller
     /** Neutralises spreadsheet formula injection. */
     private static function cell(mixed $value): string
     {
-        $s = (string) ($value ?? '');
-
-        return $s !== '' && in_array($s[0], ['=', '+', '-', '@', "\t", "\r"], true) && ! is_numeric($s) ? "'".$s : $s;
+        return CsvCell::safe($value);
     }
 }

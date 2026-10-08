@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Infrastructure\Listeners\Dues;
 
 use Application\Dues\Commands\MarkDuesInvoicePaid;
+use Application\Payments\Commands\FlagUnappliedPayment;
 use Application\Plans\Commands\ActivatePlanSubscription;
 use Application\Plans\Commands\FailPlanCheckout;
 use Domain\Shared\Exceptions\RuleViolation;
@@ -60,8 +61,12 @@ final class ApplyPaymentOutcome implements ShouldQueue
                     default => null, // a failed dues payment leaves the invoice open
                 };
             } catch (RuleViolation $violation) {
-                // A payment that cannot settle (amount/currency mismatch, closed invoice) needs a human: retrying won't help.
+                // A payment that cannot settle (already paid, amount/currency mismatch, closed invoice) needs a human:
+                // retrying won't help. A succeeded one goes to the reconciliation queue, flagged for refund (M1).
                 Log::warning('Payment outcome could not be applied.', ['event' => $event->uuid(), 'intent_id' => $intent, 'reason' => $violation->getMessage()]);
+                if ($type === self::SUCCEEDED) {
+                    $this->commands->dispatch(new FlagUnappliedPayment($p, $violation->getMessage()));
+                }
             }
         });
     }

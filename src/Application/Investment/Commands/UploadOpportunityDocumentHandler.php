@@ -37,6 +37,7 @@ final class UploadOpportunityDocumentHandler
             'original_name' => mb_substr($command->originalName, 0, 200),
             'mime' => $stored['mime'],
             'size' => $stored['size'],
+            'staff_visible' => $command->staffVisible,
             'uploaded_by' => $command->actorId,
         ]);
 

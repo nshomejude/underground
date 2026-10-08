@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Interfaces\Http\Accounting;
 
+use Shared\Csv\CsvCell;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /** Streams finance CSVs (UTF-8 with BOM for Excel, formula-injection safe). */
@@ -36,19 +37,9 @@ final class CsvResponse
             $out = fopen('php://output', 'wb');
             fwrite($out, "\xEF\xBB\xBF");
             foreach ($rows as $row) {
-                fputcsv($out, array_map(self::safe(...), $row), $separator, '"', '');
+                fputcsv($out, array_map(CsvCell::safe(...), $row), $separator, '"', '');
             }
             fclose($out);
         }, preg_replace('/[^A-Za-z0-9_.-]/', '-', $filename), ['Content-Type' => 'text/csv; charset=UTF-8']);
-    }
-
-    private static function safe(mixed $cell): string
-    {
-        if (is_int($cell) || is_float($cell)) {
-            return (string) $cell;
-        }
-        $cell = (string) $cell;
-
-        return $cell !== '' && in_array($cell[0], ['=', '+', '-', '@', "\t", "\r"], true) ? "'".$cell : $cell;
     }
 }

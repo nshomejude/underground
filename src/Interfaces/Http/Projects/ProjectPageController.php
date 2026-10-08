@@ -61,7 +61,9 @@ final class ProjectPageController extends Controller
                 channel: $data['channel'] ?? null,
                 displayName: $data['display_name'] ?? null,
                 anonymous: $request->boolean('anonymous'),
-                idempotencyKey: (string) ($request->header('Idempotency-Key') ?: Str::uuid()),
+                // Scoped per user (or guest session) so one client cannot squat another's key (L5).
+                idempotencyKey: 'proj:'.($request->user()?->id ?? 's:'.$request->session()->getId()).':'
+                    .mb_substr((string) ($request->header('Idempotency-Key') ?: Str::uuid()), 0, 150),
             ));
         } catch (RuleViolation $violation) {
             throw $this->asValidationError($violation);

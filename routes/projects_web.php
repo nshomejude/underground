@@ -19,7 +19,7 @@ Route::middleware('web')->group(function (): void {
     Route::get('/projects/{slug}', [ProjectPageController::class, 'show'])->name('projects.show');
     Route::get('/projects/{slug}/contribute', [ProjectPageController::class, 'contribute'])->name('projects.contribute');
     Route::post('/projects/{slug}/contribute', [ProjectPageController::class, 'storeContribution'])
-        ->middleware('throttle:10,1')->name('projects.contribute.store');
+        ->middleware(['throttle:10,1', 'throttle:project-guest-contribution'])->name('projects.contribute.store');
 
     Route::prefix('admin/projects/{project}')->middleware(['auth', 'admin', 'two-factor.admin'])
         ->name('admin.projects.transparency.')->group(function (): void {

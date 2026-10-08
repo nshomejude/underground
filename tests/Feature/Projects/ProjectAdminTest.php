@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Projects;
 
 use App\Models\User;
+use Application\Projects\Commands\RecordProjectExpense;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Infrastructure\Projects\Models\ProjectExpense;
@@ -12,6 +13,7 @@ use Infrastructure\Projects\Models\ProjectHistory;
 use Infrastructure\Projects\Models\ProjectKpi;
 use Infrastructure\Projects\Models\ProjectMilestone;
 use Infrastructure\Projects\Models\ProjectUpdate;
+use Shared\Bus\CommandBus;
 
 final class ProjectAdminTest extends ProjectsTestCase
 {
@@ -132,6 +134,28 @@ final class ProjectAdminTest extends ProjectsTestCase
         $this->get('/projects/'.$project->slug)->assertSee('Equipment')->assertSee('Training');
         $this->get(route('projects.expenses.receipt', $small->id))->assertOk();
         $this->get(route('projects.expenses.receipt', $big->id))->assertNotFound();
+    }
+
+    public function test_splitting_an_expense_for_one_payee_does_not_bypass_the_second_approval(): void
+    {
+        config(['projects.expense_second_approval_minor' => 100_000, 'projects.expense_split_window_days' => 30]);
+        $project = $this->project();
+        $maker = $this->admin('Maker');
+        $record = fn (int $amount, ?string $supplier) => $this->app->make(CommandBus::class)->dispatch(
+            new RecordProjectExpense($maker->id, $project->id, $amount, 'equipment', $supplier, 'Part', '2026-10-01', null),
+        );
+
+        $a = $record(60_000, 'Froid Plus SARL');
+        $b = $record(60_000, ' froid plus sarl '); // same payee, cumulated 120 000 > 100 000
+        $c = $record(60_000, 'Other Supplier');    // a different payee stays under the threshold
+
+        $this->assertSame('recorded', ProjectExpense::query()->find($a)->status);
+        $this->assertSame('pending_approval', ProjectExpense::query()->find($b)->status);
+        $this->assertSame('recorded', ProjectExpense::query()->find($c)->status);
+
+        // Outside the rolling window the earlier spend no longer counts.
+        $this->travel(31)->days();
+        $this->assertSame('recorded', ProjectExpense::query()->find($record(60_000, 'Froid Plus SARL'))->status);
     }
 
     public function test_updates_with_attachments_are_published(): void

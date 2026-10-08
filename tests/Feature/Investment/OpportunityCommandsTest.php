@@ -16,6 +16,7 @@ use Application\Investment\Commands\ModerateOpportunity;
 use Application\Investment\Commands\OpenDataRoomDocument;
 use Application\Investment\Commands\ReviewInvestor;
 use Application\Investment\Commands\SaveOpportunity;
+use Application\Investment\Commands\SetDocumentStaffVisibility;
 use Application\Investment\Commands\UploadOpportunityDocument;
 use Application\Investment\Queries\GetOpportunity;
 use Application\Investment\Queries\ListInterests;
@@ -153,6 +154,29 @@ final class OpportunityCommandsTest extends InvestmentTestCase
         $this->assertSame([$a], $ids(['q' => 'agro debt']));
         $this->assertSame([$b], $ids(['max_amount' => 20_000_000]));
         $this->assertSame([$b, $a], $ids([]));
+    }
+
+    public function test_company_staff_open_only_data_room_documents_flagged_for_staff(): void
+    {
+        Storage::fake('local');
+        $owner = $this->voter('Owner');
+        $id = $this->roundFor($owner);
+        $pdf = tempnam(sys_get_temp_dir(), 'pdf');
+        file_put_contents($pdf, "%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF");
+        $confidential = $this->bus()->dispatch(new UploadOpportunityDocument($id, $owner->id, 'financial_statements', $pdf, 'audited.pdf'));
+        $shared = $this->bus()->dispatch(new UploadOpportunityDocument($id, $owner->id, 'pitch_deck', $pdf, 'deck.pdf', staffVisible: true));
+
+        $staff = $this->voter('Staff');
+        $this->bus()->dispatch(new AddCompanyMember(DB::table('company_members')->where('user_id', $owner->id)->value('company_id'), $owner->id, $staff->email, 'staff'));
+
+        $this->assertViolation(404, fn () => $this->bus()->dispatch(new OpenDataRoomDocument($confidential, $staff->id)));
+        $this->assertSame('deck.pdf', $this->bus()->dispatch(new OpenDataRoomDocument($shared, $staff->id))['name']);
+        $this->assertSame('audited.pdf', $this->bus()->dispatch(new OpenDataRoomDocument($confidential, $owner->id))['name']);
+
+        // The owner/admin can change the flag per document.
+        $this->bus()->dispatch(new SetDocumentStaffVisibility($confidential, $owner->id, true));
+        $this->assertSame('audited.pdf', $this->bus()->dispatch(new OpenDataRoomDocument($confidential, $staff->id))['name']);
+        $this->assertViolation(403, fn () => $this->bus()->dispatch(new SetDocumentStaffVisibility($shared, $staff->id, false)));
     }
 
     public function test_interest_access_request_grant_and_logged_data_room(): void

@@ -4,15 +4,20 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Fees;
 
+use App\Models\User;
+use Application\Fees\Commands\PayRegistrationInvoice;
 use Application\Fees\Commands\SaveTierFees;
+use Application\Fees\Queries\ListMyRegistrationInvoices;
 use Domain\Shared\Contracts\CompanyStanding;
 use Domain\Shared\Exceptions\RuleViolation;
+use Illuminate\Auth\Events\Verified;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Infrastructure\Fees\RegistrationAwareCompanyStanding;
 use Infrastructure\Persistence\Eloquent\Dues\DuesScheduleRecord;
 use Infrastructure\Persistence\Eloquent\Fees\RegistrationInvoiceRecord;
 use Shared\Bus\CommandBus;
+use Shared\Bus\QueryBus;
 
 final class RegistrationFeeTest extends FeesTestCase
 {
@@ -101,6 +106,62 @@ final class RegistrationFeeTest extends FeesTestCase
         $this->assertTrue($standing->isInGoodStanding($alice->id));
 
         $this->actingAs($alice)->post(route('account.registration-fee.pay', $invoice->id), ['msisdn' => '670000000'])->assertSessionHasErrors('status');
+    }
+
+    private function unclaimedInvoice(string $email): RegistrationInvoiceRecord
+    {
+        return RegistrationInvoiceRecord::query()->create([
+            'number' => 'FECAPME-REG-TEST-'.Str::random(6), 'application_reference' => 'APP-'.Str::random(6), 'user_id' => null,
+            'email' => $email, 'tier_slug' => 'any-tier', 'amount_minor' => 10000, 'currency' => 'XAF', 'status' => 'issued', 'issued_at' => now(),
+        ]);
+    }
+
+    public function test_an_unverified_account_cannot_claim_an_invoice_by_email(): void
+    {
+        $invoice = $this->unclaimedInvoice('applicant@example.cm');
+        $squatter = User::factory()->unverified()->create(['email' => 'applicant@example.cm']);
+
+        // The web routes require a verified email; the handler refuses on its own as well.
+        $this->actingAs($squatter)->post(route('account.registration-fee.pay', $invoice->id), ['msisdn' => '670000000'])
+            ->assertRedirect(route('verification.notice'));
+        try {
+            $this->app->make(CommandBus::class)->dispatch(new PayRegistrationInvoice($squatter->id, $invoice->id, '670000000', null, 'k-squat'));
+            $this->fail('An unverified email must not claim the invoice.');
+        } catch (RuleViolation $e) {
+            $this->assertSame(404, $e->status());
+        }
+        $this->assertSame([], $this->app->make(QueryBus::class)->ask(new ListMyRegistrationInvoices($squatter->id)));
+        $this->assertNull($invoice->fresh()->user_id);
+        $this->assertSame([], $this->initiatedPayments);
+    }
+
+    public function test_a_second_payment_for_a_paid_registration_invoice_is_flagged_for_refund(): void
+    {
+        $invoice = $this->unclaimedInvoice('applicant@example.cm');
+
+        $this->publishPayment('succeeded', 'registration', 'registration_invoice', $invoice->id, 'INTENT-A', 10000);
+        $this->assertSame('paid', $invoice->fresh()->status);
+        $this->publishPayment('succeeded', 'registration', 'registration_invoice', $invoice->id, 'INTENT-A', 10000); // same payment again: no-op
+        $this->publishPayment('succeeded', 'registration', 'registration_invoice', $invoice->id, 'INTENT-B', 10000);
+
+        $this->assertSame('INTENT-A', $invoice->fresh()->intent_id);
+        $rows = DB::table('reconciliation_exceptions')->where('kind', 'unapplied_payment')->get()
+            ->map(fn ($r) => json_decode((string) $r->details, true)['intent_id']);
+        $this->assertSame(['INTENT-B'], $rows->all());
+    }
+
+    public function test_verifying_the_email_binds_unclaimed_invoices_to_the_user_id(): void
+    {
+        $invoice = $this->unclaimedInvoice('applicant@example.cm');
+        $other = $this->unclaimedInvoice('someone-else@example.cm');
+        $user = User::factory()->unverified()->create(['email' => 'Applicant@Example.cm']);
+
+        $user->markEmailAsVerified();
+        event(new Verified($user));
+
+        $this->assertSame($user->id, (int) $invoice->fresh()->user_id);
+        $this->assertNull($other->fresh()->user_id);
+        $this->assertCount(1, $this->app->make(QueryBus::class)->ask(new ListMyRegistrationInvoices($user->id)));
     }
 
     public function test_admin_waives_an_open_registration_invoice_with_an_audit_trail(): void

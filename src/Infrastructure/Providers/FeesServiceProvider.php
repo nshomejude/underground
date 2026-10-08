@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Infrastructure\Providers;
 
 use Domain\Shared\Contracts\CompanyStanding;
+use Illuminate\Auth\Events\Verified;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Infrastructure\Fees\IssueRegistrationInvoiceOnApproval;
 use Infrastructure\Fees\RegistrationAwareCompanyStanding;
 use Infrastructure\Listeners\Fees\ApplyFeePaymentOutcome;
+use Infrastructure\Listeners\Fees\BindRegistrationInvoicesOnVerified;
 use Infrastructure\Persistence\Eloquent\Models\MembershipApplicationRecord;
 use Interfaces\Http\Api\V1\Fees\FeesOpenApi;
 use Shared\Api\OpenApi\Registry;
@@ -33,6 +35,7 @@ final class FeesServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Event::listen(OutboxEventPublished::class, ApplyFeePaymentOutcome::class);
+        Event::listen(Verified::class, BindRegistrationInvoicesOnVerified::class);
         MembershipApplicationRecord::observe(IssueRegistrationInvoiceOnApproval::class);
 
         $this->registerApiProduct();

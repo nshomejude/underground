@@ -47,7 +47,14 @@
             <div class="ac-ph"><x-icon name="folder-open" class="ac-pi" /><h3 class="ac-h3">Data room (private)</h3></div>
             <ul class="ac-list">
                 @forelse ($round['documents'] as $d)
-                    <li class="ac-row"><span>{{ \Infrastructure\Investment\Models\InvestmentDocument::KINDS[$d['kind']] ?? $d['kind'] }}: <a href="{{ route('investments.documents.show', [$round['id'], $d['id']]) }}">{{ $d['name'] }}</a></span></li>
+                    <li class="ac-row">
+                        <span>{{ \Infrastructure\Investment\Models\InvestmentDocument::KINDS[$d['kind']] ?? $d['kind'] }}: <a href="{{ route('investments.documents.show', [$round['id'], $d['id']]) }}">{{ $d['name'] }}</a></span>
+                        <form method="POST" action="{{ route('account.company.investment.documents.staff-visibility', $d['id']) }}">
+                            @csrf
+                            <input type="hidden" name="staff_visible" value="{{ ($d['staff_visible'] ?? false) ? '0' : '1' }}">
+                            <button class="ac-btn ac-fit" type="submit">{{ ($d['staff_visible'] ?? false) ? 'Hide from company staff' : 'Share with company staff' }}</button>
+                        </form>
+                    </li>
                 @empty
                     <li class="co-muted">No documents yet.</li>
                 @endforelse
@@ -57,6 +64,7 @@
                     @csrf
                     <select name="kind">@foreach (\Infrastructure\Investment\Models\InvestmentDocument::KINDS as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select>
                     <input type="file" name="file" accept="application/pdf,image/png,image/jpeg,image/webp" required>
+                    <label><input type="checkbox" name="staff_visible" value="1"> Visible to company staff</label>
                     <button class="ac-btn ac-fit" type="submit">Upload</button>
                 </form>
             @endif

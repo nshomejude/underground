@@ -95,6 +95,26 @@ final class DuesInvoicesTest extends DuesTestCase
         }
     }
 
+    public function test_a_second_payment_for_a_paid_invoice_goes_to_reconciliation_for_refund(): void
+    {
+        $user = User::factory()->create();
+        $invoice = DuesInvoiceRecord::query()->create([
+            'number' => 'DUES-TEST-1', 'user_id' => $user->id, 'year' => 2026, 'tier_slug' => 'any-tier', 'amount_minor' => 50_000,
+            'currency' => 'XAF', 'status' => 'issued', 'due_date' => '2026-03-31', 'grace_until' => '2026-04-30', 'issued_at' => now(),
+        ]);
+
+        $this->publishPayment('succeeded', 'dues', 'dues_invoice', $invoice->id, 'INTENT-A', 50_000, $user->id);
+        $this->assertSame('paid', $invoice->fresh()->status);
+        $this->publishPayment('succeeded', 'dues', 'dues_invoice', $invoice->id, 'INTENT-B', 50_000, $user->id);
+
+        $this->assertSame('INTENT-A', $invoice->fresh()->intent_id);
+        $rows = DB::table('reconciliation_exceptions')->where('kind', 'unapplied_payment')->get()
+            ->map(fn ($r) => json_decode((string) $r->details, true));
+        $this->assertCount(1, $rows, 'a payment that cannot settle must reach the reconciliation queue, not just a log line');
+        $this->assertSame('INTENT-B', $rows[0]['intent_id']);
+        $this->assertTrue($rows[0]['refund_due']);
+    }
+
     public function test_a_short_payment_leaves_the_invoice_open(): void
     {
         $this->schedule();

@@ -33,6 +33,12 @@ final class ContributeToProjectHandler
             throw RuleViolation::invalid(sprintf('The amount must be between %d and %d %s.', $min, $max, $project->currency), 'amount_minor');
         }
 
+        // Unauthenticated contributions above the threshold need a signed-in member (M2).
+        $guestMax = (int) config('projects.guest_max_contribution_minor', 50_000);
+        if ($c->payerUserId === null && $c->amountMinor > $guestMax) {
+            throw RuleViolation::invalid(sprintf('Sign in to contribute more than %d %s.', $guestMax, $project->currency), 'amount_minor');
+        }
+
         $displayName = $c->anonymous ? null : (trim((string) $c->displayName) ?: null);
         if (! $c->anonymous && $displayName === null) {
             throw RuleViolation::invalid('Give a display name, or contribute anonymously.', 'display_name');

@@ -77,7 +77,7 @@ final class OpportunityPresenter
     /** @return array<string, mixed> */
     public function document(InvestmentDocument $d): array
     {
-        return ['id' => $d->id, 'kind' => $d->kind, 'name' => $d->original_name, 'mime' => $d->mime, 'size' => $d->size];
+        return ['id' => $d->id, 'kind' => $d->kind, 'name' => $d->original_name, 'mime' => $d->mime, 'size' => $d->size, 'staff_visible' => (bool) $d->staff_visible];
     }
 
     /** @return array<string, mixed> */

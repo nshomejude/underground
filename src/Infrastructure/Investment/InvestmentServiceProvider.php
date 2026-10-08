@@ -8,6 +8,7 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Infrastructure\Investment\Console\SendFinancialReminders;
+use Infrastructure\Investment\Console\SnapshotGrowth;
 use Infrastructure\Investment\Http\Api\InvestmentOpenApi;
 use Shared\Api\OpenApi\Registry;
 
@@ -49,12 +50,14 @@ final class InvestmentServiceProvider extends ServiceProvider
         }
 
         if ($this->app->runningInConsole()) {
-            $this->commands([SendFinancialReminders::class]);
+            $this->commands([SendFinancialReminders::class, SnapshotGrowth::class]);
         }
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             // Fiscal years end 31 Dec; remind companies early in the new year, then again before the deadline.
             $schedule->command('financials:remind')->cron((string) config('investment.reminder_cron', '0 9 15 1,4 *'))->onOneServer()->withoutOverlapping();
+            // Partners read growth aggregates from this snapshot only, never live data (M3).
+            $schedule->command('investment:snapshot-growth')->cron((string) config('investment.growth.snapshot_cron', '30 2 * * 1'))->onOneServer()->withoutOverlapping();
         });
     }
 }

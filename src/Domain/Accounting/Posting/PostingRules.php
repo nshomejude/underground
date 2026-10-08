@@ -16,6 +16,9 @@ use Throwable;
  *
  *   payments.payment.succeeded.v1    Dr <provider clearing>       / Cr payments_suspense
  *   payments.payment.refunded.v1     Dr refunds                   / Cr <provider clearing>
+ *     (duplicate_of set)             Dr payments_suspense         / Cr <provider clearing>
+ *       A duplicate settlement (payable already paid) never meets a business leg: its credit
+ *       stays in payments_suspense as a refund liability until the refund clears it.
  *   dues.invoice.issued.v1           Dr member_receivables        / Cr dues_revenue        (accrual)
  *   dues.invoice.paid.v1             Dr payments_suspense         / Cr member_receivables
  *   plans.subscription.activated.v1  Dr payments_suspense (or 411) / Cr subscription_revenue
@@ -73,7 +76,8 @@ final class PostingRules
                 $this->date($p['refunded_at'] ?? null, $occurredAt),
                 sprintf('Remboursement %s (%s)', $p['intent_id'] ?? '', $p['provider'] ?? ''),
                 [
-                    EntryLine::debit('refunds', $refund, memberId: $member),
+                    // A duplicate settlement sat in suspense as a refund liability: the refund clears it.
+                    EntryLine::debit(empty($p['duplicate_of']) ? 'refunds' : 'payments_suspense', $refund, memberId: $member),
                     EntryLine::credit($this->provider($p)['account'], $refund, memberId: $member),
                 ],
                 $currency, $type, $p['intent_id'].'@'.($p['refunded_at'] ?? $occurredAt->format(DATE_ATOM)), $this->ref($p),

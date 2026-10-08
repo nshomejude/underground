@@ -34,6 +34,7 @@ final class MtnMomoGatewayTest extends TestCase
                 'api_user' => 'f1db798c-98df-4bcf-83f1-e2b5a8b2a1a1',
                 'api_key' => 'api-key-secret',
                 'callback_ips' => [],
+                'allow_empty_callback_ips' => true,
                 'retries' => 1,
                 'retry_sleep_ms' => 0,
             ]),
@@ -277,6 +278,22 @@ final class MtnMomoGatewayTest extends TestCase
     public function test_empty_allowlist_is_skipped_outside_production_only(): void
     {
         $this->assertSame(ProviderStatus::SUCCEEDED, $this->gateway()->verifyNotification($this->mtnCallback('8.8.8.8'), null)->claimedStatus);
+
+        $this->expectException(InvalidNotification::class);
+        $this->gateway(production: true)->verifyNotification($this->mtnCallback('8.8.8.8'), null);
+    }
+
+    public function test_empty_allowlist_is_rejected_outside_production_unless_explicitly_allowed(): void
+    {
+        config(['payments.mtn_momo.allow_empty_callback_ips' => false]);
+
+        $this->expectException(InvalidNotification::class);
+        $this->gateway()->verifyNotification($this->mtnCallback('8.8.8.8'), null);
+    }
+
+    public function test_explicit_empty_allowlist_opt_in_is_ignored_in_production(): void
+    {
+        config(['payments.mtn_momo.allow_empty_callback_ips' => true]);
 
         $this->expectException(InvalidNotification::class);
         $this->gateway(production: true)->verifyNotification($this->mtnCallback('8.8.8.8'), null);

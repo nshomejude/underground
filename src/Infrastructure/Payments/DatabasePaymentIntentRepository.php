@@ -37,6 +37,23 @@ final class DatabasePaymentIntentRepository implements PaymentIntentRepository
         return $row === null ? null : $this->hydrate((array) $row);
     }
 
+    public function findOpenForPayable(string $payableType, string $payableId): ?PaymentIntent
+    {
+        $row = DB::table('payment_intents')->where('payable_type', $payableType)->where('payable_id', $payableId)
+            ->whereIn('status', ['pending', 'processing'])->orderBy('created_at')->first();
+
+        return $row === null ? null : $this->hydrate((array) $row);
+    }
+
+    public function settledSiblingId(string $payableType, string $payableId, string $exceptIntentId): ?string
+    {
+        $id = DB::table('payment_intents')->where('payable_type', $payableType)->where('payable_id', $payableId)
+            ->where('id', '!=', $exceptIntentId)->whereIn('status', ['succeeded', 'refunded'])->whereNull('duplicate_of')
+            ->orderBy('succeeded_at')->value('id');
+
+        return $id === null ? null : (string) $id;
+    }
+
     public function add(PaymentIntent $intent): bool
     {
         $inserted = DB::table('payment_intents')->insertOrIgnore($this->columns($intent) + [
@@ -133,6 +150,7 @@ final class DatabasePaymentIntentRepository implements PaymentIntentRepository
             'succeeded_at' => $this->ts($intent->succeededAt),
             'refunded_at' => $this->ts($intent->refundedAt),
             'refunded_amount_minor' => $intent->refundedAmountMinor,
+            'duplicate_of' => $intent->duplicateOf,
             'updated_at' => now(),
         ];
     }

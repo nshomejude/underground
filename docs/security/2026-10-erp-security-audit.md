@@ -5,11 +5,34 @@
 
 **Severity summary:** Critical 0 · High 2 · Medium 5 · Low 9
 
+## Status
+
+| # | Severity | Status | Fix |
+|---|---|---|---|
+| H1 | High | Fixed (verified) | `EventEntitlement` fails closed on a null `member_id`; public events are an explicit allowlist. |
+| H2 | High | Fixed (verified) | `StaffApiGuard` requires admin 2FA on every staff API path; staff middlewares refuse `*` abilities. |
+| M1 | Medium | Fixed (branch `security-fixes-2`) | One open intent per invoice / print request / plan checkout (repeat returns it; partial unique index on pgsql/sqlite). A success for an already-settled payable is credited with `duplicate_of`, opens a `duplicate_settlement` exception (`refund_due`), stays in `payments_suspense` and is never allocated by revenue sharing; its refund clears suspense. Dues/fees/plan settle failures open an `unapplied_payment` exception instead of a log line. |
+| M2 | Medium | Fixed | Per-number prompt limits in `InitiatePayment` (3 / 10 min, 10 / day, all payers and purposes), guest contributions limited per IP (5 / hour) and capped at `projects.guest_max_contribution_minor` (sign in above it). |
+| M3 | Medium | Fixed | Partners read a scheduled snapshot (`investment:snapshot-growth`), never live data; dominance rule (`investment.growth.dominance_pct`, default 50 %) and rounding of totals/medians (`rounding_minor`, default 1 M XAF). Staff stay live and exact. |
+| M4 | Medium | Fixed | Email match only for a verified account; invoices bind to `user_id` at issue (verified accounts only) or on `Verified`; fee routes require `verified`. |
+| M5 | Medium | Fixed | Statements, revisions and attachments: owner/admin only. Data room: owner/admin, plus company staff per document (`investment_documents.staff_visible`, toggled by the owner/admin). |
+| L1 | Low | Fixed | `financeOnly` checks the `finance` gate. |
+| L2 | Low | Fixed | A missing provider amount is an `amount_mismatch`. |
+| L3 | Low | Fixed | Empty MTN allowlist rejected unless `MTN_MOMO_ALLOW_EMPTY_CALLBACK_IPS=true` off-production. |
+| L4 | Low | Fixed | One invalid receipt per intent and hour; pruned after `payments.invalid_receipt_retention_days` by `payments:expire`. |
+| L5 | Low | Fixed | Project idempotency keys prefixed `proj:{user id or s:session id}:`. |
+| L6 | Low | Fixed | Same project + payee summed over a rolling `projects.expense_split_window_days` (30) against the threshold. |
+| L7 | Low | Fixed | Participation certificates are issued by POST + CSRF; GET only serves an issued PDF. |
+| L8 | Low | Fixed | Redemption CSV goes through the shared `CsvCell::safe`. |
+| L9 | Low | Fixed | `Shared\Csv\CsvCell` leaves valid numbers alone; the Sage export keeps minus signs. |
+
 ---
 
 ## High
 
 ### H1. Webhook fan-out fails open when `member_id` is null, so private events go to every subscriber
+
+**Status:** Fixed (verified on `security-fixes-2`).
 
 **Where:** `src/Infrastructure/ApiProduct/Webhooks/EventEntitlement.php:39-41` (shared code; it affects events registered by erp-01, erp-09, erp-11 and fees-a).
 
@@ -34,6 +57,8 @@ When the owner is null, the event is delivered to every member whose key has the
 4. Add a test that an event with a null `member_id` reaches no subscriber.
 
 ### H2. Staff powers are reachable through API keys without admin 2FA
+
+**Status:** Fixed (verified on `security-fixes-2`).
 
 **Where:**
 - `routes/api_fees.php:30-37` together with `src/Application/Fees/Support/FeesGuard.php:15-23` (fees-a/b)
@@ -62,6 +87,8 @@ Out-of-band accounting and revenue-share keys also skip 2FA. Their `$token->can(
 
 ### M1. A second successful payment for an already-paid invoice is silently swallowed (double charge, revenue share allocated)
 
+**Status:** Fixed on `security-fixes-2` (see the Status table).
+
 **Where:**
 - `src/Application/Dues/Commands/PayDuesInvoiceHandler.php:21-45` (erp-04). `attachIntent` overwrites the intent, and new intents can be started while one is still pending.
 - `src/Infrastructure/Listeners/Dues/ApplyPaymentOutcome.php:62-65`. The `RuleViolation` from `assertPayable()` is only `Log::warning`ed.
@@ -76,6 +103,8 @@ Out-of-band accounting and revenue-share keys also skip 2FA. Their `$token->can(
 
 ### M2. Unauthenticated payment initiation lets anyone push USSD prompts to arbitrary numbers
 
+**Status:** Fixed on `security-fixes-2` (see the Status table).
+
 **Where:**
 - `routes/projects_web.php:21-22`: a public `POST /projects/{slug}/contribute` with only `throttle:10,1` per IP (erp-09).
 - `InitiatePaymentHandler` has no per-MSISDN limit.
@@ -88,6 +117,8 @@ Out-of-band accounting and revenue-share keys also skip 2FA. Their `$token->can(
 3. Scope `Idempotency-Key` per session.
 
 ### M3. Company-growth aggregates can be differenced (k-suppression only)
+
+**Status:** Fixed on `security-fixes-2` (see the Status table).
 
 **Where:** `src/Application/Investment/Queries/CompanyGrowthHandler.php:38-90` (erp-11).
 
@@ -106,6 +137,8 @@ Approved investors can query any `year` and any grouping (sector, region, size b
 
 ### M4. Registration invoices can be claimed by email match without a verified email
 
+**Status:** Fixed on `security-fixes-2` (see the Status table).
+
 **Where:** `src/Application/Fees/Commands/PayRegistrationInvoiceHandler.php:49-53` and `routes/fees.php:16-19` (`auth` only, no `verified`) (fees-a).
 
 **Exploit:** for an approved applicant who has no account yet, an attacker registers with the applicant's email, which is not yet verified. They then open `/account/registration-fee/{id}/pay`. The handler sets `user_id` to the attacker (line 43), which binds the invoice, and the later `fees.registration.paid.v1` `member_id`, to the attacker's account. It also leaks the amount and the invoice existence (404 vs. page).
@@ -113,6 +146,8 @@ Approved investors can query any `year` and any grouping (sector, region, size b
 **Fix:** require `email_verified_at !== null` for the email branch of `owns()`, and add the `verified` middleware to the fee payment routes.
 
 ### M5. Investor-facing views and the data room use "any company member" as the company boundary
+
+**Status:** Fixed on `security-fixes-2` (see the Status table).
 
 **Where:**
 - `src/Application/Investment/Support/InvestmentAccess.php:102,148`
@@ -128,17 +163,17 @@ Any `company_members` row, including the `staff` role, can download data-room do
 
 ## Low
 
-| # | Branch | Where | Issue | Fix |
-|---|---|---|---|---|
-| L1 | erp-11 | `InvestmentAccess.php:162-165` | `financeOnly()` only checks admin. `ReviewFinancialReportHandler` and `AdminListFinancialsHandler` rely on the route's `can:finance`, which is not defence in depth for a future API twin. | Check `Gate::forUser($user)->allows('finance')` in `financeOnly`. |
-| L2 | erp-01 | `ConfirmPaymentHandler.php:137-138` with `MtnMomoGateway.php:135` | A null provider amount or currency counts as a match. If MTN omits `currency`, success is credited without an amount check. | Treat a null amount from MTN as `amount_mismatch` (Orange echoes the queried amount by design). |
-| L3 | erp-02 | `MtnMomoGateway.php:148-151` | An empty MTN callback IP allowlist is accepted outside production (staging is open to anyone holding the signed URL). Crediting still re-queries, so impact is limited to forcing status polls. | Require the allowlist whenever `mtn_momo.environment != sandbox`. |
-| L4 | erp-01 | `ProviderWebhookIntake.php:53` | Each invalid delivery inserts a receipt row with a random event id, so a holder of a signed URL can grow `payment_webhook_receipts` without bound (throttled to 120/min per IP). | Dedupe invalid receipts per intent and hour, or count them instead of inserting. |
-| L5 | erp-09 | `ProjectPageController.php:64`, `ProjectApiController.php:76` | A client `Idempotency-Key` is used raw (not prefixed by user or session), unlike `/api/v1/payments` (`api:{user}:`). Others' keys can be squatted, which makes their initiation fail with 409. | Prefix with `proj:{user_id or session id}:`. |
-| L6 | erp-09 | `RecordProjectExpenseHandler.php:39` | The second-approval threshold can be bypassed by splitting an expense into several entries at or below the threshold. | Sum the same project, category and payee over a rolling 30 days against the threshold, or flag splits for review. |
-| L7 | erp-06 | `PetitionController.php:111-117` | GET `/petitions/{slug}/participation-certificate` issues a certificate as a side effect, so the state change happens on GET and can be triggered cross-site. | Issue on POST and serve the PDF on GET. |
-| L8 | erp-07 | `BenefitAdminController.php:129` | The redemption CSV writes `partner` (admin-entered) without formula neutralisation. Every other export uses `safe()`. | Wrap text cells in the same `safe()` helper. |
-| L9 | erp-10 | `CsvResponse.php:52` | Formula neutralisation also prefixes legitimate negative numbers (`-500` becomes `'-500`), corrupting Sage and report imports, and it will tempt someone to disable it. | Skip the prefix when `is_numeric($cell)`, as `AdminFinancialsController::cell` does. |
+| # | Branch | Where | Issue | Fix | Status |
+|---|---|---|---|---|---|
+| L1 | erp-11 | `InvestmentAccess.php:162-165` | `financeOnly()` only checks admin. `ReviewFinancialReportHandler` and `AdminListFinancialsHandler` rely on the route's `can:finance`, which is not defence in depth for a future API twin. | Check `Gate::forUser($user)->allows('finance')` in `financeOnly`. | Fixed |
+| L2 | erp-01 | `ConfirmPaymentHandler.php:137-138` with `MtnMomoGateway.php:135` | A null provider amount or currency counts as a match. If MTN omits `currency`, success is credited without an amount check. | Treat a null amount from MTN as `amount_mismatch` (Orange echoes the queried amount by design). | Fixed |
+| L3 | erp-02 | `MtnMomoGateway.php:148-151` | An empty MTN callback IP allowlist is accepted outside production (staging is open to anyone holding the signed URL). Crediting still re-queries, so impact is limited to forcing status polls. | Require the allowlist whenever `mtn_momo.environment != sandbox`. | Fixed |
+| L4 | erp-01 | `ProviderWebhookIntake.php:53` | Each invalid delivery inserts a receipt row with a random event id, so a holder of a signed URL can grow `payment_webhook_receipts` without bound (throttled to 120/min per IP). | Dedupe invalid receipts per intent and hour, or count them instead of inserting. | Fixed |
+| L5 | erp-09 | `ProjectPageController.php:64`, `ProjectApiController.php:76` | A client `Idempotency-Key` is used raw (not prefixed by user or session), unlike `/api/v1/payments` (`api:{user}:`). Others' keys can be squatted, which makes their initiation fail with 409. | Prefix with `proj:{user_id or session id}:`. | Fixed |
+| L6 | erp-09 | `RecordProjectExpenseHandler.php:39` | The second-approval threshold can be bypassed by splitting an expense into several entries at or below the threshold. | Sum the same project, category and payee over a rolling 30 days against the threshold, or flag splits for review. | Fixed |
+| L7 | erp-06 | `PetitionController.php:111-117` | GET `/petitions/{slug}/participation-certificate` issues a certificate as a side effect, so the state change happens on GET and can be triggered cross-site. | Issue on POST and serve the PDF on GET. | Fixed |
+| L8 | erp-07 | `BenefitAdminController.php:129` | The redemption CSV writes `partner` (admin-entered) without formula neutralisation. Every other export uses `safe()`. | Wrap text cells in the same `safe()` helper. | Fixed |
+| L9 | erp-10 | `CsvResponse.php:52` | Formula neutralisation also prefixes legitimate negative numbers (`-500` becomes `'-500`), corrupting Sage and report imports, and it will tempt someone to disable it. | Skip the prefix when `is_numeric($cell)`, as `AdminFinancialsController::cell` does. | Fixed |
 
 ---
 

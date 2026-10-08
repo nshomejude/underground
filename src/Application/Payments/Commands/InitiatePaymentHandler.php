@@ -14,6 +14,7 @@ use Domain\Payments\Msisdn;
 use Domain\Payments\PaymentIntent;
 use Domain\Payments\PaymentIntentRepository;
 use Domain\Shared\Exceptions\RuleViolation;
+use Illuminate\Support\Facades\RateLimiter;
 use Shared\Bus\Actor;
 use Shared\Outbox\Outbox;
 use Throwable;
@@ -44,7 +45,14 @@ final readonly class InitiatePaymentHandler
             return $this->replay($existing, $command);
         }
 
+        // One active intent per invoice-like payable: hand back the pending one (M1).
+        $singleSettlement = self::isSingleSettlement($command->payableType);
+        if ($singleSettlement && ($open = $this->intents->findOpenForPayable($command->payableType, $command->payableId)) !== null) {
+            return $open->id;
+        }
+
         $msisdn = Msisdn::parse($command->msisdn);
+        $this->throttleNumber($this->secrets->msisdnHash($msisdn));
         $channel = $command->channel ?? $this->channels->resolve($msisdn)
             ?? throw RuleViolation::invalid('We could not tell the operator of this number; choose MTN or Orange.', 'channel');
 
@@ -70,6 +78,12 @@ final readonly class InitiatePaymentHandler
         );
 
         if (! $this->intents->add($intent)) {
+            // Lost a race on the payable (another intent opened meanwhile): that one is the answer.
+            if ($singleSettlement && ($open = $this->intents->findOpenForPayable($command->payableType, $command->payableId)) !== null
+                && $open->idempotencyKey !== $command->idempotencyKey) {
+                return $open->id;
+            }
+
             // Lost a race on the idempotency key: the winner's intent is the answer.
             $winner = $this->intents->findByIdempotencyKey($command->idempotencyKey)
                 ?? throw RuleViolation::conflict('This payment is already being processed.');
@@ -100,6 +114,36 @@ final readonly class InitiatePaymentHandler
         $this->outbox->record(...$intent->releaseEvents());
 
         return $intent->id;
+    }
+
+    /**
+     * Every new intent pushes a USSD prompt to the number: cap prompts per number across payers,
+     * purposes and IPs so nobody can harass a phone (or burn provider calls). Replays are free.
+     */
+    private function throttleNumber(string $msisdnHash): void
+    {
+        $limits = (array) config('payments.msisdn_limits', []);
+        $windows = [
+            'm10' => [(int) ($limits['per_10_minutes'] ?? 3), 600],
+            'day' => [(int) ($limits['per_day'] ?? 10), 86_400],
+        ];
+
+        foreach ($windows as $name => [$max, $decay]) {
+            if ($max > 0 && RateLimiter::tooManyAttempts("payments:msisdn:{$name}:{$msisdnHash}", $max)) {
+                throw RuleViolation::tooManyRequests('Too many payment requests were sent to this number. Please try again later.');
+            }
+        }
+        foreach ($windows as $name => [$max, $decay]) {
+            if ($max > 0) {
+                RateLimiter::hit("payments:msisdn:{$name}:{$msisdnHash}", $decay);
+            }
+        }
+    }
+
+    /** Payables settled by exactly one payment (invoices, print requests, plan checkouts). */
+    public static function isSingleSettlement(string $payableType): bool
+    {
+        return in_array($payableType, (array) config('payments.single_settlement_payables', []), true);
     }
 
     private function replay(PaymentIntent $existing, InitiatePayment $command): string

@@ -31,7 +31,8 @@ final class Allocator
     {
         $intent = (string) ($p['intent_id'] ?? '');
         $amount = (int) ($p['amount_minor'] ?? 0);
-        if ($intent === '' || $amount <= 0) {
+        // A duplicate settlement (the payable was already paid) is a refund liability, not revenue.
+        if ($intent === '' || $amount <= 0 || ! empty($p['duplicate_of'])) {
             return;
         }
         if (DB::table('revenue_allocations')->where('intent_id', $intent)->where('kind', 'allocation')->exists()) {
@@ -58,7 +59,8 @@ final class Allocator
         $intent = (string) ($p['intent_id'] ?? '');
         $payment = (int) ($p['amount_minor'] ?? 0);
         $refund = (int) ($p['refunded_amount_minor'] ?? 0);
-        if ($intent === '' || $refund <= 0 || $payment <= 0) {
+        // Refunding a duplicate settlement reverses nothing: it was never allocated.
+        if ($intent === '' || $refund <= 0 || $payment <= 0 || ! empty($p['duplicate_of'])) {
             return;
         }
 

@@ -36,6 +36,11 @@ final class InvestmentPagesTest extends InvestmentTestCase
 
         $this->actingAs($owner)->get("/account/company/investment/{$round->id}")->assertOk()->assertSee('Trucks | 15000000');
         $this->actingAs($owner)->post("/account/company/investment/{$round->id}/documents", ['kind' => 'business_plan', 'file' => UploadedFile::fake()->createWithContent('plan.pdf', "%PDF-1.4\n%%EOF")])->assertRedirect();
+        $docId = $round->documents()->value('id');
+        $this->assertFalse((bool) $round->documents()->value('staff_visible'), 'data-room documents are hidden from company staff by default');
+        $this->actingAs($owner)->get("/account/company/investment/{$round->id}")->assertOk()->assertSee('Share with company staff');
+        $this->actingAs($owner)->post("/account/company/investment/documents/{$docId}/staff-visibility", ['staff_visible' => '1'])->assertRedirect();
+        $this->assertTrue((bool) $round->documents()->value('staff_visible'));
         $this->actingAs($owner)->post("/account/company/investment/{$round->id}/publish")->assertRedirect();
         $this->assertSame('published', $round->fresh()->status);
 

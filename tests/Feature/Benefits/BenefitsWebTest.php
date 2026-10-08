@@ -79,4 +79,17 @@ final class BenefitsWebTest extends BenefitsTestCase
         $csv = $this->actingAs($admin)->get('/admin/benefits/report?format=csv')->assertOk()->streamedContent();
         $this->assertStringContainsString(',"'.$benefit->partner->name.'",1,1,5000,XAF', $csv);
     }
+
+    public function test_redemption_csv_neutralises_formula_partner_names(): void
+    {
+        $admin = $this->admin();
+        $benefit = $this->benefit();
+        $benefit->partner->forceFill(['name' => '=HYPERLINK("http://evil")'])->save();
+        $this->actingAs($this->member('Ann'))->post('/benefits/'.$benefit->slug.'/claim');
+        $this->actingAs($admin)->post('/admin/benefits/redeem', ['code' => Voucher::query()->value('code')])->assertSessionHas('status');
+
+        $csv = $this->actingAs($admin)->get('/admin/benefits/report?format=csv')->assertOk()->streamedContent();
+        $this->assertStringContainsString("'=HYPERLINK", $csv);
+        $this->assertStringNotContainsString(',"=HYPERLINK', $csv);
+    }
 }

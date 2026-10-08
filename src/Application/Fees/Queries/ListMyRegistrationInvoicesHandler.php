@@ -12,7 +12,8 @@ final class ListMyRegistrationInvoicesHandler
     /** @return list<RegistrationInvoiceRecord> */
     public function __invoke(ListMyRegistrationInvoices $query): array
     {
-        $email = User::query()->whereKey($query->userId)->value('email');
+        // Unclaimed invoices are only matched by email for a verified account.
+        $email = User::query()->whereKey($query->userId)->whereNotNull('email_verified_at')->value('email');
 
         return RegistrationInvoiceRecord::query()
             ->where(function ($q) use ($query, $email): void {

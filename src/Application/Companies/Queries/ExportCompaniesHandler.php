@@ -8,6 +8,7 @@ use Application\Companies\Support\CompanyAccess;
 use Generator;
 use Illuminate\Support\Facades\DB;
 use Infrastructure\Companies\Models\Company;
+use Shared\Csv\CsvCell;
 
 final class ExportCompaniesHandler
 {
@@ -51,6 +52,6 @@ final class ExportCompaniesHandler
             return $value === null ? null : (int) $value;
         }
 
-        return preg_match('/^[=+\-@\t\r]/', $value) === 1 ? "'".$value : $value;
+        return CsvCell::safe($value);
     }
 }

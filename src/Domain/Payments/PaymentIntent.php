@@ -55,6 +55,8 @@ final class PaymentIntent
         public ?string $manualReason = null,
         public ?string $attachmentPath = null,
         public ?DateTimeImmutable $createdAt = null,
+        // Set when this success is for a payable another intent already settled (refund due, never revenue).
+        public ?string $duplicateOf = null,
     ) {}
 
     public static function open(
@@ -173,6 +175,7 @@ final class PaymentIntent
             manualReason: $state['manual_reason'],
             attachmentPath: $state['attachment_path'],
             createdAt: $date($state['created_at']),
+            duplicateOf: isset($state['duplicate_of']) ? (string) $state['duplicate_of'] : null,
         );
     }
 
@@ -203,9 +206,14 @@ final class PaymentIntent
         $this->redirectUrl = $redirectUrl;
     }
 
-    public function succeed(?string $providerTransactionId, DateTimeImmutable $at, ?string $reason = null): void
+    /**
+     * @param  ?string  $duplicateOf  the intent that already settled the same payable: this money was
+     *                                collected twice, so consumers book it to suspense and refund it.
+     */
+    public function succeed(?string $providerTransactionId, DateTimeImmutable $at, ?string $reason = null, ?string $duplicateOf = null): void
     {
-        $this->transition(PaymentStatus::Succeeded, $reason);
+        $this->transition(PaymentStatus::Succeeded, $reason ?? ($duplicateOf === null ? null : 'duplicate of '.$duplicateOf));
+        $this->duplicateOf = $duplicateOf;
         $this->providerTransactionId = $providerTransactionId;
         $this->succeededAt = $at;
         $this->recordThat(fn () => new PaymentSucceeded($this->id, $this->actorId, $this->succeededPayload()));
@@ -263,7 +271,9 @@ final class PaymentIntent
     /** @return array<string, mixed> */
     private function basePayload(): array
     {
-        return [
+        $duplicate = $this->duplicateOf === null ? [] : ['duplicate_of' => $this->duplicateOf];
+
+        return $duplicate + [
             'intent_id' => $this->id,
             'purpose' => $this->purpose,
             'payable_type' => $this->payableType,

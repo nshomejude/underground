@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Application\Investment\Support;
 
+use App\Models\User;
 use Application\Companies\Support\CompanyAccess;
 use Domain\Investment\ValueObjects\OpportunityStatus;
 use Domain\Shared\Contracts\CurrentCompany;
 use Domain\Shared\Exceptions\RuleViolation;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Infrastructure\Investment\Models\InvestmentDocument;
 use Infrastructure\Investment\Models\InvestmentInterest;
 use Infrastructure\Investment\Models\InvestmentOpportunity;
 use Infrastructure\Investment\Models\InvestorProfile;
@@ -142,10 +145,14 @@ final class InvestmentAccess
             && $this->companies->roleOf($opportunity->company_id, $userId)?->canManageProfile() === true;
     }
 
-    /** The company itself, staff admins, or an investor whose data-room access was granted. */
+    /**
+     * The whole data room: the company's owner/admin (not its staff role), staff admins, or an
+     * investor whose data-room access was granted. Company staff only get the documents the
+     * owner/admin flagged for them (canOpenDocument).
+     */
     public function canOpenDataRoom(InvestmentOpportunity $opportunity, int $userId): bool
     {
-        if ($this->isAdmin($userId) || $this->companyIdFor($userId) === $opportunity->company_id) {
+        if ($this->canManage($opportunity, $userId)) {
             return true;
         }
 
@@ -153,15 +160,37 @@ final class InvestmentAccess
             && InvestmentInterest::query()->where('opportunity_id', $opportunity->id)->where('investor_id', $userId)->where('access', 'granted')->exists();
     }
 
+    public function canOpenDocument(InvestmentOpportunity $opportunity, InvestmentDocument $document, int $userId): bool
+    {
+        if ($this->canOpenDataRoom($opportunity, $userId)) {
+            return true;
+        }
+
+        return $document->staff_visible === true && $this->companyIdFor($userId) === $opportunity->company_id;
+    }
+
+    /** Financial statements, their revisions and attachments: the company's owner/admin only (M5). */
+    public function canReadFinancials(int $companyId, int $userId): bool
+    {
+        return $this->companies->roleOf($companyId, $userId)?->canManageProfile() === true;
+    }
+
     public function adminOnly(int $actorId): void
     {
         $this->companies->adminOnly($actorId);
     }
 
-    /** Admin pages for financials use the `finance` gate (Payments context); fall back to admin. */
+    /**
+     * Financial review and the staff financials list require the `finance` gate (admin + is_finance),
+     * checked here as well as on the route so an API twin cannot skip it.
+     */
     public function financeOnly(int $actorId): void
     {
-        $this->adminOnly($actorId);
+        $user = User::query()->find($actorId);
+
+        if ($user === null || ! Gate::forUser($user)->allows('finance')) {
+            throw RuleViolation::forbidden('Only finance staff can do this.');
+        }
     }
 
     public function log(?int $opportunityId, ?int $actorId, string $action, ?string $subjectType = null, ?int $subjectId = null, ?string $note = null): void

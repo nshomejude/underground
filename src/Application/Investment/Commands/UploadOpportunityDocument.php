@@ -13,5 +13,7 @@ final readonly class UploadOpportunityDocument
         public string $kind,
         public string $localPath,
         public string $originalName,
+        // Open to the company's staff role too (owner/admin and granted investors always can).
+        public bool $staffVisible = false,
     ) {}
 }

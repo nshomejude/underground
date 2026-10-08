@@ -50,7 +50,9 @@ final readonly class ProviderWebhookIntake
         try {
             $notification = $gateway->verifyNotification($request, $intent->notificationSecret);
         } catch (InvalidNotification) {
-            $this->store($provider, 'invalid:'.hash('sha256', $request->getContent().microtime()), $intent->id, false, [], $request);
+            // At most one invalid receipt per intent and hour: a holder of the signed URL cannot grow
+            // the table without bound. Older invalid receipts are pruned by payments:expire.
+            $this->store($provider, 'invalid:'.$intent->id.':'.now()->format('YmdH'), $intent->id, false, [], $request);
 
             return 401;
         }

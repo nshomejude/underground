@@ -22,6 +22,9 @@ final class ListMyFinancialsHandler
     {
         $companyId = $this->access->myCompanyId($query->userId);
         $this->companies->view($companyId, $query->userId);
+        if (! $this->access->canReadFinancials($companyId, $query->userId)) {
+            throw RuleViolation::forbidden('Only the company owner or an admin can see its financial statements.');
+        }
 
         $reports = FinancialReport::query()->with('revisions')->where('company_id', $companyId)
             ->when($query->fiscalYear !== null, fn ($q) => $q->where('fiscal_year', $query->fiscalYear))

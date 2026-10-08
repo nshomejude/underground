@@ -23,6 +23,7 @@ Route::middleware(['auth', 'member.approved'])->prefix('account/company')->name(
     Route::post('/investment/{opportunity}/publish', [AccountInvestmentController::class, 'publish'])->whereNumber('opportunity')->name('investment.publish');
     Route::post('/investment/{opportunity}/close', [AccountInvestmentController::class, 'close'])->whereNumber('opportunity')->name('investment.close');
     Route::post('/investment/{opportunity}/documents', [AccountInvestmentController::class, 'upload'])->whereNumber('opportunity')->name('investment.documents.store');
+    Route::post('/investment/documents/{document}/staff-visibility', [AccountInvestmentController::class, 'staffVisibility'])->whereNumber('document')->name('investment.documents.staff-visibility');
     Route::post('/investment/interests/{interest}/decision', [AccountInvestmentController::class, 'decide'])->whereNumber('interest')->name('investment.interests.decide');
 
     Route::get('/financials', [AccountFinancialsController::class, 'index'])->name('financials');
