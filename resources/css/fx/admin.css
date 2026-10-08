@@ -183,7 +183,8 @@
 
     :root[data-admin-collapsed] .fx-admin-brand__text,
     :root[data-admin-collapsed] .fx-admin-nav__label,
-    :root[data-admin-collapsed] .fx-admin-nav__group-title,
+    :root[data-admin-collapsed] .fx-admin-nav__chevron,
+    :root[data-admin-collapsed] .fx-admin-nav__sub,
     :root[data-admin-collapsed] .fx-admin-sidebar__foot {
         display: none;
     }
@@ -293,8 +294,47 @@
     transition: transform 0.15s;
 }
 
-.fx-admin-nav__group:not([open]) .fx-admin-nav__chevron {
-    transform: rotate(-90deg);
+.fx-admin-nav__group[open] > summary .fx-admin-nav__chevron {
+    transform: rotate(180deg);
+}
+
+.fx-admin-nav__parent {
+    cursor: pointer;
+    list-style: none;
+}
+
+.fx-admin-nav__parent::-webkit-details-marker {
+    display: none;
+}
+
+.fx-admin-nav__parent .fx-admin-nav__chevron {
+    flex-shrink: 0;
+    opacity: 0.75;
+}
+
+.fx-admin-nav__parent.is-open-active {
+    color: var(--fx-admin-gold-bright);
+}
+
+.fx-admin-nav__sub {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    margin: 2px 0 6px 22px;
+    padding: 0 0 0 10px;
+    border-left: 1px solid rgb(255 255 255 / 0.12);
+    list-style: none;
+}
+
+.fx-admin-nav__child {
+    padding-block: 6px;
+    font-size: 13.5px;
+    color: rgb(238 243 239 / 0.86);
+}
+
+.fx-admin-nav__icon--sm {
+    width: 16px;
+    height: 16px;
 }
 
 .fx-admin-nav__list {
@@ -312,8 +352,8 @@
     align-items: center;
     gap: 13px;
     border-radius: 8px;
-    padding: 7px 12px;
-    font-size: 14px;
+    padding: 8px 12px;
+    font-size: 14.5px;
     font-weight: 500;
     color: #eef3ef;
     transition: background-color 0.15s, color 0.15s;
