@@ -49,9 +49,11 @@ final class PublicNavigation
                     ['privacy', 'file-text', 'privacy'],
                 ]],
             ]],
-            ['key' => 'membership', 'icon' => 'clipboard-list', 'route' => 'membership.index', 'columns' => [
+            ['key' => 'membership', 'icon' => 'clipboard-list', 'route' => 'adhesion.index', 'columns' => [
                 ['key' => 'join', 'links' => [
-                    ['why_join', 'badge-check', 'membership.index'],
+                    ['why_join', 'badge-check', 'adhesion.index'],
+                    ['benefits_link', 'gift', 'adhesion.benefits'],
+                    ['categories_link', 'clipboard-list', 'membership.index'],
                     ['cards', 'id-card', 'membership.cards'],
                     ['track', 'search', 'membership.track'],
                     ['register', 'user-plus', 'register'],

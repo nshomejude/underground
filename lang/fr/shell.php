@@ -85,6 +85,8 @@ return [
         'terms' => "Conditions d'utilisation",
         'privacy' => 'Politique de confidentialité',
         'why_join' => 'Pourquoi adhérer ?',
+        'benefits_link' => "Avantages de l'adhésion",
+        'categories_link' => "Catégories d'adhésion",
         'cards' => 'Catégories et cartes de membre',
         'track' => 'Suivre ma demande',
         'register' => 'Créer un compte',

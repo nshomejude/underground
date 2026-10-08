@@ -85,6 +85,8 @@ return [
         'terms' => 'Terms of use',
         'privacy' => 'Privacy policy',
         'why_join' => 'Why join?',
+        'benefits_link' => 'Membership benefits',
+        'categories_link' => 'Membership categories',
         'cards' => 'Membership tiers and cards',
         'track' => 'Track my application',
         'register' => 'Create an account',
