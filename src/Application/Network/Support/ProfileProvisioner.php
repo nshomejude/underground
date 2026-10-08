@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Application\Network\Support;
 
 use Application\Membership\Queries\FindMembershipApplicationByEmail;
-use DateTimeImmutable;
 use Domain\Network\Access\MemberStandingReader;
 use Domain\Network\Profile\MemberProfile;
 use Domain\Network\Repositories\ProfileRepository;
@@ -43,7 +42,7 @@ final class ProfileProvisioner
             displayName: $member->name,
             country: $application?->country,
             organisation: $application?->organisation,
-            now: new DateTimeImmutable,
+            now: now()->toDateTimeImmutable(),
         );
         $this->profiles->save($profile);
 

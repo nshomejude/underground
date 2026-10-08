@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Application\Network\Commands;
 
-use DateTimeImmutable;
 use Domain\Network\Connections\Connection;
 use Domain\Network\Connections\ConnectionTargets;
 use Domain\Network\Repositories\ConnectionRepository;
@@ -26,7 +25,7 @@ final class BlockMemberHandler
             $command->blockerId,
             $target->userId,
             $this->connections->between($command->blockerId, $target->userId),
-            new DateTimeImmutable,
+            now()->toDateTimeImmutable(),
         );
 
         $this->connections->save($connection);

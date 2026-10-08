@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Application\Dues\Commands;
 
-use DateTimeImmutable;
 use Domain\Dues\DuesInvoice;
 use Domain\Dues\DuesSchedule;
 use Domain\Dues\Repositories\DuesInvoiceRepository;
@@ -28,7 +27,7 @@ final class IssueDuesInvoicesHandler
             ->when($command->tierSlug !== null, fn ($q) => $q->where('tier_slug', $command->tierSlug))
             ->get();
 
-        $now = new DateTimeImmutable;
+        $now = now()->toDateTimeImmutable();
         $issued = 0;
 
         foreach ($schedules as $row) {

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Application\Benefits\Commands;
 
 use Application\Benefits\Support\VoucherCodes;
-use DateTimeImmutable;
 use Domain\Benefits\BenefitEligibility;
 use Domain\Benefits\BenefitStatus;
 use Domain\Benefits\Events\VoucherClaimed;
@@ -47,7 +46,7 @@ final class ClaimBenefitHandler
             $this->tiers->rankOf($command->memberId),
             $this->standing->isInGoodStanding($command->memberId),
             $claimed,
-            new DateTimeImmutable,
+            now()->toDateTimeImmutable(),
         );
 
         if (! $result->eligible) {

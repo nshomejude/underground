@@ -89,9 +89,9 @@ final class AccountCertificateController extends Controller
     /** @return array<string, mixed> */
     private function data(Request $request, MembershipApplication $application, MembershipCertificate $certificate): array
     {
-        $tierName = $this->tiers->bySlug($application->tier->value)?->name ?? 'Member';
+        $tier = $this->tiers->bySlug($application->tier->value);
 
-        return $this->sheet->build($application, $certificate, (int) $request->user()->id, $tierName);
+        return $this->sheet->build($application, $certificate, (int) $request->user()->id, $tier?->name ?? 'Member', $tier?->certificateTitle());
     }
 
     /** @return array<string, string> */

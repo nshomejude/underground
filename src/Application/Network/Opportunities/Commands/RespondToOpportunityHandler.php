@@ -41,7 +41,7 @@ final class RespondToOpportunityHandler
             viewerId: $command->responderId,
             status: $opportunity->status,
             deadline: $opportunity->deadline !== null ? DateTimeImmutable::createFromInterface($opportunity->deadline) : null,
-            now: new DateTimeImmutable,
+            now: now()->toDateTimeImmutable(),
             alreadyResponded: $already,
         );
 

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Application\Network\Commands;
 
-use DateTimeImmutable;
 use Domain\Network\Access\MemberStandingReader;
 use Domain\Network\Policies\NetworkAccessPolicy;
 use Domain\Network\Repositories\ConnectionRepository;
@@ -29,7 +28,7 @@ final class RespondToConnectionHandler
 
         $actor = $this->members->standing($command->actorId) ?? throw RuleViolation::notFound('Member not found.');
 
-        $connection->respond($command->actorId, $command->accept, $this->access->canConnect($actor), new DateTimeImmutable);
+        $connection->respond($command->actorId, $command->accept, $this->access->canConnect($actor), now()->toDateTimeImmutable());
         $this->connections->save($connection);
 
         if ($command->accept) {

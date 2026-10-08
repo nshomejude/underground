@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Application\Network\Commands;
 
-use DateTimeImmutable;
 use Domain\Network\Access\MemberStandingReader;
 use Domain\Network\Connections\Connection;
 use Domain\Network\Connections\ConnectionPolicy;
@@ -33,7 +32,7 @@ final class RequestConnectionHandler
     {
         $from = $this->members->standing($command->fromUserId) ?? throw RuleViolation::notFound('Member not found.');
         $to = $this->targets->resolve($from->userId, $command->toSlug);
-        $now = new DateTimeImmutable;
+        $now = now()->toDateTimeImmutable();
 
         $existing = $this->connections->between($from->userId, $to->userId);
 

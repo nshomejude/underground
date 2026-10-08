@@ -57,7 +57,7 @@ final class CertificateTest extends TestCase
         $response = $this->actingAs($user)->get(route('account.certificate'));
 
         $response->assertOk();
-        $response->assertSee('Standard Company Membership Certificate');
+        $response->assertSee('STANDARD COMPANY MEMBERSHIP CERTIFICATE');
         $response->assertSee('Scan to verify');
         $response->assertSee('Isabelle Fontaine-Whitmore');
 

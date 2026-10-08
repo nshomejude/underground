@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Application\Network\Commands;
 
 use Application\Network\Support\ProfileProvisioner;
-use DateTimeImmutable;
 use Domain\Network\Repositories\ProfileRepository;
 use Domain\Network\Services\AvatarStore;
 use Shared\Outbox\Outbox;
@@ -24,7 +23,7 @@ final class RemoveAvatarHandler
         $profile = $this->provisioner->ensure($command->userId);
         $old = $profile->avatarPath();
 
-        $profile->changeAvatar(null, new DateTimeImmutable, $command->userId);
+        $profile->changeAvatar(null, now()->toDateTimeImmutable(), $command->userId);
         $this->profiles->save($profile);
         $this->avatars->delete($old);
         $this->outbox->record(...$profile->releaseEvents());

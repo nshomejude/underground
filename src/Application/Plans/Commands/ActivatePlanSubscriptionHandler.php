@@ -52,7 +52,7 @@ final class ActivatePlanSubscriptionHandler
             return false;
         }
 
-        $now = new DateTimeImmutable;
+        $now = now()->toDateTimeImmutable();
         $currentEnd = PlanSubscriptionRecord::query()
             ->where('user_id', $subscription->user_id)->where('plan_id', $plan->id)
             ->where('status', PlanSubscriptionRecord::ACTIVE)

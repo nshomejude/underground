@@ -27,7 +27,7 @@ final readonly class ApproveMembershipApplication
 
     public function __invoke(MembershipApplication $application, ?DateTimeImmutable $issuedOn = null): MembershipApplication
     {
-        $issuedOn ??= new DateTimeImmutable;
+        $issuedOn ??= now()->toDateTimeImmutable();
 
         $memberId = MemberId::assign(
             year: (int) $issuedOn->format('Y'),

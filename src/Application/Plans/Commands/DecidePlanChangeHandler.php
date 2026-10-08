@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Application\Plans\Commands;
 
-use DateTimeImmutable;
 use Domain\Plans\Repositories\PlanChangeRequestRepository;
 use Domain\Plans\Repositories\PlanRepository;
 use Domain\Plans\Services\MemberTierUpgrader;
@@ -25,7 +24,7 @@ final class DecidePlanChangeHandler
         $request = $this->requests->find($command->requestId, forUpdate: true)
             ?? throw RuleViolation::notFound('Plan request not found.');
 
-        $now = new DateTimeImmutable;
+        $now = now()->toDateTimeImmutable();
         $request->decide($command->reviewerId, $command->approve, $command->responseNote, $now);
 
         $applied = false;

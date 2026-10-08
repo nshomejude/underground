@@ -43,11 +43,15 @@ final class MembershipCertificateSheet
     }
 
     /** @return array<string, mixed> */
-    public function build(MembershipApplication $application, MembershipCertificate $certificate, ?int $userId, string $tierName): array
+    public function build(MembershipApplication $application, MembershipCertificate $certificate, ?int $userId, string $tierName, ?string $certificateTitle = null): array
     {
         $variantKey = self::variantFor($application->tier->value);
         /** @var array<string, mixed> $variant */
         $variant = config('certificates.variants.'.$variantKey);
+        // The tier's own certificate title (admin-editable) names the category in English.
+        if ($certificateTitle !== null && $certificateTitle !== '') {
+            $variant['title_en'] = $certificateTitle;
+        }
         $company = $userId === null ? null : $this->company($userId);
         $issued = $certificate->issued_at;
         $sequence = (int) preg_replace('/\D/', '', substr((string) $certificate->serial, -6));

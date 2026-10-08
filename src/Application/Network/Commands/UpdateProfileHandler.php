@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Application\Network\Commands;
 
 use Application\Network\Support\ProfileProvisioner;
-use DateTimeImmutable;
 use Domain\Network\Repositories\ProfileRepository;
 use Shared\Outbox\Outbox;
 
@@ -22,7 +21,7 @@ final class UpdateProfileHandler
     {
         $profile = $this->provisioner->ensure($command->userId);
 
-        $profile->update($command->data, new DateTimeImmutable, $command->userId);
+        $profile->update($command->data, now()->toDateTimeImmutable(), $command->userId);
         $this->profiles->save($profile);
         $this->outbox->record(...$profile->releaseEvents());
 

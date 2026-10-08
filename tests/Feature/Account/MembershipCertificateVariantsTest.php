@@ -148,9 +148,8 @@ final class MembershipCertificateVariantsTest extends TestCase
     public function test_the_preview_chrome_speaks_french(): void
     {
         $user = $this->member('standard-company', 'fr@example.com');
-        app()->setLocale('fr');
-
-        $this->actingAs($user)->get(route('account.certificate'))
+        // The SetLocale middleware decides per request, so ask for French like a visitor would.
+        $this->actingAs($user)->get(route('account.certificate', ['lang' => 'fr']))
             ->assertOk()
             ->assertSee('Télécharger le PDF')
             ->assertSee("Certificat d'adhésion");

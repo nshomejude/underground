@@ -47,7 +47,7 @@ final class UpdateOpportunityHandler
         $this->rules->assertValueRange($min === null ? null : (int) $min, $max === null ? null : (int) $max);
 
         if (array_key_exists('deadline', $changes) && $changes['deadline'] !== null) {
-            $this->rules->assertDeadline(new DateTimeImmutable((string) $changes['deadline']), new DateTimeImmutable);
+            $this->rules->assertDeadline(new DateTimeImmutable((string) $changes['deadline']), now()->toDateTimeImmutable());
         }
 
         $record->fill($changes)->save();

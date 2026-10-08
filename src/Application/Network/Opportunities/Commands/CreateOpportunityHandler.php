@@ -28,7 +28,7 @@ final class CreateOpportunityHandler
     {
         $this->viewers->requireNetworkAccess($command->memberId);
         $type = OpportunityType::tryFrom($command->type) ?? throw RuleViolation::invalid('Unknown opportunity type.', 'type');
-        $now = new DateTimeImmutable;
+        $now = now()->toDateTimeImmutable();
         $deadline = $command->deadline !== null ? new DateTimeImmutable($command->deadline) : null;
 
         $this->rules->assertValueRange($command->valueMinMinor, $command->valueMaxMinor);

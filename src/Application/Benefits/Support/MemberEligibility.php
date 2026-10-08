@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Application\Benefits\Support;
 
-use DateTimeImmutable;
 use Domain\Benefits\BenefitEligibility;
 use Domain\Benefits\Eligibility;
 use Domain\Benefits\Ports\MemberTiers;
@@ -30,7 +29,7 @@ final class MemberEligibility
     {
         $rank = $this->tiers->rankOf($memberId);
         $good = $this->standing->isInGoodStanding($memberId);
-        $now = new DateTimeImmutable;
+        $now = now()->toDateTimeImmutable();
         $list = collect($benefits);
 
         $claims = DB::table('benefit_vouchers')

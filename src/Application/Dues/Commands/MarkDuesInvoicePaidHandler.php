@@ -26,7 +26,7 @@ final class MarkDuesInvoicePaidHandler
         try {
             $paidAt = new DateTimeImmutable($command->paidAt);
         } catch (Throwable) {
-            $paidAt = new DateTimeImmutable;
+            $paidAt = now()->toDateTimeImmutable();
         }
 
         if (! $invoice->markPaid($command->intentId, $command->amountMinor, $command->currency, $paidAt)) {
