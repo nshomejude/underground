@@ -219,30 +219,152 @@ def map_outline(d, x, y, w, h, col):
     d.line(pts + [pts[0]], fill=col, width=3)
 
 
+SEPIA = (170, 138, 82)
+
+
+def monument_rich(d, cx, base, h, col, thin):
+    """Monument de la Réunification: tapering shaft, spiral ramp bands, crown spire and stepped plinth."""
+    w0, w1 = h * 0.16, h * 0.06
+    for side in (-1, 1):
+        d.line([(cx + side * w0 / 2, base), (cx + side * w1 / 2, base - h)], fill=col, width=5)
+        d.line([(cx + side * w0 * 0.3, base), (cx + side * w1 * 0.25, base - h)], fill=thin, width=2)
+    d.line([(cx, base - h), (cx, base - h * 1.18)], fill=col, width=4)
+    d.polygon([(cx - w1, base - h), (cx, base - h * 1.06), (cx + w1, base - h)], outline=col, width=3)
+    turns = 11
+    for i in range(turns):
+        t = i / turns
+        y = base - h * (0.06 + t * 0.86)
+        rw = h * (0.21 - t * 0.13)
+        th = rw * 0.22
+        d.arc([cx - rw, y - th, cx + rw, y + th], 0, 180, fill=col, width=4)
+        d.arc([cx - rw, y - th - 10, cx + rw, y + th - 10], 0, 180, fill=thin, width=2)
+        d.arc([cx - rw, y - th, cx + rw, y + th], 180, 360, fill=thin, width=2)
+        for k in range(-5, 6):
+            xx = cx + k * rw / 6
+            yy = y + th * math.sqrt(max(0.0, 1 - (k / 6) ** 2))
+            d.line([(xx, yy), (xx, yy - 10)], fill=thin, width=1)
+    for step, wd in enumerate([0.55, 0.47, 0.39]):
+        y = base + step * 18
+        d.rectangle([cx - h * wd, y, cx + h * wd, y + 18], outline=col, width=3)
+    for k in range(-12, 13):
+        d.line([(cx + k * h * 0.04, base + 36), (cx + k * h * 0.04, base + 54)], fill=thin, width=2)
+
+
+def mountain_rich(d, x0, x1, base, peak_x, peak_h, col, thin, seed=3):
+    """Mont Cameroun: twin-shouldered massif with hatched flanks and a foothill ridge."""
+    rnd = random.Random(seed)
+    def prof(x):
+        t = (x - peak_x) / ((x1 - x0) / 2)
+        return base - peak_h * (0.86 * math.exp(-4.2 * t * t) + 0.22 * math.exp(-9 * (t + 0.35) ** 2)) * (1 + 0.012 * math.sin(x / 9))
+    pts = [(x, prof(x)) for x in range(int(x0), int(x1) + 1, 8)]
+    d.line(pts, fill=col, width=5)
+    for x in range(int(x0) + 30, int(x1) - 30, 22):
+        y = prof(x)
+        L = (base - y) * rnd.uniform(0.25, 0.7)
+        slope = 1 if x < peak_x else -1
+        d.line([(x, y + 6), (x - slope * L * 0.25, y + L)], fill=thin, width=2)
+    hill = [(x, base - mm(6) - mm(3) * math.sin((x - x0) / mm(14))) for x in range(int(x0) - mm(20), int(x1) + mm(20), 10)]
+    d.line(hill, fill=col, width=3)
+
+
+def palm_rich(d, x, base, h, col, thin, lean=0.0):
+    top = (x + lean * h, base - h)
+    trunk = [(x + lean * h * (t / 12) ** 1.6, base - h * t / 12) for t in range(13)]
+    d.line(trunk, fill=col, width=5)
+    for i in range(1, 12):
+        tx, ty = trunk[i]
+        d.line([(tx - 7, ty), (tx + 7, ty - 3)], fill=thin, width=2)
+    L = h * 0.5
+    for a in [5, 25, 48, 72, 95, 120, 145, 168, 182]:
+        r = math.radians(a)
+        frond = [(top[0] + math.cos(r) * L * u / 10, top[1] - math.sin(r) * L * 0.5 * u / 10 + L * 0.65 * (u / 10) ** 2) for u in range(11)]
+        d.line(frond, fill=col, width=3)
+        for u in range(2, 11):
+            fx, fy = frond[u]
+            ln = 22 * (1 - u / 13)
+            d.line([(fx, fy), (fx + math.cos(r + 0.9) * ln, fy + ln)], fill=thin, width=2)
+            d.line([(fx, fy), (fx + math.cos(r - 0.9) * ln, fy + ln)], fill=thin, width=2)
+
+
+def skyline_rich(d, x0, x1, base, col, thin, seed=5):
+    rnd = random.Random(seed)
+    x = x0
+    while x < x1:
+        w = rnd.randint(mm(3), mm(7))
+        h = rnd.randint(mm(5), mm(20))
+        d.rectangle([x, base - h, x + w, base], outline=col, width=3)
+        for yy in range(int(base - h + 14), int(base) - 6, 18):
+            for xx in range(int(x + 8), int(x + w - 8), 16):
+                d.rectangle([xx, yy, xx + 6, yy + 8], outline=thin, width=1)
+        if rnd.random() < 0.3:
+            d.line([(x + w / 2, base - h), (x + w / 2, base - h - mm(3))], fill=col, width=2)
+        x += w + rnd.randint(4, 30)
+
+
 def heritage(img: Image.Image, with_pagoda: bool = True):
     layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
-    col = LINE + (200,)
-    soft = LINE + (150,)
-    base = mm(222)
-    mountain(d, mm(40), mm(175), base - mm(4), mm(110), mm(42), soft)
-    reunification_monument(d, mm(170), mm(172), mm(70), col)
+    col = SEPIA + (205,)
+    thin = SEPIA + (140,)
+    ground = mm(224)
+    mountain_rich(d, mm(45), mm(170), ground - mm(6), mm(106), mm(36), col, thin)
+    skyline_rich(d, mm(140), mm(186), ground, col, thin)
+    monument_rich(d, mm(172), mm(186), mm(58), col, thin)
     if with_pagoda:
-        pagoda(d, mm(46), mm(214), mm(44), soft)
-    skyline(d, mm(150), base, soft, n=9, maxh=mm(18))
-    for x, h, lean in [(30, 34, -0.1), (40, 26, 0.12), (52, 30, 0.05), (66, 22, -0.08), (78, 18, 0.1),
-                       (140, 20, -0.1), (156, 26, 0.08), (176, 30, -0.06), (188, 24, 0.12)]:
-        palm(d, mm(x), base + mm(6), mm(h), soft, w=3, lean=lean)
-    d.line([(mm(22), base + mm(6)), (mm(188), base + mm(6))], fill=soft, width=2)
-    map_outline(d, mm(26), mm(26), mm(26), mm(40), LINE + (120,))
-    # emblem watermark with laurels in the centre of the data block
+        pagoda(d, mm(44), mm(218), mm(40), col)
+    for x, h, lean in [(24, 30, -0.08), (32, 38, 0.1), (60, 26, -0.1), (70, 32, 0.06), (82, 20, -0.05), (92, 16, 0.08),
+                       (128, 18, -0.08), (138, 24, 0.05), (152, 20, -0.06), (190, 28, 0.08)]:
+        palm_rich(d, mm(x), ground + mm(4), mm(h), col, thin, lean=lean)
+    for k in range(40):
+        bx = mm(22) + k * mm(4.2)
+        d.arc([bx, ground - mm(1), bx + mm(5), ground + mm(3)], 180, 360, fill=thin, width=2)
+    d.line([(mm(20), ground + mm(4)), (mm(190), ground + mm(4))], fill=col, width=3)
+    map_outline(d, mm(26), mm(26), mm(26), mm(40), SEPIA + (130,))
     em = Image.open(EMBLEM).convert("RGBA").resize((mm(85), mm(85)), Image.LANCZOS)
-    gray = em.convert("LA").convert("RGBA")
-    r, g, b, a = gray.split()
-    tint = Image.new("RGBA", gray.size, LINE + (0,))
-    tint.putalpha(a.point(lambda v: int(v * 0.16)))
-    layer.alpha_composite(tint, (mm(105) - mm(42), mm(125)))
+    a = em.split()[3]
+    tint = Image.new("RGBA", em.size, SEPIA + (0,))
+    tint.putalpha(a.point(lambda v: int(v * 0.13)))
+    layer.alpha_composite(tint, (mm(105) - mm(42), mm(122)))
     img.paste(layer, (0, 0), layer)
+
+
+def fleuron(d, cx, cy, s, col, flip=1):
+    """A small gold fleur ornament: centre lozenge with curled leaves."""
+    d.polygon([(cx, cy - s), (cx + s * 0.55, cy), (cx, cy + s), (cx - s * 0.55, cy)], fill=col)
+    for sy in (-1, 1):
+        d.arc([cx + flip * s * 0.2, cy + sy * s * 0.15 - s * 0.8, cx + flip * s * 0.2 + s * 1.6, cy + sy * s * 0.15 + s * 0.8], 200 if flip > 0 else -20, 340 if flip > 0 else 160, fill=col, width=5)
+
+
+def cartouche() -> Image.Image:
+    """Ornate company-name cartouche: parchment panel, gold double rule, scroll ends with fleurons."""
+    w, h = 2060, 300
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    r = h // 2 - 20
+    body = [r + 60, 20, w - r - 60, h - 20]
+    d.rounded_rectangle([60, 20, w - 60, h - 20], radius=r, fill=(246, 236, 206, 245))
+    for inset, wd, c in [(0, 9, GOLD), (14, 3, GOLD_DARK), (24, 3, GOLD_LIGHT)]:
+        d.rounded_rectangle([60 + inset, 20 + inset, w - 60 - inset, h - 20 - inset], radius=max(10, r - inset), outline=c, width=wd)
+    # scroll ends: curled volutes around a gold quatrefoil fleuron, with a tendril rule inward
+    for side in (-1, 1):
+        cx = w / 2 + side * (w / 2 - 78)
+        cy = h / 2
+        for dy in (-1, 1):
+            d.arc([cx - 70, cy + dy * 52 - 52, cx + 70, cy + dy * 52 + 52], 0, 360, fill=GOLD, width=7)
+            d.arc([cx - 44, cy + dy * 52 - 30, cx + 44, cy + dy * 52 + 30], 0, 360, fill=GOLD_DARK, width=3)
+        for ang in range(0, 360, 90):
+            r0 = math.radians(ang)
+            px, py = cx + 26 * math.cos(r0), cy + 26 * math.sin(r0)
+            d.ellipse([px - 20, py - 20, px + 20, py + 20], fill=GOLD)
+        d.ellipse([cx - 14, cy - 14, cx + 14, cy + 14], fill=GOLD_DARK)
+        fleuron(d, cx - side * 150, cy, 40, GOLD, flip=-side)
+        d.line([(cx - side * 200, cy), (cx - side * 330, cy)], fill=GOLD, width=5)
+        d.ellipse([cx - side * 330 - 9, cy - 9, cx - side * 330 + 9, cy + 9], fill=GOLD)
+    # gold double rule with centre diamond under the name
+    y = h - 72
+    d.line([(w * 0.28, y), (w * 0.72, y)], fill=GOLD, width=3)
+    d.line([(w * 0.30, y + 9), (w * 0.70, y + 9)], fill=GOLD_DARK, width=2)
+    return img
 
 
 def footer_micro(d, y, text, color, size=22):
@@ -267,7 +389,7 @@ def frame_classic() -> Image.Image:
     wave_band(d, W - band, 0, W, H, False, strands, lines=18, period=110)
     # outer gold hairline and inner gold frames
     d.rectangle([mm(1.6), mm(1.6), W - mm(1.6), H - mm(1.6)], outline=GOLD_LIGHT, width=4)
-    for inset, wdt, col in [(band, mm(1.6), GOLD), (band + mm(1.6), 3, GOLD_DARK), (band + mm(5.2), 3, GOLD), (band + mm(6.2), 2, GOLD_LIGHT)]:
+    for inset, wdt, col in [(band - 3, 4, GOLD_DARK), (band, mm(1.1), GOLD_LIGHT), (band + mm(1.1), mm(1.0), GOLD), (band + mm(2.1), 4, GOLD_DARK), (band + mm(5.2), 5, GOLD), (band + mm(6.3), 3, GOLD_LIGHT)]:
         d.rectangle([inset, inset, W - inset, H - inset], outline=col, width=wdt)
     # microtext ribbon between the gold rules
     f = font(21, "DejaVuSans.ttf")
@@ -380,6 +502,7 @@ def main() -> None:
     frame_classic().save(os.path.join(OUT, "frame-classic.jpg"), quality=82, optimize=True, dpi=(300, 300))
     frame_institutional().save(os.path.join(OUT, "frame-institutional.jpg"), quality=82, optimize=True, dpi=(300, 300))
     hologram().save(os.path.join(OUT, "hologram.jpg"), quality=88, dpi=(300, 300))
+    cartouche().save(os.path.join(OUT, "cartouche.png"), optimize=True)
     print("written to", OUT)
 
 
