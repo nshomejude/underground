@@ -11,6 +11,7 @@ use App\Http\Controllers\AccountWelcomeLetterController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\ApplicationReviewController;
 use App\Http\Controllers\Admin\CapabilityAdminController;
+use App\Http\Controllers\Admin\CertificateSignatureAdminController;
 use App\Http\Controllers\Admin\EngagementModelAdminController;
 use App\Http\Controllers\Admin\EventAdminController;
 use App\Http\Controllers\Admin\InquiryReviewController;
@@ -214,10 +215,14 @@ Route::prefix('admin')->middleware(['auth', 'admin', 'two-factor.admin'])->name(
 
     Route::get('settings', [SiteSettingAdminController::class, 'edit'])->name('settings.edit');
     Route::put('settings', [SiteSettingAdminController::class, 'update'])->name('settings.update');
+
+    Route::get('certificate-signatures', [CertificateSignatureAdminController::class, 'edit'])->name('certificate-signatures.edit');
+    Route::put('certificate-signatures', [CertificateSignatureAdminController::class, 'update'])->name('certificate-signatures.update');
 });
 
 Route::middleware('auth')->group(function (): void {
     Route::get('/account/certificate', [AccountCertificateController::class, 'show'])->name('account.certificate');
+    Route::get('/account/certificate.pdf', [AccountCertificateController::class, 'pdf'])->name('account.certificate.pdf');
     Route::get('/account/welcome-letter', AccountWelcomeLetterController::class)->name('account.welcome-letter');
     Route::get('/account/applications', AccountApplicationsController::class)->name('account.applications');
     Route::get('/account/documents', AccountDocumentsController::class)->name('account.documents');
