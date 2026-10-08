@@ -36,7 +36,7 @@ final class IssueDuesInvoicesHandler
             // Serialises concurrent runs for the year before the "already invoiced?" checks.
             $this->invoices->lockYear($schedule->year);
 
-            foreach ($this->approvedMembersOf($schedule->tierSlug) as $userId) {
+            foreach ($this->approvedMembersOf($schedule->tierSlug, $command->userId) as $userId) {
                 if ($this->invoices->existsFor($userId, $schedule->year)) {
                     continue;
                 }
@@ -52,13 +52,14 @@ final class IssueDuesInvoicesHandler
     }
 
     /** @return list<int> user ids holding an approved membership in the tier */
-    private function approvedMembersOf(string $tierSlug): array
+    private function approvedMembersOf(string $tierSlug, ?int $onlyUserId = null): array
     {
         return DB::table('users')
             ->join('membership_applications as a', 'a.email', '=', 'users.email')
             ->join('membership_tiers as t', 't.id', '=', 'a.tier_id')
             ->where('a.status', 'approved')
             ->where('t.slug', $tierSlug)
+            ->when($onlyUserId !== null, fn ($q) => $q->where('users.id', $onlyUserId))
             ->orderBy('users.id')
             ->distinct()
             ->pluck('users.id')

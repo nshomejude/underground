@@ -35,9 +35,14 @@
 
             <section class="rounded-adm border border-hairline bg-surface p-5 text-sm text-body">
                 <h2 class="mb-3 text-base font-semibold text-cream">Users</h2>
+                @php($memberRefs = Route::has('admin.members.show') ? \Illuminate\Support\Facades\DB::table('membership_applications')->where('status', 'approved')->whereIn('email', collect($details->members)->map(fn ($m) => $m->user?->email)->filter()->all())->pluck('reference', 'email') : collect())
                 <ul class="space-y-1">
                     @foreach ($details->members as $m)
-                        <li>{{ $m->user?->name }} <span class="text-muted">{{ $m->user?->email }} · {{ $m->role }}</span></li>
+                        <li>{{ $m->user?->name }} <span class="text-muted">{{ $m->user?->email }} · {{ $m->role }}</span>
+                            @if ($m->user && isset($memberRefs[$m->user->email]))
+                                <a href="{{ route('admin.members.show', $memberRefs[$m->user->email]) }}" class="font-semibold text-gold hover:text-gold-bright">{{ __('admin_member.index.open') }} &rarr;</a>
+                            @endif
+                        </li>
                     @endforeach
                 </ul>
                 @if ($c->legacy_sectors)

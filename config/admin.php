@@ -23,6 +23,7 @@ return [
         ['group' => 'Overview', 'label' => 'Dashboard', 'route' => 'admin.index', 'pattern' => 'admin.index', 'icon' => 'home'],
 
         ['group' => 'Membership', 'label' => 'Applications', 'route' => 'admin.applications.index', 'icon' => 'briefcase'],
+        ['group' => 'Membership', 'label' => 'Members', 'route' => 'admin.members.index', 'icon' => 'users'],
         ['group' => 'Membership', 'label' => 'Inquiries', 'route' => 'admin.inquiries.index', 'icon' => 'lock'],
         ['group' => 'Membership', 'label' => 'Users', 'route' => 'admin.users.index', 'icon' => 'user'],
 
@@ -72,5 +73,34 @@ return [
         ['group' => 'System', 'label' => 'Configuration', 'route' => 'admin.settings.edit', 'pattern' => 'admin.settings.*', 'icon' => 'sliders-horizontal'],
         ['group' => 'System', 'label' => 'Queues', 'route' => 'horizon.index', 'pattern' => 'horizon.*', 'icon' => 'sliders-horizontal', 'gate' => 'viewHorizon'],
         ['group' => 'System', 'label' => 'Narrative', 'route' => 'admin.narrative.edit', 'pattern' => 'admin.narrative.*', 'icon' => 'library'],
+    ],
+
+    /*
+    | Top-bar "+ Create" menu: key (label in lang admin_member.create.*) => route.
+    | Unregistered routes are skipped.
+    */
+    'quick_create' => [
+        'communique' => 'admin.insights.create',
+        'event' => 'admin.events.create',
+        'programme' => 'admin.projects.create',
+        'plan' => 'admin.plans.create',
+        'tier' => 'admin.membership-tiers.create',
+    ],
+
+    /*
+    | Region slug (config/companies.php) => FECAPME regional office shown on the
+    | member record. A region without an office is shown as such.
+    */
+    'regional_offices' => [
+        'adamawa' => 'Ngaoundéré',
+        'centre' => 'Yaoundé',
+        'east' => 'Bertoua',
+        'far-north' => 'Maroua',
+        'littoral' => 'Douala',
+        'north' => 'Garoua',
+        'northwest' => 'Bamenda',
+        'south' => 'Ebolowa',
+        'southwest' => 'Buea',
+        'west' => 'Bafoussam',
     ],
 ];

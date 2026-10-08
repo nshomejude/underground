@@ -34,6 +34,7 @@ return [
     'nav' => [
         'Dashboard' => 'Tableau de bord',
         'Applications' => 'Applications',
+        'Members' => 'Membres',
         'Inquiries' => 'Demandes de contact',
         'Users' => 'Utilisateurs & rôles',
         'Insights' => 'Communiqués',

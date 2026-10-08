@@ -50,6 +50,9 @@
                                     <dt class="shrink-0 text-muted">Member ID</dt>
                                     <dd class="min-w-0 break-words text-right font-mono text-gold-bright sm:text-left">{{ $application->memberId() }}</dd>
                                 </div>
+                                @if (Route::has('admin.members.show') && $application->status()->value === 'approved')
+                                    <a href="{{ route('admin.members.show', $application->reference->value) }}" class="font-semibold text-gold hover:text-gold-bright">{{ __('admin_member.index.open') }} &rarr;</a>
+                                @endif
                             @endif
                         </dl>
 

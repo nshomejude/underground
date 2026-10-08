@@ -21,6 +21,7 @@ export default defineConfig({
                 'resources/css/fx/card.css',
                 'resources/css/fx/programmes.css',
                 'resources/css/fx/adhesion.css',
+                'resources/css/fx/admin-member.css',
             ],
             refresh: true,
         }),

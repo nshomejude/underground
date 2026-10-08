@@ -40,6 +40,7 @@ final class NotificationRenderingTest extends TestCase
             'connection-requested' => new Notifications\ConnectionRequestedNotification($connection),
             'membership-approved' => new Notifications\MembershipStatusNotification('approved', $ctx),
             'membership-declined' => new Notifications\MembershipStatusNotification('declined', $ctx),
+            'member-notice' => new Notifications\MemberNoticeNotification('AGM 2026', "The AGM takes place on 12 December.\n\nPlease confirm.", 'Amara'),
             'motion-closed' => new Notifications\MotionClosedNotification($motion),
             'motion-opened' => new Notifications\MotionOpenedNotification($motion),
             'motion-reminder' => new Notifications\MotionReminderNotification($motion),
