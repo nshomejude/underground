@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\AboutController;
-use App\Http\Controllers\AdhesionController;
 use App\Http\Controllers\AccountApplicationsController;
 use App\Http\Controllers\AccountCardController;
 use App\Http\Controllers\AccountCertificateController;
@@ -10,6 +9,7 @@ use App\Http\Controllers\AccountDocumentsController;
 use App\Http\Controllers\AccountSecurityController;
 use App\Http\Controllers\AccountSettingsController;
 use App\Http\Controllers\AccountWelcomeLetterController;
+use App\Http\Controllers\AdhesionController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\ApplicationReviewController;
 use App\Http\Controllers\Admin\CapabilityAdminController;

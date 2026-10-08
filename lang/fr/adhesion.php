@@ -93,7 +93,7 @@ return [
             ['icon' => 'megaphone', 'image' => 'visibilite', 'title' => 'Visibilité et notoriété', 'text' => 'Promotion de votre entreprise à travers nos canaux de communication et événements majeurs.'],
         ],
         'results_title' => 'Des résultats concrets pour nos membres',
-        'results_text' => 'Rejoignez plus de :count entreprises qui bénéficient déjà de nos services.',
+        'results_text' => 'Rejoignez les :count entreprises membres qui bénéficient déjà de nos services.',
         'results_text_plain' => 'Rejoignez les entreprises qui bénéficient déjà de nos services.',
     ],
 ];

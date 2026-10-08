@@ -52,3 +52,12 @@ All INTERIM — replace with licensed photography / commissioned art. Cropped fr
 | douala.png | Douala waterfront (la Pagode) line art | INTERIM — replace with licensed photography |
 | cameroon-map.png | Cameroon map line art | INTERIM — replace with licensed photography |
 | flag-cm.png, icon-*.png | drawn / rasterised Lucide icons (ISC) | original |
+
+## Adhésion section (design agent 11)
+
+Cropped from `05_Public_Website/Membership_Overview_and_Benefits.png` (AI mockup) into `public/images/fx/adhesion/`.
+
+| File | Content | Status |
+|---|---|---|
+| representation.webp, formation.webp, reseau.webp, intelligence.webp, conseil.webp, marches.webp, numerique.webp, financement.webp, visibilite.webp | benefit card photos | INTERIM — replace with licensed photography |
+| conseillere.webp | adviser portrait ("Besoin d'aide ?" card) | INTERIM — replace with licensed photography |

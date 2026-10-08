@@ -93,7 +93,7 @@ return [
             ['icon' => 'megaphone', 'image' => 'visibilite', 'title' => 'Visibility and reputation', 'text' => 'Promotion of your business through our communication channels and major events.'],
         ],
         'results_title' => 'Real results for our members',
-        'results_text' => 'Join more than :count businesses already benefiting from our services.',
+        'results_text' => 'Join our :count member businesses already benefiting from our services.',
         'results_text_plain' => 'Join the businesses already benefiting from our services.',
     ],
 ];
