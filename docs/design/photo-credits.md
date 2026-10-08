@@ -52,3 +52,8 @@ All INTERIM — replace with licensed photography / commissioned art. Cropped fr
 | douala.png | Douala waterfront (la Pagode) line art | INTERIM — replace with licensed photography |
 | cameroon-map.png | Cameroon map line art | INTERIM — replace with licensed photography |
 | flag-cm.png, icon-*.png | drawn / rasterised Lucide icons (ISC) | original |
+
+## Programme detail & Services numeriques (agent 12)
+
+Cropped from `05_Public_Website/Programme_Detail_and_Digital_Services.png` into `public/images/fx/programmes/` (programme-hero, programme-video, services-hero, services-cta-person, hero-pattern .webp): INTERIM - replace with licensed photography.
+Partner logos on the programme page are text badges (BICEC, AFD, BAD, IFC, PROPARCO): replace with official logos with permission.
