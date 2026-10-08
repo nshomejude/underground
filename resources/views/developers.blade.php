@@ -1,4 +1,6 @@
 <x-layout title="Developers" description="Connect your own systems to the FECAPME member API: authentication, scopes, endpoints, limits and webhooks.">
+    @vite('resources/css/fx/directory.css')
+    <div class="fx-directory-theme">
     <section class="mx-auto flex max-w-4xl flex-col gap-12 px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
         <div class="flex flex-col gap-3">
             <x-section-heading tag="h1" eyebrow="Developers">
@@ -110,4 +112,5 @@ $valid = hash_equals($expected, $v1) &amp;&amp; abs(time() - $t) &lt;= 300;</pre
             <pre class="dv-pre">{ "id": "uuid", "type": "verification.identity.verified.v1", "created_at": "2026-10-02T12:00:00+00:00", "data": { ... } }</pre>
         </div>
     </section>
+    </div>
 </x-layout>

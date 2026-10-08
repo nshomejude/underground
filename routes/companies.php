@@ -44,7 +44,7 @@ Route::middleware(['auth', 'admin', 'two-factor.admin'])->prefix('admin/companie
 });
 
 // Members' company registry (web twin of GET /api/v1/companies[/{company}]).
-Route::middleware(['auth', 'member.approved'])->prefix('companies')->name('companies.')->group(function (): void {
+Route::middleware('throttle:60,1')->prefix('companies')->name('companies.')->group(function (): void {
     Route::get('/', [CompanyDirectoryController::class, 'index'])->name('index');
     Route::get('/{company}', [CompanyDirectoryController::class, 'show'])->where('company', '[A-Za-z0-9-]+')->name('show');
 });

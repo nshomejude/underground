@@ -1,4 +1,6 @@
 <x-account.shell title="Petitions" active="petitions">
+    @vite('resources/css/fx/directory.css')
+    <div class="fx-directory-theme">
     <div class="vt">
         <header class="vt-head">
             <div>
@@ -60,5 +62,6 @@
                 </div>
             </section>
         @endif
+    </div>
     </div>
 </x-account.shell>

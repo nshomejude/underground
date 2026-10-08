@@ -1,4 +1,6 @@
 <x-layout title="Insights">
+    @vite('resources/css/fx/directory.css')
+    <div class="fx-directory-theme">
     <section class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
         <x-section-heading tag="h1" eyebrow="Insights">
             Thinking From FECAPME
@@ -59,4 +61,5 @@
     />
 
     <x-cta-band tone="ink" heading="Want to contribute or be featured?" text="We welcome pitches and perspectives from practitioners and institutions with something new to say." primary-label="Contact Our Media Team" primary-href="mailto:media@fecapme.example" />
+    </div>
 </x-layout>

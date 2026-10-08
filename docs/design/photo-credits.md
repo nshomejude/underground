@@ -29,3 +29,7 @@ All INTERIM — replace with licensed photography. Cropped from the AI mockups i
 - `public/images/fx/portal/side-monument.webp`: cropped from mockup Member_Portal_Dashboard.png (sidebar monument art). INTERIM — replace with licensed photography.
 
 - `public/images/fx/admin/sidebar-monument.webp` — Monument de la Réunification, cropped from Administration_Platform_Dashboard.png mockup (agent 7). INTERIM — replace with licensed photography.
+
+## Directory / programmes (agent 4)
+
+- public/images/fx/directory/programme-1..6.webp: cropped from Homepage_Full_Long_Page.png mockup. INTERIM — replace with licensed photography.

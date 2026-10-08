@@ -4,6 +4,8 @@
     $statusTone = ['fundraising' => 'info', 'funded' => 'success', 'in_progress' => 'warning', 'completed' => 'success', 'cancelled' => 'danger'][$project['status']] ?? 'neutral';
 @endphp
 <x-layout :title="$project['title']">
+    @vite('resources/css/fx/directory.css')
+    <div class="fx-directory-theme">
     <section class="mx-auto flex max-w-6xl flex-col gap-10 px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <div class="flex flex-col gap-4">
             <a href="{{ route('projects') }}" class="text-xs font-semibold uppercase tracking-widest text-gold">&larr; Projects</a>
@@ -127,4 +129,5 @@
             </div>
         @endif
     </section>
+    </div>
 </x-layout>

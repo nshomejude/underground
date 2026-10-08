@@ -38,6 +38,7 @@ class Company extends Model
             'legacy_sectors' => 'array',
             'employees_count' => 'integer',
             'founded_year' => 'integer',
+            'public_listing' => 'boolean',
         ];
     }
 

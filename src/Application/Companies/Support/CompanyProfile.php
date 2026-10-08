@@ -17,6 +17,7 @@ final class CompanyProfile
     public const FIELDS = [
         'legal_name', 'trade_name', 'registration_number', 'tax_id', 'legal_form', 'size_band',
         'employees_count', 'founded_year', 'region', 'city', 'address', 'website', 'phone', 'email', 'description',
+        'public_listing',
     ];
 
     /** @return array<string, list<mixed>> */
@@ -40,6 +41,7 @@ final class CompanyProfile
             'phone' => [...$optional, 'string', 'max:40', 'regex:/^[0-9+() .-]+$/'],
             'email' => [...$optional, 'email', 'max:255'],
             'description' => [...$optional, 'string', 'max:5000'],
+            'public_listing' => ['sometimes', 'boolean'],
         ];
     }
 
@@ -57,6 +59,13 @@ final class CompanyProfile
             }
 
             $value = $input[$field];
+
+            if ($field === 'public_listing') {
+                $columns['public_listing'] = filter_var($value, FILTER_VALIDATE_BOOLEAN);
+
+                continue;
+            }
+
             $value = is_string($value) ? (trim($value) === '' ? null : trim($value)) : $value;
 
             if ($field === 'tax_id') {

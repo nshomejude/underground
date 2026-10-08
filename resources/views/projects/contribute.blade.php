@@ -1,4 +1,6 @@
 <x-layout :title="'Contribute — '.$project['title']">
+    @vite('resources/css/fx/directory.css')
+    <div class="fx-directory-theme">
     <section class="mx-auto flex max-w-xl flex-col gap-8 px-4 py-16 sm:px-6">
         <a href="{{ route('projects.show', $project['slug']) }}" class="text-xs font-semibold uppercase tracking-widest text-gold">&larr; {{ $project['title'] }}</a>
         <x-section-heading tag="h1" eyebrow="Contribute">Support this project</x-section-heading>
@@ -38,4 +40,5 @@
             <x-button variant="primary" type="submit">Continue to payment</x-button>
         </form>
     </section>
+    </div>
 </x-layout>

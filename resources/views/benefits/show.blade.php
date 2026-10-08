@@ -1,4 +1,6 @@
 <x-account.shell :title="$benefit['title']" active="benefits">
+    @vite('resources/css/fx/directory.css')
+    <div class="fx-directory-theme">
     <header class="ac-top">
         <div>
             <p class="ac-eyebrow">{{ $benefit['partner']['name'] }} &middot; {{ $benefit['category'] }}</p>
@@ -49,4 +51,5 @@
             <p class="ac-flash ac-flash-warn">{{ $benefit['eligibility']['message'] }}</p>
         @endif
     </section>
+    </div>
 </x-account.shell>

@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use Application\Content\Queries\ListProjects;
 use Illuminate\Contracts\View\View;
+use Infrastructure\Projects\Models\FundedProject;
 
 /**
  * Current, ongoing initiatives — distinct from Portfolio, which is
@@ -24,6 +25,8 @@ final class ProjectController extends Controller
                 static fn ($project) => $project->toArray(),
                 ($this->projects)(),
             ),
+            // Content cards link to the transparency page of the funded project with the same slug.
+            'transparent' => array_flip(FundedProject::query()->visible()->pluck('slug')->all()),
         ]);
     }
 }

@@ -17,6 +17,7 @@ export default defineConfig({
                 'resources/css/fx/home.css',
                 'resources/css/fx/portal.css',
                 'resources/css/fx/admin.css',
+                'resources/css/fx/directory.css',
             ],
             refresh: true,
         }),

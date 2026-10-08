@@ -3,6 +3,8 @@
     $money = fn (int $v) => number_format($v).' '.$stats['projects']['currency'];
 @endphp
 <x-layout title="Transparency" description="Aggregated, anonymised figures about FECAPME membership, governance and project funding.">
+    @vite('resources/css/fx/directory.css')
+    <div class="fx-directory-theme">
     <section class="mx-auto flex max-w-4xl flex-col gap-12 px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
         <div class="flex flex-col gap-3">
             <x-section-heading tag="h1" eyebrow="Open data">Transparency</x-section-heading>
@@ -50,4 +52,5 @@
             <p class="text-xs text-muted">Machine-readable: <a class="underline" href="{{ url('/api/v1/transparency') }}">/api/v1/transparency</a></p>
         </div>
     </section>
+    </div>
 </x-layout>
