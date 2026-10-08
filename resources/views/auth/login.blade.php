@@ -83,4 +83,5 @@
             <a href="{{ route('register') }}" class="text-gold underline decoration-gold/40 underline-offset-4 hover:text-gold-bright">{{ __('auth_pages.login.register') }}</a>
         </p>
     </section>
+    @include('auth.partials.demo-accounts')
 </x-layout>

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Http\Controllers\Dev\DemoLoginController;
 use App\Http\Controllers\Dev\ParityLoginController;
 use Closure;
 use Illuminate\Http\Request;
@@ -20,8 +21,9 @@ final class EnsureAdminHasTwoFactor
     {
         $user = $request->user();
 
-        // Dev-only parity login (local + PARITY_LOGIN + 127.0.0.1) counts as a passed second factor.
-        if ($request->hasSession() && $request->session()->get('two_factor.passed') === true && ParityLoginController::allowed($request)) {
+        // Dev-only parity/demo logins (local + flag + loopback) count as a passed second factor.
+        if ($request->hasSession() && $request->session()->get('two_factor.passed') === true
+            && (ParityLoginController::allowed($request) || DemoLoginController::allowed($request))) {
             return $next($request);
         }
 

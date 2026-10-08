@@ -112,6 +112,7 @@ final class NotificationRenderingTest extends TestCase
 
     public function test_emails_are_translated_in_french(): void
     {
+        $this->withHeader('Accept-Language', 'fr');
         app()->setLocale('fr');
         $html = (string) (new Notifications\PasswordChangedNotification)->toMail(User::factory()->create())->render();
 

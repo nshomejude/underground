@@ -123,7 +123,7 @@ final class FecapmeMembershipTiersTest extends TestCase
         ($this->app->make(ApproveMembershipApplication::class))($application);
 
         $this->actingAs($user)->get(route('account.certificate'))->assertOk()
-            ->assertSee('Cooperative/Association Membership Certificate', false);
+            ->assertSee('COOPERATIVE/ASSOCIATION MEMBERSHIP CERTIFICATE', false);
 
         $token = MembershipCertificate::query()->firstOrFail()->verify_token;
         $this->get('/verify/'.$token)->assertOk()->assertSee('Cooperative/Association Membership Certificate', false);

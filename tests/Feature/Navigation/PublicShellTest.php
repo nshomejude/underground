@@ -27,6 +27,7 @@ final class PublicShellTest extends TestCase
 
     public function test_shell_strings_are_french_when_locale_is_fr(): void
     {
+        $this->withHeader('Accept-Language', 'fr');
         app()->setLocale('fr');
 
         $this->get('/about')

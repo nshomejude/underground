@@ -34,8 +34,17 @@ class LangMissing extends Command
         $root = resource_path('views'.($this->option('path') ? '/'.trim((string) $this->option('path'), '/') : ''));
         $files = File::isDirectory($root) ? collect(File::allFiles($root))->filter(fn (SplFileInfo $f) => str_ends_with($f->getFilename(), '.blade.php')) : collect();
 
-        $missing = $this->missingKeys($files->all(), $locales);
-        $drift = $this->localeDrift($locales);
+        // Keys built at runtime (e.g. __('shell.nav.'.$key)) only show their prefix: skip them.
+        $missing = array_filter(array_map(
+            fn (array $keys): array => array_filter($keys, fn (string $where, string $key): bool => ! str_ends_with($key, '.'), ARRAY_FILTER_USE_BOTH),
+            $this->missingKeys($files->all(), $locales),
+        ));
+        // Groups whose English deliberately falls back to source labels (config/lang-check.php) are not drift.
+        $fallback = (array) config('lang-check.english_fallback_groups', []);
+        $drift = array_values(array_filter(
+            $this->localeDrift($locales),
+            fn (string $line): bool => ! collect($fallback)->contains(fn (string $g): bool => str_starts_with($line, $g.'.')),
+        ));
 
         $this->components->info('Missing translation keys');
         if ($missing === []) {

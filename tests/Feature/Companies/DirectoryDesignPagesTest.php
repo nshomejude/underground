@@ -44,6 +44,7 @@ final class DirectoryDesignPagesTest extends CompaniesTestCase
     public function test_directory_pages_render_in_french(): void
     {
         $this->companyFor($this->voter('Owner'));
+        $this->withHeader('Accept-Language', 'fr');
         app()->setLocale('fr');
 
         $this->actingAs($this->listedMember('Viewer'))->get(route('companies.index'))->assertOk()

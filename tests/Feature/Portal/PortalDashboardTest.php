@@ -18,6 +18,7 @@ use Domain\Shared\ValueObjects\EmailAddress;
 use Domain\Shared\ValueObjects\Slug;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 use Infrastructure\Companies\Models\Company;
 use Tests\TestCase;
 
@@ -31,7 +32,7 @@ final class PortalDashboardTest extends TestCase
         $user = User::factory()->create(['name' => 'Jude Mbarga', 'email' => 'jude@example.com']);
 
         $application = ($this->app->make(ApplyForMembership::class))(new MembershipApplicationPayload(
-            tier: Slug::fromString('corporate-affiliate'),
+            tier: Slug::fromString('standard-company'),
             name: 'Jude Mbarga',
             organisation: 'Opesware Technologies',
             email: EmailAddress::fromString('jude@example.com'),
@@ -66,7 +67,7 @@ final class PortalDashboardTest extends TestCase
 
         $html = $this->actingAs($user)->get(route('account.show'))->assertOk()
             ->assertSee('Opesware Technologies')
-            ->assertSee('Corporate Affiliate')
+            ->assertSee('Standard Company')
             ->assertSee('Littoral')
             ->assertSee('Douala')
             ->assertSee('Your Membership Card')
@@ -87,7 +88,7 @@ final class PortalDashboardTest extends TestCase
             'verification.index', 'plans.index', 'account.api', 'network.index', 'account.profile'];
 
         foreach ($pages as $name) {
-            if (! \Illuminate\Support\Facades\Route::has($name)) {
+            if (! Route::has($name)) {
                 continue;
             }
             $response = $this->actingAs($user)->get(route($name));
@@ -105,6 +106,7 @@ final class PortalDashboardTest extends TestCase
     public function test_dashboard_renders_in_french(): void
     {
         $user = $this->member();
+        $this->withHeader('Accept-Language', 'fr');
         app()->setLocale('fr');
 
         $response = $this->actingAs($user)->get(route('account.show'))->assertOk()

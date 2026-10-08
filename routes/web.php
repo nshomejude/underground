@@ -38,6 +38,7 @@ use App\Http\Controllers\CapabilityController;
 use App\Http\Controllers\CareersController;
 use App\Http\Controllers\CollaborationController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\Dev\DemoLoginController;
 use App\Http\Controllers\Dev\ParityLoginController;
 use App\Http\Controllers\EngagementModelController;
 use App\Http\Controllers\EventController;
@@ -266,4 +267,11 @@ if (ParityLoginController::shouldRegister()) {
     Route::get('/__parity/login/{email}', ParityLoginController::class)
         ->where('email', '[^/]+')
         ->name('parity.login');
+}
+
+// DEV ONLY one-click demo login (config/demo.php). Not registered unless local + DEMO_LOGIN=true.
+if (DemoLoginController::shouldRegister()) {
+    Route::post('/__demo/login', DemoLoginController::class)
+        ->middleware('throttle:60,1')
+        ->name('demo.login');
 }

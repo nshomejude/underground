@@ -37,6 +37,7 @@ final class DocumentsTest extends TestCase
             $this->assertStringContainsString('FEC-2026-000001', $html);
         }
 
+        $this->withHeader('Accept-Language', 'fr');
         app()->setLocale('fr');
         $this->assertStringContainsString('Document authentique', Blade::render('<x-fx.verification-result state="verified" />'));
     }
@@ -77,6 +78,7 @@ final class DocumentsTest extends TestCase
 
     public function test_error_pages_are_translated(): void
     {
+        $this->withHeader('Accept-Language', 'fr');
         $this->withHeader('Accept-Language', 'fr');
         app()->setLocale('fr');
         $html = view('errors.404')->render();

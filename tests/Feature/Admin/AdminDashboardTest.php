@@ -61,6 +61,7 @@ final class AdminDashboardTest extends TestCase
 
     public function test_dashboard_is_translated_in_french(): void
     {
+        $this->withHeader('Accept-Language', 'fr');
         app()->setLocale('fr');
 
         $this->actingAs($this->admin())->get(route('admin.index'))

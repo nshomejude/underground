@@ -60,6 +60,7 @@ final class InstitutionalPagesTest extends TestCase
 
     public function test_pages_render_in_french(): void
     {
+        $this->withHeader('Accept-Language', 'fr');
         app()->setLocale('fr');
         config(['app.locale' => 'fr']);
 

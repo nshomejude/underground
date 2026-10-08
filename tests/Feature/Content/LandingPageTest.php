@@ -50,6 +50,7 @@ final class LandingPageTest extends TestCase
 
     public function test_home_renders_in_french(): void
     {
+        $this->withHeader('Accept-Language', 'fr');
         app()->setLocale('fr');
         $this->withoutMiddleware(StartSession::class);
 
