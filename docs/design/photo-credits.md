@@ -57,3 +57,11 @@ All INTERIM — replace with licensed photography / commissioned art. Cropped fr
 
 Cropped from `05_Public_Website/Programme_Detail_and_Digital_Services.png` into `public/images/fx/programmes/` (programme-hero, programme-video, services-hero, services-cta-person, hero-pattern .webp): INTERIM - replace with licensed photography.
 Partner logos on the programme page are text badges (BICEC, AFD, BAD, IFC, PROPARCO): replace with official logos with permission.
+## Adhésion section (design agent 11)
+
+Cropped from `05_Public_Website/Membership_Overview_and_Benefits.png` (AI mockup) into `public/images/fx/adhesion/`.
+
+| File | Content | Status |
+|---|---|---|
+| representation.webp, formation.webp, reseau.webp, intelligence.webp, conseil.webp, marches.webp, numerique.webp, financement.webp, visibilite.webp | benefit card photos | INTERIM — replace with licensed photography |
+| conseillere.webp | adviser portrait ("Besoin d'aide ?" card) | INTERIM — replace with licensed photography |
