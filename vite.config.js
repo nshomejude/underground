@@ -18,6 +18,7 @@ export default defineConfig({
                 'resources/css/fx/portal.css',
                 'resources/css/fx/admin.css',
                 'resources/css/fx/directory.css',
+                'resources/css/fx/card.css',
             ],
             refresh: true,
         }),

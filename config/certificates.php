@@ -84,4 +84,10 @@ return [
             'registration_fr' => "N° d'Enregistrement", 'registration_en' => 'Registration No.',
         ],
     ],
+
+    // Membership card (CR80) settings. Site settings hold no postal address, so the
+    // card's contact footer reads it from here.
+    'card' => [
+        'address' => env('CARD_CONTACT_ADDRESS', 'Bonanjo, Douala, Cameroun'),
+    ],
 ];

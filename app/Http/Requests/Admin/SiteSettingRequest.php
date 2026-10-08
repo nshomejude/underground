@@ -21,6 +21,7 @@ final class SiteSettingRequest extends FormRequest
             'site_tagline' => ['required', 'string', 'max:255'],
             'contact_email' => ['required', 'email', 'max:255'],
             'contact_phone' => ['nullable', 'string', 'max:50'],
+            'contact_address' => ['nullable', 'string', 'max:160'],
             'social_links' => ['array'],
             'social_links.*.label' => ['nullable', 'string', 'max:50'],
             'social_links.*.url' => ['nullable', 'url', 'max:255'],

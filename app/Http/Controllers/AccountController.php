@@ -101,7 +101,7 @@ final class AccountController extends Controller
     }
 
     /** @return array<string, mixed> */
-    private function cardData(MembershipApplication $application): array
+    public function cardData(MembershipApplication $application): array
     {
         $tier = $this->tiers->bySlug($application->tier->value);
 

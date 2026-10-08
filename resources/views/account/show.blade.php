@@ -173,6 +173,8 @@
                         :valid-through="$validThrough"
                         :verify-url="$verifyUrl ?? null"
                         :serial="$serial ?? null"
+                        :download-url="Route::has('account.card.pdf') ? route('account.card.pdf') : null"
+                        :fullscreen-url="Route::has('account.card') ? route('account.card') : null"
                     />
                 </div>
                 <div class="fx-portal-cardbtns">
