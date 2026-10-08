@@ -483,3 +483,14 @@
 @media (max-width: 760px) {
     .fx-am-grid--top .fx-am-timeline { grid-column: auto; }
 }
+
+/* Never let the record push the page wider than the viewport. */
+.fx-am,
+.fx-am > * { min-width: 0; max-width: 100%; }
+
+@media (max-width: 760px) {
+    .fx-am-head { padding: 16px; }
+    .fx-am-head__id { flex-wrap: wrap; align-items: flex-start; }
+    .fx-am-head__actions > * { flex: 1 1 auto; }
+    .fx-admin-create__btn { padding: 0 10px; }
+}
