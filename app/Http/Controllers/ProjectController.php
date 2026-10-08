@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use Application\Content\Queries\ListProjects;
 use Illuminate\Contracts\View\View;
+use Infrastructure\Projects\Models\FundedProject;
 
 /**
  * Current, ongoing initiatives — distinct from Portfolio, which is
