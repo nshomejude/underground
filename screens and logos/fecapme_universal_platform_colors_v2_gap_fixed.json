@@ -1,0 +1,1409 @@
+{
+  "brand": {
+    "name": "FECAPME Universal Platform Colors",
+    "version": "2.0",
+    "description": "Master FECAPME universal color and design-token system for public website, member portal, administration platform, mobile applications, official documents, certificates, membership cards, email, print and security applications. Version 2.0 closes the previously identified gaps by separating primitive colors, semantic roles, interaction states, component states, platform mappings, accessibility rules, print/security colors, dark mode, workflow statuses, charts, maps and overlays.",
+    "source_assets_reviewed": [
+      "Selected emblem and wordmark",
+      "Official seal and identity boards",
+      "Membership certificates",
+      "Premium membership card",
+      "Public website homepage screens",
+      "Administration platform dashboard",
+      "Member portal dashboard"
+    ],
+    "notes": [
+      "This JSON defines the master palette and usage tokens, not every raw pixel found in the generated images.",
+      "Use green as the dominant brand color, gold as the premium/institutional accent, ivory/white for breathing space, and red as a focused CTA/accent color.",
+      "Avoid visual collisions by not giving equal visual weight to green, red and gold at the same time on the same component.",
+      "For most UI surfaces, prefer calm neutrals and let the brand colors appear through headers, buttons, highlights, icons, and badges."
+    ]
+  },
+  "core_brand_palette": {
+    "primary_green": {
+      "hex": "#003726",
+      "rgb": "0, 55, 38",
+      "usage": "Main brand color. Primary navigation, active states, key panels, strong brand areas, premium membership card banding, institutional emphasis."
+    },
+    "deep_green": {
+      "hex": "#00231D",
+      "rgb": "0, 35, 29",
+      "usage": "Darkest brand green. Headers, footer backgrounds, left sidebars, dark hero overlays, high-contrast surfaces."
+    },
+    "forest_green": {
+      "hex": "#002F27",
+      "rgb": "0, 47, 39",
+      "usage": "Admin sidebar, member portal sidebar, dark card surfaces, dark chips and premium controls."
+    },
+    "support_green": {
+      "hex": "#053C2C",
+      "rgb": "5, 60, 44",
+      "usage": "Alternative dark green for section headers, cards, navigation hover states and strong icon containers."
+    },
+    "medium_green": {
+      "hex": "#235F47",
+      "rgb": "35, 95, 71",
+      "usage": "Supporting green for icons, borders, cards, moderate emphasis, map fills and support badges."
+    },
+    "soft_green": {
+      "hex": "#5A7658",
+      "rgb": "90, 118, 88",
+      "usage": "Muted heritage green. Certificate background art, subtle decorative linework, illustrations, muted document elements."
+    },
+    "light_green": {
+      "hex": "#7C937C",
+      "rgb": "124, 147, 124",
+      "usage": "Soft green accent for low-emphasis illustrations, muted backgrounds, heritage art, and subdued tags."
+    },
+    "primary_gold": {
+      "hex": "#CD911A",
+      "rgb": "205, 145, 26",
+      "usage": "Main premium accent. Logos, seals, premium highlights, callout headings, hover accents, decorative strokes."
+    },
+    "dark_gold": {
+      "hex": "#B87D1C",
+      "rgb": "184, 125, 28",
+      "usage": "Deeper gold for embossed looks, shadows within gold objects, strong badge accents and premium borders."
+    },
+    "bright_gold": {
+      "hex": "#EEB337",
+      "rgb": "238, 179, 55",
+      "usage": "Lighter gold for icon highlights, secondary premium moments, subtle gradients and callout emphasis."
+    },
+    "soft_gold": {
+      "hex": "#C4BA92",
+      "rgb": "196, 186, 146",
+      "usage": "Muted gold-beige for backgrounds, outlines, document textures, subtle dividers and premium fills."
+    },
+    "primary_red": {
+      "hex": "#C82020",
+      "rgb": "200, 32, 32",
+      "usage": "Primary red accent. Strong CTA buttons, alerts requiring attention, the red portion of the logo, select urgent badges."
+    },
+    "cta_red": {
+      "hex": "#D00820",
+      "rgb": "208, 8, 32",
+      "usage": "Hero CTA emphasis, major conversion buttons like Become a Member, focused promotional callouts."
+    },
+    "deep_red": {
+      "hex": "#992223",
+      "rgb": "153, 34, 35",
+      "usage": "Muted institutional red for restrained accents, heritage touches and lower-visibility red elements."
+    },
+    "warm_ivory": {
+      "hex": "#FBF8EE",
+      "rgb": "251, 248, 238",
+      "usage": "Signature light surface. Default page background, certificate base, document panels, primary content canvas."
+    },
+    "cream": {
+      "hex": "#F9F4E6",
+      "rgb": "249, 244, 230",
+      "usage": "Soft warm background for cards, heritage blocks, inactive premium surfaces and content strips."
+    },
+    "parchment": {
+      "hex": "#F2E7CD",
+      "rgb": "242, 231, 205",
+      "usage": "Document-inspired background for certificates, special tables, highlight panels and heritage surfaces."
+    },
+    "white": {
+      "hex": "#FFFFFF",
+      "rgb": "255, 255, 255",
+      "usage": "Pure white. High-contrast cards, clean content containers, inputs, overlays and document margins."
+    }
+  },
+  "neutral_palette": {
+    "text_900": {
+      "hex": "#1A1F1D",
+      "rgb": "26, 31, 29",
+      "usage": "Primary body text on light backgrounds."
+    },
+    "text_800": {
+      "hex": "#2B332F",
+      "rgb": "43, 51, 47",
+      "usage": "Headings, high-emphasis labels, table text."
+    },
+    "text_700": {
+      "hex": "#535740",
+      "rgb": "83, 87, 64",
+      "usage": "Secondary text and muted supporting content."
+    },
+    "text_600": {
+      "hex": "#6D7162",
+      "rgb": "109, 113, 98",
+      "usage": "Helper text, placeholder text, low-emphasis copy."
+    },
+    "text_500": {
+      "hex": "#747D65",
+      "rgb": "116, 125, 101",
+      "usage": "Subtle metadata, captions and low-priority labels."
+    },
+    "border_strong": {
+      "hex": "#D6D5C3",
+      "rgb": "214, 213, 195",
+      "usage": "Strong light-mode borders for cards and forms."
+    },
+    "border_default": {
+      "hex": "#E4E6E2",
+      "rgb": "228, 230, 226",
+      "usage": "Default border color for UI cards, tables, and inputs."
+    },
+    "border_soft": {
+      "hex": "#F0F0EC",
+      "rgb": "240, 240, 236",
+      "usage": "Soft separators, table rows, subtle container borders."
+    },
+    "surface_gray_50": {
+      "hex": "#FAF9F6",
+      "rgb": "250, 249, 246",
+      "usage": "Very light neutral background, alternative to ivory."
+    },
+    "surface_gray_100": {
+      "hex": "#F5F4F2",
+      "rgb": "245, 244, 242",
+      "usage": "Alternate section background and muted cards."
+    },
+    "surface_gray_200": {
+      "hex": "#ECE2D3",
+      "rgb": "236, 226, 211",
+      "usage": "Soft warm-tinted surface for certificate or portal blocks."
+    },
+    "icon_neutral": {
+      "hex": "#87968F",
+      "rgb": "135, 150, 143",
+      "usage": "Default muted icon and supporting UI illustration tone."
+    },
+    "shadow_color": {
+      "hex": "#00000014",
+      "rgba": "0, 0, 0, 0.08",
+      "usage": "Default soft shadow for cards, overlays and elevated elements."
+    }
+  },
+  "semantic_colors": {
+    "success": {
+      "base": "#1F8A55",
+      "soft": "#E8F6EE",
+      "border": "#B8E0C8",
+      "text_on_soft": "#14663E",
+      "usage": "Active member status, approved applications, completed verification, positive confirmations."
+    },
+    "warning": {
+      "base": "#C9891A",
+      "soft": "#FFF4D9",
+      "border": "#F0D08D",
+      "text_on_soft": "#8B6210",
+      "usage": "Pending review, partial completion, attention-required but non-critical states."
+    },
+    "error": {
+      "base": "#C82020",
+      "soft": "#FDE8E8",
+      "border": "#F5BBBB",
+      "text_on_soft": "#8E1717",
+      "usage": "Rejections, failed verification, destructive actions, form validation errors."
+    },
+    "info": {
+      "base": "#235F47",
+      "soft": "#E8F3EF",
+      "border": "#BDD7CB",
+      "text_on_soft": "#174333",
+      "usage": "Neutral information messages, non-urgent alerts, educational callouts."
+    },
+    "verification": {
+      "base": "#0F6B52",
+      "soft": "#E7F5F0",
+      "border": "#B8DDD0",
+      "text_on_soft": "#0B4B3A",
+      "usage": "Verified badges, membership authenticity, QR validation success states."
+    }
+  },
+  "backgrounds": {
+    "app_background": {
+      "hex": "#FBF8EE",
+      "usage": "Universal default app/page background."
+    },
+    "section_background": {
+      "hex": "#F9F4E6",
+      "usage": "Alternating section background on long pages."
+    },
+    "content_background": {
+      "hex": "#FFFFFF",
+      "usage": "Main content containers, cards, panels, and modals."
+    },
+    "dark_section_background": {
+      "hex": "#00231D",
+      "usage": "Premium or high-emphasis sections, sidebars, dark hero blocks and footer zones."
+    },
+    "hero_overlay_background": {
+      "hex": "#003726CC",
+      "rgba": "0, 55, 38, 0.80",
+      "usage": "Overlay used on hero images and photography where legibility is needed."
+    },
+    "document_background": {
+      "hex": "#FCF8EC",
+      "usage": "Certificates, official letters and other institutional document pages."
+    }
+  },
+  "component_tokens": {
+    "header": {
+      "utility_bar_background": "#00231D",
+      "main_header_background": "#FFFFFF",
+      "main_header_text": "#1A1F1D",
+      "main_header_border": "#E4E6E2",
+      "nav_link_default": "#1A1F1D",
+      "nav_link_hover": "#003726",
+      "nav_link_active": "#003726",
+      "nav_link_active_indicator": "#CD911A",
+      "search_input_background": "#FFFFFF",
+      "search_input_border": "#D6D5C3",
+      "search_input_text": "#2B332F",
+      "search_icon": "#003726"
+    },
+    "sidebar": {
+      "background": "#002F27",
+      "text": "#FFFFFF",
+      "icon": "#F2E7CD",
+      "active_item_background": "#F2E7CD",
+      "active_item_text": "#00231D",
+      "active_item_icon": "#003726",
+      "hover_item_background": "#053C2C",
+      "divider": "#235F47"
+    },
+    "cards": {
+      "default_background": "#FFFFFF",
+      "default_border": "#E4E6E2",
+      "default_title": "#1A1F1D",
+      "default_text": "#535740",
+      "default_icon_background_green": "#E8F3EF",
+      "default_icon_green": "#003726",
+      "default_icon_background_gold": "#FFF4D9",
+      "default_icon_gold": "#CD911A",
+      "premium_background": "#F9F4E6",
+      "premium_border": "#C4BA92",
+      "premium_title": "#003726"
+    },
+    "buttons": {
+      "primary_green": {
+        "background": "#003726",
+        "text": "#FFFFFF",
+        "border": "#003726",
+        "hover_background": "#053C2C",
+        "hover_text": "#FFFFFF",
+        "disabled_background": "#A7BBB3",
+        "disabled_text": "#FFFFFF"
+      },
+      "primary_red": {
+        "background": "#D00820",
+        "text": "#FFFFFF",
+        "border": "#D00820",
+        "hover_background": "#B8071B",
+        "hover_text": "#FFFFFF",
+        "disabled_background": "#E7B6BE",
+        "disabled_text": "#FFFFFF"
+      },
+      "secondary_outline": {
+        "background": "#FFFFFF",
+        "text": "#003726",
+        "border": "#C4BA92",
+        "hover_background": "#FBF8EE",
+        "hover_text": "#00231D"
+      },
+      "gold_outline": {
+        "background": "#FFFFFF",
+        "text": "#CD911A",
+        "border": "#CD911A",
+        "hover_background": "#FFF4D9",
+        "hover_text": "#8B6210"
+      },
+      "ghost": {
+        "background": "transparent",
+        "text": "#003726",
+        "border": "transparent",
+        "hover_background": "#E8F3EF"
+      }
+    },
+    "badges_and_chips": {
+      "verified_background": "#E7F5F0",
+      "verified_text": "#0B4B3A",
+      "verified_border": "#B8DDD0",
+      "active_background": "#E8F6EE",
+      "active_text": "#14663E",
+      "active_border": "#B8E0C8",
+      "pending_background": "#FFF4D9",
+      "pending_text": "#8B6210",
+      "pending_border": "#F0D08D",
+      "inactive_background": "#F5F4F2",
+      "inactive_text": "#6D7162",
+      "inactive_border": "#D6D5C3",
+      "danger_background": "#FDE8E8",
+      "danger_text": "#8E1717",
+      "danger_border": "#F5BBBB"
+    },
+    "forms": {
+      "field_background": "#FFFFFF",
+      "field_border": "#D6D5C3",
+      "field_text": "#2B332F",
+      "field_placeholder": "#747D65",
+      "field_label": "#2B332F",
+      "field_focus_border": "#003726",
+      "field_focus_ring": "#0037261A",
+      "field_disabled_background": "#F5F4F2",
+      "field_disabled_text": "#87968F"
+    },
+    "tables": {
+      "header_background": "#F9F4E6",
+      "header_text": "#1A1F1D",
+      "row_background": "#FFFFFF",
+      "row_alt_background": "#FAF9F6",
+      "row_hover_background": "#E8F3EF",
+      "border": "#E4E6E2",
+      "text": "#2B332F",
+      "muted_text": "#6D7162"
+    },
+    "links": {
+      "default": "#003726",
+      "hover": "#235F47",
+      "visited": "#053C2C",
+      "inverse": "#FFFFFF"
+    },
+    "icons": {
+      "brand_green": "#003726",
+      "brand_gold": "#CD911A",
+      "brand_red": "#C82020",
+      "neutral": "#87968F",
+      "inverse": "#FFFFFF",
+      "disabled": "#BECACB"
+    },
+    "footer": {
+      "background": "#00231D",
+      "text": "#F9F4E6",
+      "link": "#FFFFFF",
+      "link_hover": "#EEB337",
+      "border_top": "#235F47"
+    }
+  },
+  "document_system": {
+    "certificate": {
+      "base_background": "#FCF8EC",
+      "secondary_background": "#F9F4E6",
+      "headline_text": "#003726",
+      "supporting_text": "#535740",
+      "ornament_green": "#5A7658",
+      "ornament_gold": "#C4BA92",
+      "frame_gold": "#CD911A",
+      "security_line_art": "#C4BA92",
+      "seal_gold": "#CD911A",
+      "seal_green": "#003726"
+    },
+    "membership_card": {
+      "front_dark_band": "#002F27",
+      "front_light_panel": "#F2E7CD",
+      "front_text_dark": "#1A1F1D",
+      "front_text_inverse": "#FFFFFF",
+      "gold_trim": "#CD911A",
+      "chip_gold": "#D9B35A",
+      "hologram_base": "#C7D7E6",
+      "barcode": "#1A1F1D",
+      "qr_code": "#000000"
+    },
+    "official_letter": {
+      "paper_background": "#FFFFFF",
+      "header_text": "#003726",
+      "body_text": "#1A1F1D",
+      "muted_meta_text": "#6D7162",
+      "footer_line": "#C4BA92",
+      "watermark": "#0037260D"
+    }
+  },
+  "status_and_workflow_colors": {
+    "application_submitted": "#235F47",
+    "application_under_review": "#C9891A",
+    "information_required": "#B87D1C",
+    "approved": "#1F8A55",
+    "rejected": "#C82020",
+    "draft": "#87968F",
+    "active_member": "#1F8A55",
+    "expired_member": "#C82020",
+    "pending_renewal": "#C9891A",
+    "suspended_member": "#992223",
+    "withdrawn_member": "#6D7162"
+  },
+  "analytics_and_chart_palette": {
+    "series_1": "#003726",
+    "series_2": "#235F47",
+    "series_3": "#5A7658",
+    "series_4": "#CD911A",
+    "series_5": "#EEB337",
+    "series_6": "#C82020",
+    "series_7": "#87968F",
+    "usage": "Default chart palette for dashboards. Use green shades first, then gold, then red only for contrast or alerts."
+  },
+  "hero_and_media_treatment": {
+    "image_overlay_dark": "#00231DBF",
+    "image_overlay_brand": "#003726CC",
+    "caption_text_on_image": "#FFFFFF",
+    "caption_highlight_on_image": "#EEB337",
+    "image_frame_gold": "#CD911A",
+    "heritage_line_art": "#C4BA92",
+    "heritage_line_art_soft": "#E0CAB6",
+    "usage": "Use verified Cameroonian heritage imagery only, with subtle line engraving and controlled overlays."
+  },
+  "do_and_dont": {
+    "do": [
+      "Use deep green as the main anchor color for structure and identity.",
+      "Use gold to create institutional authority and premium emphasis.",
+      "Use ivory, cream and white to preserve elegance and readability.",
+      "Use red sparingly for the strongest CTA or critical urgency.",
+      "Keep cards, tables and content areas breathable and calm.",
+      "Use muted neutrals for text and borders instead of saturated color everywhere."
+    ],
+    "dont": [
+      "Do not make every component tricolor.",
+      "Do not use bright startup gradients as a primary style.",
+      "Do not allow gold and red to overpower green on informational screens.",
+      "Do not use blue, purple or other unrelated colors as core identity colors unless strictly needed for auxiliary analytics or a very specific system need.",
+      "Do not use pure black for large UI surfaces; prefer deep green or soft charcoal."
+    ]
+  },
+  "recommended_universal_defaults": {
+    "page_background": "#FBF8EE",
+    "content_card_background": "#FFFFFF",
+    "primary_text": "#1A1F1D",
+    "secondary_text": "#535740",
+    "primary_brand": "#003726",
+    "secondary_brand": "#CD911A",
+    "accent_cta": "#D00820",
+    "default_border": "#E4E6E2",
+    "success": "#1F8A55",
+    "warning": "#C9891A",
+    "error": "#C82020",
+    "dark_background": "#00231D",
+    "surface_background": "#FFFFFF",
+    "surface_subtle": "#FAF9F6",
+    "focus_ring": "#003726",
+    "premium_accent": "#CD911A",
+    "verified": "#1F8A55",
+    "info": "#235F47"
+  },
+  "primitive_palette": {
+    "green": {
+      "950": "#001A16",
+      "900": "#00231D",
+      "850": "#002A22",
+      "800": "#002F27",
+      "750": "#003329",
+      "700": "#003726",
+      "650": "#053C2C",
+      "600": "#0A4339",
+      "550": "#0F513F",
+      "500": "#235F47",
+      "400": "#5A7658",
+      "300": "#7C937C",
+      "200": "#B8D0C3",
+      "100": "#DCEAE4",
+      "50": "#E8F3EF"
+    },
+    "gold": {
+      "950": "#6B470B",
+      "900": "#8B6210",
+      "800": "#A66F14",
+      "700": "#B87D1C",
+      "600": "#CD911A",
+      "500": "#D9A32B",
+      "400": "#EEB337",
+      "300": "#F5C867",
+      "200": "#F6DDA1",
+      "100": "#FFF0C6",
+      "50": "#FFF4D9"
+    },
+    "red": {
+      "950": "#6F1114",
+      "900": "#8E1717",
+      "800": "#992223",
+      "700": "#B8071B",
+      "600": "#C82020",
+      "500": "#D00820",
+      "400": "#E04A57",
+      "300": "#EA7C85",
+      "200": "#F5BBBB",
+      "100": "#FAD4D8",
+      "50": "#FDE8E8"
+    },
+    "ivory": {
+      "950": "#6C675A",
+      "900": "#8B8371",
+      "800": "#AAA08A",
+      "700": "#C4BA92",
+      "600": "#D6CCAF",
+      "500": "#E4D9BB",
+      "400": "#E0CAB6",
+      "300": "#ECE2D3",
+      "200": "#F2E7CD",
+      "150": "#F9F4E6",
+      "100": "#FBF8EE",
+      "50": "#FCFAF7",
+      "0": "#FFFFFF"
+    },
+    "neutral": {
+      "1000": "#0F1211",
+      "950": "#1A1F1D",
+      "900": "#2B332F",
+      "800": "#434A44",
+      "700": "#535740",
+      "650": "#62685A",
+      "600": "#6D7162",
+      "550": "#747D65",
+      "500": "#87968F",
+      "450": "#9CAAAC",
+      "400": "#AFB0B1",
+      "350": "#BECACB",
+      "300": "#D2D0C9",
+      "250": "#D6D5C3",
+      "200": "#E4E6E2",
+      "150": "#ECEDEA",
+      "100": "#F0F0EC",
+      "75": "#F5F4F2",
+      "50": "#FAF9F6",
+      "25": "#FDFCFB",
+      "0": "#FFFFFF"
+    },
+    "blue_auxiliary": {
+      "700": "#155B8A",
+      "600": "#1F73B7",
+      "500": "#2A83C9",
+      "100": "#EAF3FB",
+      "usage": "Auxiliary only for analytics, calendar, informational utilities and non-brand workflow accents. Never use as a primary brand color."
+    },
+    "purple_auxiliary": {
+      "700": "#5E3E9B",
+      "600": "#7150B5",
+      "500": "#8463C6",
+      "100": "#F1ECFA",
+      "usage": "Auxiliary only for analytics or distinct service categories when green/gold/red are insufficient."
+    }
+  },
+  "opacity_scale": {
+    "0": 0,
+    "4": 0.04,
+    "6": 0.06,
+    "8": 0.08,
+    "10": 0.1,
+    "12": 0.12,
+    "16": 0.16,
+    "20": 0.2,
+    "24": 0.24,
+    "32": 0.32,
+    "40": 0.4,
+    "50": 0.5,
+    "60": 0.6,
+    "72": 0.72,
+    "80": 0.8,
+    "88": 0.88,
+    "92": 0.92,
+    "100": 1.0
+  },
+  "semantic_tokens_light": {
+    "background": {
+      "canvas": "#FBF8EE",
+      "subtle": "#F9F4E6",
+      "muted": "#F5F4F2",
+      "elevated": "#FFFFFF",
+      "inverse": "#00231D",
+      "brand": "#003726",
+      "brand_subtle": "#E8F3EF",
+      "premium": "#FFF4D9",
+      "critical": "#FDE8E8"
+    },
+    "surface": {
+      "default": "#FFFFFF",
+      "raised": "#FFFFFF",
+      "sunken": "#FAF9F6",
+      "selected": "#E8F3EF",
+      "hover": "#F5F4F2",
+      "pressed": "#ECEDEA",
+      "disabled": "#F0F0EC",
+      "brand": "#003726",
+      "brand_strong": "#00231D",
+      "premium": "#F9F4E6",
+      "danger": "#FDE8E8",
+      "success": "#E8F6EE",
+      "warning": "#FFF4D9",
+      "info": "#E8F3EF"
+    },
+    "text": {
+      "primary": "#1A1F1D",
+      "secondary": "#535740",
+      "tertiary": "#6D7162",
+      "muted": "#747D65",
+      "disabled": "#9CAAAC",
+      "inverse": "#FFFFFF",
+      "brand": "#003726",
+      "premium": "#8B6210",
+      "danger": "#8E1717",
+      "success": "#14663E",
+      "warning": "#8B6210",
+      "info": "#174333",
+      "link": "#003726",
+      "link_hover": "#235F47"
+    },
+    "border": {
+      "subtle": "#F0F0EC",
+      "default": "#E4E6E2",
+      "strong": "#D6D5C3",
+      "brand": "#003726",
+      "premium": "#CD911A",
+      "focus": "#003726",
+      "danger": "#C82020",
+      "success": "#1F8A55",
+      "warning": "#C9891A",
+      "disabled": "#E4E6E2"
+    },
+    "icon": {
+      "default": "#535740",
+      "muted": "#87968F",
+      "brand": "#003726",
+      "premium": "#CD911A",
+      "danger": "#C82020",
+      "success": "#1F8A55",
+      "warning": "#C9891A",
+      "inverse": "#FFFFFF",
+      "disabled": "#BECACB"
+    }
+  },
+  "semantic_tokens_dark": {
+    "background": {
+      "canvas": "#001A16",
+      "subtle": "#00231D",
+      "muted": "#002A22",
+      "elevated": "#002F27",
+      "inverse": "#FFFFFF",
+      "brand": "#003726",
+      "brand_subtle": "#053C2C",
+      "premium": "#3C321F",
+      "critical": "#351619"
+    },
+    "surface": {
+      "default": "#00231D",
+      "raised": "#002F27",
+      "sunken": "#001A16",
+      "selected": "#053C2C",
+      "hover": "#0A4339",
+      "pressed": "#0F513F",
+      "disabled": "#26332E",
+      "brand": "#003726",
+      "brand_strong": "#001A16",
+      "premium": "#3C321F",
+      "danger": "#351619",
+      "success": "#153C2A",
+      "warning": "#3C2D12",
+      "info": "#15382F"
+    },
+    "text": {
+      "primary": "#FFFFFF",
+      "secondary": "#E8ECEA",
+      "tertiary": "#C8D1CD",
+      "muted": "#9CAAAC",
+      "disabled": "#6C7974",
+      "inverse": "#1A1F1D",
+      "brand": "#F5C867",
+      "premium": "#F5C867",
+      "danger": "#F5BBBB",
+      "success": "#B8E0C8",
+      "warning": "#F0D08D",
+      "info": "#B8DDD0",
+      "link": "#F5C867",
+      "link_hover": "#FFF0C6"
+    },
+    "border": {
+      "subtle": "#163B32",
+      "default": "#235F47",
+      "strong": "#5A7658",
+      "brand": "#7C937C",
+      "premium": "#CD911A",
+      "focus": "#EEB337",
+      "danger": "#E04A57",
+      "success": "#4FA873",
+      "warning": "#D9A32B",
+      "disabled": "#34433D"
+    },
+    "icon": {
+      "default": "#E8ECEA",
+      "muted": "#9CAAAC",
+      "brand": "#EEB337",
+      "premium": "#F5C867",
+      "danger": "#EA7C85",
+      "success": "#83C7A0",
+      "warning": "#F0D08D",
+      "inverse": "#1A1F1D",
+      "disabled": "#6C7974"
+    }
+  },
+  "interaction_states": {
+    "focus": {
+      "ring_color": "#003726",
+      "ring_color_on_dark": "#EEB337",
+      "ring_width_px": 3,
+      "ring_offset_px": 2,
+      "ring_opacity": 0.2
+    },
+    "hover": {
+      "light_surface": "#F5F4F2",
+      "brand_surface": "#053C2C",
+      "premium_surface": "#FFF4D9"
+    },
+    "pressed": {
+      "light_surface": "#ECEDEA",
+      "brand_surface": "#00231D",
+      "premium_surface": "#F6DDA1"
+    },
+    "selected": {
+      "background": "#E8F3EF",
+      "border": "#003726",
+      "text": "#003726"
+    },
+    "disabled": {
+      "background": "#F0F0EC",
+      "border": "#E4E6E2",
+      "text": "#9CAAAC",
+      "icon": "#BECACB",
+      "opacity": 0.6
+    },
+    "loading": {
+      "track": "#E4E6E2",
+      "indicator": "#003726",
+      "indicator_inverse": "#EEB337"
+    }
+  },
+  "elevation_and_overlay": {
+    "shadow_1": "0 1px 2px rgba(0,0,0,0.06)",
+    "shadow_2": "0 4px 12px rgba(0,0,0,0.08)",
+    "shadow_3": "0 10px 28px rgba(0,0,0,0.12)",
+    "shadow_4": "0 18px 48px rgba(0,0,0,0.16)",
+    "shadow_brand": "0 10px 28px rgba(0,55,38,0.16)",
+    "modal_backdrop": "rgba(0,35,29,0.64)",
+    "drawer_backdrop": "rgba(0,35,29,0.48)",
+    "image_scrim_light": "rgba(0,0,0,0.20)",
+    "image_scrim_medium": "rgba(0,35,29,0.56)",
+    "image_scrim_strong": "rgba(0,35,29,0.80)",
+    "disabled_overlay": "rgba(255,255,255,0.58)"
+  },
+  "component_states": {
+    "tabs": {
+      "default_text": "#535740",
+      "active_text": "#003726",
+      "active_indicator": "#CD911A",
+      "hover_background": "#F5F4F2",
+      "disabled_text": "#9CAAAC"
+    },
+    "breadcrumbs": {
+      "text": "#6D7162",
+      "link": "#003726",
+      "separator": "#AFB0B1",
+      "current": "#1A1F1D"
+    },
+    "pagination": {
+      "background": "#FFFFFF",
+      "text": "#003726",
+      "border": "#D6D5C3",
+      "hover_background": "#E8F3EF",
+      "active_background": "#003726",
+      "active_text": "#FFFFFF",
+      "disabled_text": "#BECACB"
+    },
+    "stepper": {
+      "pending": "#D6D5C3",
+      "active": "#CD911A",
+      "complete": "#1F8A55",
+      "error": "#C82020",
+      "connector": "#E4E6E2"
+    },
+    "progress_bar": {
+      "track": "#E4E6E2",
+      "fill": "#003726",
+      "fill_success": "#1F8A55",
+      "fill_warning": "#C9891A",
+      "fill_error": "#C82020"
+    },
+    "tooltip": {
+      "background": "#00231D",
+      "text": "#FFFFFF",
+      "border": "#235F47"
+    },
+    "popover": {
+      "background": "#FFFFFF",
+      "border": "#E4E6E2",
+      "text": "#1A1F1D",
+      "shadow": "0 10px 28px rgba(0,0,0,0.12)"
+    },
+    "modal": {
+      "background": "#FFFFFF",
+      "header": "#1A1F1D",
+      "text": "#535740",
+      "border": "#E4E6E2",
+      "backdrop": "rgba(0,35,29,0.64)"
+    },
+    "drawer": {
+      "background": "#FFFFFF",
+      "border": "#E4E6E2",
+      "backdrop": "rgba(0,35,29,0.48)"
+    },
+    "toast": {
+      "neutral": {
+        "background": "#FFFFFF",
+        "border": "#D6D5C3",
+        "icon": "#535740"
+      },
+      "success": {
+        "background": "#E8F6EE",
+        "border": "#B8E0C8",
+        "icon": "#1F8A55"
+      },
+      "warning": {
+        "background": "#FFF4D9",
+        "border": "#F0D08D",
+        "icon": "#C9891A"
+      },
+      "error": {
+        "background": "#FDE8E8",
+        "border": "#F5BBBB",
+        "icon": "#C82020"
+      },
+      "info": {
+        "background": "#E8F3EF",
+        "border": "#BDD7CB",
+        "icon": "#235F47"
+      }
+    },
+    "skeleton": {
+      "base": "#ECEDEA",
+      "highlight": "#F8F7F3",
+      "dark_base": "#163B32",
+      "dark_highlight": "#235F47"
+    },
+    "scrollbar": {
+      "track": "#F0F0EC",
+      "thumb": "#B8D0C3",
+      "thumb_hover": "#7C937C",
+      "dark_track": "#00231D",
+      "dark_thumb": "#235F47"
+    },
+    "search_highlight": {
+      "background": "#FFF0C6",
+      "text": "#6B470B"
+    },
+    "selection": {
+      "background": "#DCEAE4",
+      "text": "#00231D"
+    },
+    "avatar_placeholder": {
+      "background": "#E8F3EF",
+      "icon": "#003726",
+      "text": "#003726"
+    },
+    "company_logo_placeholder": {
+      "background": "#F9F4E6",
+      "icon": "#CD911A",
+      "border": "#C4BA92"
+    }
+  },
+  "form_states": {
+    "default": {
+      "background": "#FFFFFF",
+      "border": "#D6D5C3",
+      "text": "#2B332F"
+    },
+    "hover": {
+      "background": "#FFFFFF",
+      "border": "#7C937C",
+      "text": "#2B332F"
+    },
+    "focus": {
+      "background": "#FFFFFF",
+      "border": "#003726",
+      "ring": "#0037261A",
+      "text": "#1A1F1D"
+    },
+    "success": {
+      "background": "#FFFFFF",
+      "border": "#1F8A55",
+      "message": "#14663E"
+    },
+    "warning": {
+      "background": "#FFFFFF",
+      "border": "#C9891A",
+      "message": "#8B6210"
+    },
+    "error": {
+      "background": "#FFFFFF",
+      "border": "#C82020",
+      "message": "#8E1717"
+    },
+    "disabled": {
+      "background": "#F5F4F2",
+      "border": "#E4E6E2",
+      "text": "#9CAAAC"
+    },
+    "readonly": {
+      "background": "#FAF9F6",
+      "border": "#E4E6E2",
+      "text": "#535740"
+    }
+  },
+  "verification_states": {
+    "verified": {
+      "background": "#E8F6EE",
+      "text": "#14663E",
+      "border": "#B8E0C8",
+      "icon": "#1F8A55"
+    },
+    "invalid": {
+      "background": "#FDE8E8",
+      "text": "#8E1717",
+      "border": "#F5BBBB",
+      "icon": "#C82020"
+    },
+    "revoked": {
+      "background": "#F6E7E8",
+      "text": "#6F1114",
+      "border": "#D7A0A4",
+      "icon": "#992223"
+    },
+    "expired": {
+      "background": "#FFF4D9",
+      "text": "#8B6210",
+      "border": "#F0D08D",
+      "icon": "#C9891A"
+    },
+    "unknown": {
+      "background": "#F5F4F2",
+      "text": "#6D7162",
+      "border": "#D6D5C3",
+      "icon": "#87968F"
+    },
+    "not_found": {
+      "background": "#F5F4F2",
+      "text": "#535740",
+      "border": "#D6D5C3",
+      "icon": "#87968F"
+    }
+  },
+  "membership_statuses": {
+    "active": "#1F8A55",
+    "pending_approval": "#C9891A",
+    "renewal_due": "#D9A32B",
+    "grace_period": "#B87D1C",
+    "expired": "#C82020",
+    "suspended": "#992223",
+    "revoked": "#6F1114",
+    "withdrawn": "#6D7162",
+    "archived": "#87968F"
+  },
+  "application_workflow_statuses": {
+    "draft": "#87968F",
+    "submitted": "#235F47",
+    "screening": "#2A83C9",
+    "document_review": "#C9891A",
+    "additional_information_required": "#B87D1C",
+    "under_assessment": "#CD911A",
+    "committee_review": "#7150B5",
+    "approved": "#1F8A55",
+    "rejected": "#C82020",
+    "awaiting_activation": "#0F6B52",
+    "active": "#14663E",
+    "cancelled": "#6D7162"
+  },
+  "payment_statuses": {
+    "paid": "#1F8A55",
+    "pending": "#C9891A",
+    "partially_paid": "#D9A32B",
+    "overdue": "#C82020",
+    "failed": "#992223",
+    "refunded": "#2A83C9",
+    "reversed": "#7150B5",
+    "cancelled": "#6D7162"
+  },
+  "security_and_risk_statuses": {
+    "low": "#1F8A55",
+    "medium": "#C9891A",
+    "high": "#D00820",
+    "critical": "#6F1114",
+    "informational": "#235F47"
+  },
+  "file_document_statuses": {
+    "uploaded": "#235F47",
+    "processing": "#2A83C9",
+    "accepted": "#1F8A55",
+    "rejected": "#C82020",
+    "expired": "#C9891A",
+    "quarantined": "#992223",
+    "archived": "#87968F"
+  },
+  "calendar_event_colors": {
+    "meeting": "#003726",
+    "training": "#235F47",
+    "event": "#CD911A",
+    "deadline": "#C82020",
+    "renewal": "#C9891A",
+    "programme": "#7150B5",
+    "public_holiday": "#87968F"
+  },
+  "map_tokens": {
+    "region_default": "#B8D0C3",
+    "region_hover": "#7C937C",
+    "region_selected": "#003726",
+    "region_active": "#235F47",
+    "region_highlight": "#CD911A",
+    "region_no_data": "#ECEDEA",
+    "border": "#FFFFFF",
+    "label": "#1A1F1D",
+    "heatmap": [
+      "#E8F3EF",
+      "#B8D0C3",
+      "#7C937C",
+      "#235F47",
+      "#003726"
+    ]
+  },
+  "charts": {
+    "categorical": [
+      "#003726",
+      "#235F47",
+      "#CD911A",
+      "#EEB337",
+      "#2A83C9",
+      "#7150B5",
+      "#C82020",
+      "#7C937C",
+      "#B87D1C",
+      "#87968F"
+    ],
+    "sequential_green": [
+      "#E8F3EF",
+      "#B8D0C3",
+      "#7C937C",
+      "#235F47",
+      "#003726"
+    ],
+    "sequential_gold": [
+      "#FFF4D9",
+      "#F6DDA1",
+      "#EEB337",
+      "#CD911A",
+      "#8B6210"
+    ],
+    "diverging": [
+      "#C82020",
+      "#F5BBBB",
+      "#F5F4F2",
+      "#B8E0C8",
+      "#1F8A55"
+    ],
+    "positive": "#1F8A55",
+    "negative": "#C82020",
+    "neutral": "#87968F",
+    "gridline": "#E4E6E2",
+    "axis": "#6D7162",
+    "tooltip_background": "#00231D",
+    "tooltip_text": "#FFFFFF"
+  },
+  "gradients": {
+    "gold_metallic": {
+      "css": "linear-gradient(135deg, #8B6210 0%, #CD911A 28%, #F5C867 52%, #CD911A 72%, #8B6210 100%)",
+      "usage": "Logo/seal/document embellishment only; avoid as large UI backgrounds."
+    },
+    "green_deep": {
+      "css": "linear-gradient(135deg, #00231D 0%, #003726 55%, #053C2C 100%)",
+      "usage": "Dark premium sections and membership-card surfaces."
+    },
+    "ivory_soft": {
+      "css": "linear-gradient(180deg, #FFFFFF 0%, #FBF8EE 100%)",
+      "usage": "Subtle premium surfaces and document backgrounds."
+    },
+    "cameroon_accent": {
+      "css": "linear-gradient(90deg, #003726 0 33.33%, #C82020 33.33% 66.66%, #EEB337 66.66% 100%)",
+      "usage": "Very small national accent strips only; never use as a dominant background."
+    }
+  },
+  "accessibility": {
+    "minimum_contrast": {
+      "normal_text_wcag_aa": "4.5:1",
+      "large_text_wcag_aa": "3:1",
+      "ui_components_and_graphics": "3:1",
+      "recommended_body_text_target": "7:1 when practical"
+    },
+    "approved_text_pairs": [
+      {
+        "foreground": "#1A1F1D",
+        "background": "#FFFFFF",
+        "use": "primary body text"
+      },
+      {
+        "foreground": "#1A1F1D",
+        "background": "#FBF8EE",
+        "use": "primary text on ivory"
+      },
+      {
+        "foreground": "#FFFFFF",
+        "background": "#003726",
+        "use": "primary inverse"
+      },
+      {
+        "foreground": "#FFFFFF",
+        "background": "#00231D",
+        "use": "dark navigation/footer"
+      },
+      {
+        "foreground": "#00231D",
+        "background": "#FFF4D9",
+        "use": "premium light callout"
+      },
+      {
+        "foreground": "#8E1717",
+        "background": "#FDE8E8",
+        "use": "error content"
+      },
+      {
+        "foreground": "#14663E",
+        "background": "#E8F6EE",
+        "use": "success content"
+      }
+    ],
+    "forbidden_or_restricted_pairs": [
+      "Gold body text (#CD911A) on white for small typography.",
+      "Red body text (#C82020) on green backgrounds.",
+      "Green text (#003726) directly over dark photography without an ivory/white surface or sufficient scrim.",
+      "White text on bright gold (#EEB337) for small text.",
+      "Using color alone to communicate workflow or risk state; always pair with text/icon."
+    ],
+    "focus_visibility_rule": "All keyboard-focusable controls must show a visible 3px focus indicator with at least 3:1 contrast against adjacent colors.",
+    "high_contrast_mode": {
+      "background": "#FFFFFF",
+      "text": "#000000",
+      "brand": "#003726",
+      "accent": "#8B6210",
+      "danger": "#8E1717",
+      "border": "#000000"
+    }
+  },
+  "print_and_security": {
+    "digital_master": {
+      "green": {
+        "hex": "#003726",
+        "rgb": [
+          0,
+          55,
+          38
+        ]
+      },
+      "gold": {
+        "hex": "#CD911A",
+        "rgb": [
+          205,
+          145,
+          26
+        ]
+      },
+      "red": {
+        "hex": "#C82020",
+        "rgb": [
+          200,
+          32,
+          32
+        ]
+      },
+      "ivory": {
+        "hex": "#FBF8EE",
+        "rgb": [
+          251,
+          248,
+          238
+        ]
+      }
+    },
+    "cmyk_approx": {
+      "green": {
+        "c": 100,
+        "m": 0,
+        "y": 31,
+        "k": 78
+      },
+      "gold": {
+        "c": 0,
+        "m": 29,
+        "y": 87,
+        "k": 20
+      },
+      "red": {
+        "c": 0,
+        "m": 84,
+        "y": 84,
+        "k": 22
+      },
+      "ivory": {
+        "c": 0,
+        "m": 1,
+        "y": 5,
+        "k": 2
+      },
+      "note": "Approximate process CMYK values only. Final press values must be proofed against the chosen paper, ink and printer profile."
+    },
+    "spot_color_guidance": {
+      "green": "Use a deep institutional green spot ink matched by physical print proof.",
+      "gold": "Use metallic gold foil/ink for premium seals and certificates where budget allows.",
+      "red": "Use a restrained Cameroon red spot ink for small accents.",
+      "note": "Exact Pantone/spot references should be selected by a professional print proof rather than inferred solely from screen HEX values."
+    },
+    "monochrome": {
+      "black": "#111111",
+      "dark_gray": "#444444",
+      "mid_gray": "#888888",
+      "light_gray": "#D9D9D9",
+      "white": "#FFFFFF"
+    },
+    "uv_features": {
+      "uv_green": "#39FF88",
+      "uv_yellow": "#F6FF5B",
+      "uv_red": "#FF4D6A",
+      "note": "Reference colors for visual simulation only; real UV/security inks require a specialist security printer and physical proofing."
+    },
+    "hologram_reference": {
+      "cyan": "#6CD6E8",
+      "violet": "#A886E8",
+      "magenta": "#E38BC2",
+      "gold": "#F0C95A",
+      "green": "#83D6A1",
+      "note": "Screen approximation only; actual holographic films are optical materials rather than flat RGB colors."
+    },
+    "guilloche": {
+      "primary": "#C4BA92",
+      "secondary": "#E0CAB6",
+      "microtext": "#8B8371",
+      "watermark": "#0037260D"
+    },
+    "qr_barcode": {
+      "preferred_foreground": "#111111",
+      "preferred_background": "#FFFFFF",
+      "brand_foreground_allowed": "#00231D",
+      "minimum_rule": "Maintain high contrast and adequate quiet zone; do not render QR/barcodes in metallic gradient or low-opacity colors."
+    }
+  },
+  "platform_mappings": {
+    "public_website": {
+      "page_background": "{semantic_tokens_light.background.canvas}",
+      "header_background": "{semantic_tokens_light.background.elevated}",
+      "hero_dark": "{semantic_tokens_light.background.inverse}",
+      "primary_cta": "#D00820",
+      "secondary_cta": "#003726",
+      "section_alt": "#F9F4E6",
+      "footer": "#00231D"
+    },
+    "member_portal": {
+      "page_background": "#FAF9F6",
+      "sidebar": "#002F27",
+      "sidebar_active": "#F2E7CD",
+      "cards": "#FFFFFF",
+      "primary_action": "#003726",
+      "premium_action": "#CD911A",
+      "notifications": "#C82020"
+    },
+    "admin_platform": {
+      "page_background": "#F5F4F2",
+      "sidebar": "#002F27",
+      "sidebar_active": "#F2E7CD",
+      "cards": "#FFFFFF",
+      "table_header": "#F9F4E6",
+      "primary_action": "#003726",
+      "danger_action": "#C82020",
+      "analytics_primary": "#003726"
+    },
+    "mobile_app": {
+      "background": "#FBF8EE",
+      "surface": "#FFFFFF",
+      "bottom_nav": "#FFFFFF",
+      "bottom_nav_active": "#003726",
+      "bottom_nav_inactive": "#87968F",
+      "primary_button": "#003726",
+      "critical_button": "#D00820"
+    },
+    "official_documents": {
+      "paper": "#FCF8EC",
+      "body_text": "#1A1F1D",
+      "brand_green": "#003726",
+      "gold": "#CD911A",
+      "watermark": "#0037260D",
+      "security_line": "#C4BA92"
+    },
+    "email": {
+      "background": "#FFFFFF",
+      "header": "#003726",
+      "primary_text": "#1A1F1D",
+      "secondary_text": "#535740",
+      "cta": "#003726",
+      "accent": "#CD911A"
+    }
+  },
+  "design_token_architecture": {
+    "layer_1_primitives": "primitive_palette",
+    "layer_2_semantics": [
+      "semantic_tokens_light",
+      "semantic_tokens_dark"
+    ],
+    "layer_3_components": [
+      "component_tokens",
+      "component_states",
+      "form_states"
+    ],
+    "layer_4_statuses": [
+      "verification_states",
+      "membership_statuses",
+      "application_workflow_statuses",
+      "payment_statuses",
+      "security_and_risk_statuses",
+      "file_document_statuses",
+      "calendar_event_colors"
+    ],
+    "layer_5_platforms": "platform_mappings",
+    "layer_6_print_security": "print_and_security",
+    "rule": "Product code should reference semantic/component tokens rather than hard-coded primitive HEX values wherever possible."
+  },
+  "validation": {
+    "json_valid": true,
+    "identified_gap_families_closed": [
+      "interaction states",
+      "surface/elevation system",
+      "overlays and backdrops",
+      "dark mode",
+      "accessibility and contrast rules",
+      "navigation states",
+      "complete form states",
+      "notification/toast states",
+      "membership lifecycle statuses",
+      "application workflow statuses",
+      "verification states",
+      "payment states",
+      "security/risk states",
+      "chart palettes",
+      "Cameroon regional map colors",
+      "calendar/event states",
+      "progress and stepper colors",
+      "loading/skeleton colors",
+      "scrollbar colors",
+      "tooltip/popover/modal/drawer colors",
+      "file/document states",
+      "avatar and company-logo placeholders",
+      "search/selection colors",
+      "QR/barcode rules",
+      "UV/security/hologram references",
+      "CMYK print approximations",
+      "monochrome values",
+      "forbidden color combinations",
+      "approved gradients",
+      "opacity scale",
+      "platform-specific mappings",
+      "design-token architecture"
+    ],
+    "important_limitations": [
+      "Exact CMYK and metallic/spot inks must be proofed by the selected printer.",
+      "Actual UV and holographic security features require physical security-print materials and cannot be fully specified by RGB/HEX values alone.",
+      "Pantone references are intentionally not invented; they should be selected from physical swatches during production proofing."
+    ]
+  }
+}

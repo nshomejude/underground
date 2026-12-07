@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FECAPME — Fédération camerounaise des PME (concept)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+  Restrained palette. One brand green, neutrals, a single muted gold accent.
+  Red appears ONLY in the flag strip and the logo mark. Replace tokens when the official palette is confirmed.
+*/
+:root{
+  --green-950:#06241C; --green-900:#08302A; --green-800:#0B4A39; --green:#0A6B50; --green-tint:#E8F1ED; --green-wash:#F3F8F5;
+  --gold:#D9B04A; --gold-ink:#7A5B0E;
+  --flag-red:#CE1126; --flag-green:#007A5E; --flag-gold:#FCD116;
+  --ink:#10201A; --body:#3A4741; --muted:#66726C; --line:#E2E8E4; --mist:#F5F7F6; --white:#fff;
+  --serif:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --maxw:1200px; --gut:clamp(18px,4vw,32px); --r:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:var(--sans);font-size:16px;line-height:1.65;color:var(--body);background:var(--white);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+svg{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:4px}
+.skip{position:absolute;left:-999px;top:0;background:var(--gold);color:var(--green-950);padding:10px 16px;z-index:100;font-weight:700}
+.skip:focus{left:8px;top:8px}
+.wrap{width:100%;max-width:var(--maxw);margin:0 auto;padding:0 var(--gut)}
+.flag{height:4px;background:linear-gradient(90deg,var(--flag-green) 0 33.34%,var(--flag-red) 33.34% 66.67%,var(--flag-gold) 66.67%)}
+
+/* utility bar */
+.util{background:var(--green-950);color:#B7C9C0;font-size:12.5px}
+.util .wrap{display:flex;justify-content:space-between;align-items:center;min-height:38px;gap:16px}
+.util ul{list-style:none;display:flex;gap:22px;align-items:center}
+.util a:hover{color:#fff}
+.util .lang{display:flex;gap:14px}
+.util .lang a{font-weight:600;padding:2px 0;border-bottom:2px solid transparent}
+.util .lang a.on{color:#fff;border-bottom-color:var(--gold)}
+.util .login{color:#fff;font-weight:600;display:inline-flex;gap:7px;align-items:center}
+.util .login svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+
+/* header */
+.hdr{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50}
+.hdr .wrap{display:flex;align-items:center;justify-content:space-between;height:80px;gap:24px}
+.brand{display:flex;align-items:center;gap:12px;flex:none}
+.mark{width:46px;height:46px;border-radius:10px;overflow:hidden;position:relative;display:grid;grid-template-columns:repeat(3,1fr);flex:none}
+.mark i:nth-child(1){background:var(--flag-green)}.mark i:nth-child(2){background:var(--flag-red)}.mark i:nth-child(3){background:var(--flag-gold)}
+.mark svg{position:absolute;inset:0;margin:auto;width:20px;height:20px;fill:var(--flag-gold)}
+.brand b{display:block;font-family:var(--serif);font-size:26px;font-weight:700;letter-spacing:.05em;color:var(--green-900);line-height:1}
+.brand small{display:block;font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:5px}
+.nav{display:flex;align-items:center;list-style:none;height:100%}
+.nav>li{position:relative;height:100%;display:flex;align-items:center}
+.nav>li>a{display:flex;align-items:center;gap:6px;padding:0 15px;height:100%;font-size:14.5px;font-weight:600;color:var(--ink);border-bottom:2px solid transparent;margin-bottom:-1px}
+.nav>li:hover>a,.nav>li:focus-within>a{color:var(--green);border-bottom-color:var(--green)}
+.chev{width:10px;height:10px;stroke:currentColor;fill:none;stroke-width:2.4}
+.mega{position:absolute;left:50%;top:100%;transform:translate(-50%,6px);width:min(720px,92vw);background:#fff;border:1px solid var(--line);border-radius:0 0 var(--r) var(--r);box-shadow:0 20px 40px -24px rgba(6,36,28,.35);padding:26px 28px;display:grid;grid-template-columns:repeat(3,1fr);gap:26px;opacity:0;visibility:hidden;transition:.16s}
+.nav>li:hover .mega,.nav>li:focus-within .mega{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.nav>li:nth-last-child(-n+2) .mega{left:auto;right:0;transform:translate(0,6px)}
+.nav>li:nth-last-child(-n+2):hover .mega,.nav>li:nth-last-child(-n+2):focus-within .mega{transform:none}
+.mega h5{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;font-weight:700}
+.mega a{display:block;padding:6px 0;font-size:14.5px;color:var(--ink)}
+.mega a:hover{color:var(--green);text-decoration:underline}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:var(--r);font-weight:600;font-size:15px;border:1.5px solid transparent;transition:.15s;text-align:center}
+.btn-primary{background:var(--green);color:#fff}.btn-primary:hover{background:var(--green-800)}
+.btn-white{background:#fff;color:var(--green-900)}.btn-white:hover{background:var(--green-tint)}
+.btn-outline{border-color:var(--green);color:var(--green)}.btn-outline:hover{background:var(--green);color:#fff}
+.btn-outline-light{border-color:rgba(255,255,255,.5);color:#fff}.btn-outline-light:hover{background:rgba(255,255,255,.12);border-color:#fff}
+.burger{display:none;width:48px;height:48px;border:1.5px solid var(--green-900);border-radius:var(--r);background:#fff;align-items:center;justify-content:center;flex:none}
+.burger span,.burger span::before,.burger span::after{display:block;width:21px;height:2px;background:var(--green-900);content:"";position:relative;border-radius:2px;transition:.2s}
+.burger span::before{position:absolute;top:-6.5px}.burger span::after{position:absolute;top:6.5px}
+.menu-open .burger span{background:transparent}.menu-open .burger span::before{top:0;transform:rotate(45deg)}.menu-open .burger span::after{top:0;transform:rotate(-45deg)}
+
+/* drawer */
+.drawer{display:none}
+@media (max-width:1080px){
+  .nav{display:none}.burger{display:flex}.hdr-cta{display:none}
+  .drawer{display:block;position:fixed;inset:0;z-index:60;visibility:hidden;pointer-events:none}
+  .menu-open .drawer{visibility:visible;pointer-events:auto}
+  .drawer .scrim{position:absolute;inset:0;background:rgba(6,36,28,.55);opacity:0;transition:.25s}
+  .menu-open .drawer .scrim{opacity:1}
+  .drawer .panel{position:absolute;top:0;right:0;bottom:0;width:min(400px,100%);background:#fff;transform:translateX(100%);transition:.28s;display:flex;flex-direction:column;overflow-y:auto}
+  .menu-open .drawer .panel{transform:none}
+  .panel .top{display:flex;justify-content:space-between;align-items:center;padding:16px var(--gut);border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:2}
+  .panel .close{width:44px;height:44px;border:1.5px solid var(--green-900);border-radius:var(--r);background:#fff;font-size:24px;line-height:1;color:var(--green-900)}
+  .panel details{border-bottom:1px solid var(--line)}
+  .panel summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:56px;padding:0 var(--gut);font-weight:600;color:var(--ink);cursor:pointer}
+  .panel summary::-webkit-details-marker{display:none}
+  .panel summary::after{content:"+";font-size:22px;color:var(--green);font-weight:400}
+  .panel details[open] summary::after{content:"–"}
+  .panel details[open] summary{color:var(--green)}
+  .panel .sub{padding:0 var(--gut) 14px;display:grid}
+  .panel .sub a{padding:12px 0;font-size:15.5px;color:var(--body);min-height:44px;border-top:1px solid var(--mist)}
+  .panel .plain{display:flex;align-items:center;min-height:56px;padding:0 var(--gut);font-weight:600;color:var(--ink);border-bottom:1px solid var(--line)}
+  .panel .lang2{display:flex;gap:8px;padding:18px var(--gut) 6px}
+  .panel .lang2 a{flex:1;text-align:center;border:1.5px solid var(--line);border-radius:var(--r);padding:10px;font-weight:600}
+  .panel .lang2 a.on{border-color:var(--green);background:var(--green-wash);color:var(--green)}
+  .panel .actions{padding:14px var(--gut) 28px;display:grid;gap:12px;margin-top:auto}
+}
+
+/* hero */
+.hero{background:var(--green-950);color:#fff;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(900px 480px at 88% 0%,rgba(10,107,80,.5),transparent 65%)}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(32px,5vw,72px);align-items:center;padding-top:clamp(48px,7vw,88px);padding-bottom:clamp(48px,7vw,88px)}
+.eyebrow{display:inline-block;color:var(--gold);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:600}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(34px,4.8vw,58px);line-height:1.08;letter-spacing:-.015em;margin:16px 0 18px}
+.hero .lead{font-size:clamp(16px,1.5vw,18.5px);color:#C9DAD1;max-width:560px}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.search{margin-top:26px;background:#fff;border-radius:var(--r);display:flex;align-items:center;padding:5px;max-width:560px}
+.search svg{width:19px;height:19px;stroke:var(--muted);fill:none;stroke-width:2;margin:0 8px 0 14px;flex:none}
+.search input{flex:1;min-width:0;border:0;outline:0;font:inherit;font-size:15px;padding:12px 4px;color:var(--ink);background:none}
+.search .btn{min-height:44px}
+.feat-card{background:#fff;color:var(--body);border-radius:12px;padding:26px;box-shadow:0 30px 60px -34px #000}
+.feat-card .label{display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--green);margin-bottom:14px}
+.feat-card .label span{color:var(--muted);font-weight:500;letter-spacing:0;text-transform:none;border:1px dashed #B9C3BD;border-radius:5px;padding:1px 7px}
+.feat-card h3{font-family:var(--serif);font-size:22px;line-height:1.25;color:var(--ink)}
+.feat-card p{font-size:14.5px;color:var(--muted);margin:8px 0 14px}
+.feat-list{list-style:none;border-top:1px solid var(--line)}
+.feat-list li a{display:grid;grid-template-columns:54px 1fr;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
+.feat-list .d{background:var(--green-tint);border-radius:6px;text-align:center;padding:7px 0;line-height:1.1;color:var(--green-900)}
+.feat-list .d b{display:block;font-family:var(--serif);font-size:20px}.feat-list .d span{font-size:10.5px;text-transform:uppercase;letter-spacing:.08em}
+.feat-list strong{display:block;font-size:14.5px;color:var(--ink);line-height:1.35}.feat-list em{font-style:normal;font-size:12.5px;color:var(--muted)}
+
+/* quick links strip */
+.quick{background:#fff;border-bottom:1px solid var(--line)}
+.quick .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.ql{display:flex;gap:14px;align-items:center;padding:22px 20px;border-left:1px solid var(--line);transition:.15s}
+.ql:first-child{border-left:0}
+.ql:hover{background:var(--green-wash)}
+.ql svg{width:26px;height:26px;stroke:var(--green);fill:none;stroke-width:1.7;flex:none}
+.ql b{display:block;color:var(--ink);font-size:15px;line-height:1.3}.ql span{font-size:13px;color:var(--muted)}
+
+/* sections */
+section.sec{padding:clamp(56px,8vw,92px) 0}
+.sec.mist{background:var(--mist)}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:36px}
+.kicker{color:var(--green);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+h2{font-family:var(--serif);font-weight:600;font-size:clamp(27px,3.3vw,38px);line-height:1.15;color:var(--ink);margin-top:8px;letter-spacing:-.01em}
+.lead2{max-width:640px;margin-top:10px;color:var(--muted);font-size:16.5px}
+.more{color:var(--green);font-weight:600;font-size:15px;display:inline-flex;gap:8px;align-items:center;min-height:44px;border-bottom:1.5px solid transparent}
+.more:hover{border-bottom-color:var(--green)}
+.sample{display:inline-block;font-size:11px;color:var(--muted);border:1px dashed #B9C3BD;border-radius:5px;padding:2px 8px;margin-left:10px;vertical-align:middle;font-weight:500;font-family:var(--sans);letter-spacing:0}
+
+/* about */
+.about{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(32px,6vw,80px);align-items:start}
+.about p{margin-top:16px;font-size:16.5px}
+.facts{border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+.facts h3{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:18px 22px;border-bottom:1px solid var(--line)}
+.fact{display:grid;grid-template-columns:140px 1fr;gap:16px;padding:16px 22px;border-bottom:1px solid var(--line);font-size:15px}
+.fact:last-child{border-bottom:0}.fact dt{color:var(--muted);font-weight:500}.fact dd{color:var(--ink);font-weight:500}
+.fact .tbc{color:var(--muted);font-weight:400;font-style:italic}
+
+/* domains */
+.domains{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line);background:#fff}
+.dom{padding:30px 28px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px;transition:.15s}
+.dom:hover{background:var(--green-wash)}
+.dom svg{width:30px;height:30px;stroke:var(--green);fill:none;stroke-width:1.6}
+.dom h3{font-size:18px;color:var(--ink);line-height:1.3;margin-top:6px}
+.dom p{font-size:15px;color:var(--muted)}
+.dom .go{margin-top:auto;padding-top:8px;color:var(--green);font-weight:600;font-size:14.5px}
+
+/* news */
+.news{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px}
+.thumb{background:linear-gradient(135deg,#DDE7E2,#C9D8D1);display:grid;place-items:center;color:#6E8A7F;font-size:13px;font-weight:600;letter-spacing:.04em}
+.thumb svg{width:36px;height:36px;stroke:#7D978C;fill:none;stroke-width:1.5}
+.post-main{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.post-main .thumb{aspect-ratio:16/9}
+.post-main .body{padding:24px}
+.cat{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--green)}
+.post-main h3{font-family:var(--serif);font-size:clamp(22px,2.6vw,28px);line-height:1.22;color:var(--ink);margin:8px 0}
+.post-main p{color:var(--muted)}
+time{font-size:13px;color:var(--muted)}
+.post-list{display:grid;align-content:start}
+.post{display:grid;grid-template-columns:120px 1fr;gap:18px;padding:18px 0;border-bottom:1px solid var(--line);align-items:start}
+.post:first-child{padding-top:0}
+.post .thumb{aspect-ratio:4/3;border-radius:8px}
+.post h3{font-size:16.5px;color:var(--ink);line-height:1.35;margin:4px 0 6px;font-weight:600}
+.post:hover h3{color:var(--green)}
+
+/* publications + agenda */
+.two-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,64px)}
+.docs{border-top:1px solid var(--line)}
+.doc{display:grid;grid-template-columns:44px 1fr auto;gap:16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}
+.doc .ico{width:44px;height:54px;border:1px solid var(--line);border-radius:6px;display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--green);background:#fff}
+.doc b{display:block;color:var(--ink);font-size:15.5px;line-height:1.35;font-weight:600}.doc span{font-size:13px;color:var(--muted)}
+.doc .dl{color:var(--green);font-weight:600;font-size:14px;white-space:nowrap}
+.doc:hover b{color:var(--green)}
+.evt{display:grid;grid-template-columns:68px 1fr;gap:18px;padding:16px 0;border-bottom:1px solid var(--line);align-items:center}
+.evt:first-of-type{border-top:1px solid var(--line)}
+.evt .date{background:var(--green-900);color:#fff;border-radius:8px;text-align:center;padding:10px 4px;line-height:1.1}
+.evt .date b{display:block;font-family:var(--serif);font-size:24px;color:var(--gold)}.evt .date span{font-size:11px;text-transform:uppercase;letter-spacing:.1em}
+.evt h3{font-size:16px;color:var(--ink);line-height:1.35;font-weight:600}.evt p{font-size:13.5px;color:var(--muted)}
+
+/* membership */
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.tier{padding:32px 28px;display:flex;flex-direction:column;border-left:1px solid var(--line)}
+.tier:first-child{border-left:0}
+.tier.rec{background:var(--green-wash);position:relative}
+.tier .rb{font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--green);margin-bottom:8px;min-height:18px}
+.tier h3{font-family:var(--serif);font-size:25px;color:var(--ink)}
+.tier .lvl{font-size:13px;color:var(--muted)}
+.tier .price{margin:16px 0;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:14px;color:var(--muted)}
+.tier .price b{color:var(--ink);font-size:16px}
+.tier ul{list-style:none;display:grid;gap:11px;font-size:15px;margin-bottom:26px}
+.tier li{display:grid;grid-template-columns:20px 1fr;gap:10px}
+.tier li::before{content:"";width:16px;height:16px;margin-top:4px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230A6B50' stroke-width='3'%3E%3Cpath d='M5 12l4 4L19 7'/%3E%3C/svg%3E") center/16px no-repeat}
+.tier .btn{margin-top:auto}
+
+/* platform */
+.plat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.ticks{list-style:none;display:grid;gap:12px;margin:22px 0 28px}
+.ticks li{display:grid;grid-template-columns:20px 1fr;gap:10px}
+.ticks li::before{content:"";width:16px;height:16px;margin-top:4px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230A6B50' stroke-width='3'%3E%3Cpath d='M5 12l4 4L19 7'/%3E%3C/svg%3E") center/16px no-repeat}
+.code{background:var(--green-950);color:#BFD6CB;border-radius:12px;padding:22px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.75;overflow-x:auto}
+.code .bar{color:#6E8A7F;margin-bottom:10px;font-size:12px}
+.code .k{color:var(--gold)}.code .s{color:#9FD3BD}
+
+/* partners */
+.partners{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.partner{aspect-ratio:3/2;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:grid;place-items:center;color:#97A39D;font-size:12.5px;font-weight:600;text-align:center;padding:8px;background:#fff}
+
+/* closing band */
+.band{background:var(--green-900);color:#fff;padding:clamp(40px,6vw,60px) 0}
+.band .wrap{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.band h2{color:#fff;margin:0;max-width:640px}
+.news-sub{display:flex;gap:10px;flex-wrap:wrap;max-width:520px;width:100%}
+.news-sub input{flex:1;min-width:200px;min-height:48px;border:0;border-radius:var(--r);padding:0 16px;font:inherit}
+
+/* footer */
+footer{background:var(--green-950);color:#AFC2B8;font-size:14.5px}
+footer .top{display:grid;grid-template-columns:1.5fr repeat(3,minmax(0,1fr));gap:36px;padding:56px 0 40px}
+footer h4{color:#fff;font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:14px}
+footer ul{list-style:none;display:grid;gap:2px}
+footer li a{display:inline-block;padding:5px 0;min-height:30px}
+footer a:hover{color:#fff;text-decoration:underline}
+footer .brand b{color:#fff}footer .brand small{color:#8FA89C}
+footer .about-f{margin-top:14px;max-width:340px}
+.social{display:flex;gap:10px;margin-top:16px}
+.social a{width:42px;height:42px;border:1px solid rgba(255,255,255,.22);border-radius:50%;display:grid;place-items:center}
+.social a:hover{background:#fff;color:var(--green-950)}
+.social svg{width:17px;height:17px;fill:currentColor}
+footer .legal{border-top:1px solid rgba(255,255,255,.12);padding:20px 0 26px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px}
+footer .legal nav{display:flex;gap:18px;flex-wrap:wrap}
+
+/* responsive */
+@media (max-width:1180px){.partners{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:1080px){
+  .hero .wrap{grid-template-columns:1fr}
+  .quick .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ql:nth-child(3){border-left:0}.ql:nth-child(n+3){border-top:1px solid var(--line)}
+  .about,.two-col,.plat,.news{grid-template-columns:1fr}
+  .domains{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tiers{grid-template-columns:1fr;max-width:560px;margin:0 auto}
+  .tier{border-left:0;border-top:1px solid var(--line)}.tier:first-child{border-top:0}
+  footer .top{grid-template-columns:1fr 1fr}
+}
+@media (max-width:640px){
+  body{font-size:15.5px}
+  .util ul.left li:nth-child(n+2){display:none}.util .login span{display:none}
+  .hdr .wrap{height:66px}.mark{width:42px;height:42px}.brand b{font-size:23px}.brand small{font-size:9px;max-width:190px;white-space:normal;line-height:1.3}
+  .cta-row .btn,.band .btn{width:100%}
+  .search{flex-wrap:wrap;padding:8px}.search input{width:calc(100% - 40px)}.search .btn{width:100%;margin-top:6px}
+  .quick .grid{grid-template-columns:1fr}.ql{border-left:0;border-top:1px solid var(--line);padding:18px var(--gut)}.ql:first-child{border-top:0}.ql:nth-child(3){border-top:1px solid var(--line)}
+  .domains{grid-template-columns:1fr}.dom{padding:24px 22px}
+  .fact{grid-template-columns:1fr;gap:2px}
+  .post{grid-template-columns:96px 1fr;gap:14px}
+  .doc{grid-template-columns:40px 1fr;}.doc .dl{grid-column:2}
+  .partners{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .news-sub .btn{width:100%}
+  footer .top{grid-template-columns:1fr;padding:44px 0 28px}footer .legal{flex-direction:column}
+  .sample{display:block;margin:8px 0 0;width:max-content}
+}
+@media (max-width:360px){.brand small{display:none}h1{font-size:31px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+<div class="flag"></div>
+
+<div class="util"><div class="wrap">
+  <ul class="left"><li>Yaoundé, Cameroun</li><li><a href="#">[email à confirmer]</a></li><li><a href="#">[téléphone à confirmer]</a></li></ul>
+  <ul>
+    <li><a class="login" href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg><span>Espace membre</span></a></li>
+    <li><div class="lang" role="group" aria-label="Langue"><a class="on" href="#" aria-current="true">FR</a><a href="#">EN</a></div></li>
+  </ul>
+</div></div>
+
+<header class="hdr" id="top"><div class="wrap">
+  <a class="brand" href="#" aria-label="FECAPME — accueil">
+    <span class="mark" aria-hidden="true"><i></i><i></i><i></i><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7.3L12 17.8 5.7 21.5l1.7-7.3L2 9.5l7.1-.6z"/></svg></span>
+    <span><b>FECAPME</b><small>Fédération camerounaise des PME</small></span>
+  </a>
+  <ul class="nav">
+    <li><a href="#about">La fédération <svg class="chev" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4"/></svg></a>
+      <div class="mega"><div><h5>Qui sommes-nous</h5><a href="#">Mission et vision</a><a href="#">Histoire</a><a href="#">Valeurs</a></div><div><h5>Gouvernance</h5><a href="#">Bureau exécutif</a><a href="#">Assemblée générale</a><a href="#">Statuts</a></div><div><h5>Présence</h5><a href="#">Délégations départementales</a><a href="#">Équipe</a><a href="#">Nous contacter</a></div></div></li>
+    <li><a href="#domaines">Domaines d’action <svg class="chev" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4"/></svg></a>
+      <div class="mega"><div><h5>Économie locale</h5><a href="#">Économie sociale et solidaire</a><a href="#">Développement local</a><a href="#">Décentralisation</a></div><div><h5>Entreprises</h5><a href="#">Accès au financement</a><a href="#">Formation</a><a href="#">Entrepreneuriat</a></div><div><h5>Marchés</h5><a href="#">Commerce international</a><a href="#">Plaidoyer</a><a href="#">Veille</a></div></div></li>
+    <li><a href="#adhesion">Adhésion <svg class="chev" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4"/></svg></a>
+      <div class="mega"><div><h5>Rejoindre</h5><a href="#">Pourquoi adhérer</a><a href="#">Formules et tarifs</a><a href="#">Candidature en ligne</a></div><div><h5>Membres</h5><a href="#">Annuaire</a><a href="#">Espace membre</a><a href="#">Vérification</a></div><div><h5>Outils</h5><a href="#">API et webhooks</a><a href="#">Documentation</a><a href="#">Assistance</a></div></div></li>
+    <li><a href="#actualites">Actualités <svg class="chev" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4"/></svg></a>
+      <div class="mega"><div><h5>Lire</h5><a href="#">Actualités</a><a href="#">Publications</a><a href="#">Rapports</a></div><div><h5>Agir</h5><a href="#">Événements</a><a href="#">Appels à projets</a><a href="#">Opportunités</a></div><div><h5>Médias</h5><a href="#">Presse</a><a href="#">Photos et vidéos</a><a href="#">Newsletter</a></div></div></li>
+    <li><a href="#">Contact</a></li>
+  </ul>
+  <div class="hdr-cta"><a class="btn btn-primary" href="#adhesion">Devenir membre</a></div>
+  <button class="burger" id="burger" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="drawer"><span></span></button>
+</div></header>
+
+<div class="drawer" id="drawer" aria-hidden="true">
+  <div class="scrim" data-close></div>
+  <div class="panel" role="dialog" aria-modal="true" aria-label="Menu">
+    <div class="top"><a class="brand" href="#"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7.3L12 17.8 5.7 21.5l1.7-7.3L2 9.5l7.1-.6z"/></svg></span><span><b>FECAPME</b></span></a><button class="close" data-close aria-label="Fermer le menu">×</button></div>
+    <details><summary>La fédération</summary><div class="sub"><a href="#">Mission et vision</a><a href="#">Gouvernance</a><a href="#">Délégations départementales</a><a href="#">Équipe</a></div></details>
+    <details><summary>Domaines d’action</summary><div class="sub"><a href="#">Économie sociale et solidaire</a><a href="#">Développement local</a><a href="#">Accès au financement</a><a href="#">Formation</a><a href="#">Commerce international</a></div></details>
+    <details><summary>Adhésion</summary><div class="sub"><a href="#">Pourquoi adhérer</a><a href="#">Formules et tarifs</a><a href="#">Annuaire</a><a href="#">API et documentation</a></div></details>
+    <details><summary>Actualités</summary><div class="sub"><a href="#">Actualités</a><a href="#">Publications</a><a href="#">Événements</a></div></details>
+    <a class="plain" href="#">Contact</a>
+    <div class="lang2"><a class="on" href="#">Français</a><a href="#">English</a></div>
+    <div class="actions"><a class="btn btn-primary" href="#adhesion">Devenir membre</a><a class="btn btn-outline" href="#">Espace membre</a></div>
+  </div>
+</div>
+
+<main id="main">
+<section class="hero" aria-labelledby="h1"><div class="wrap">
+  <div>
+    <span class="eyebrow">Fédération camerounaise des PME</span>
+    <h1 id="h1">Une seule voix pour les PME du Cameroun.</h1>
+    <p class="lead">La FECAPME fédère les petites et moyennes entreprises camerounaises au service du développement local et de l’économie sociale et solidaire : représentation, accompagnement et réseau.</p>
+    <div class="cta-row"><a class="btn btn-white" href="#adhesion">Devenir membre</a><a class="btn btn-outline-light" href="#about">Découvrir la fédération</a></div>
+    <form class="search" role="search" onsubmit="return false"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" placeholder="Rechercher sur le site" aria-label="Rechercher"><button class="btn btn-primary" type="submit">Rechercher</button></form>
+  </div>
+  <aside class="feat-card" aria-label="À la une">
+    <div class="label">À la une <span>Contenu d’exemple</span></div>
+    <h3>Titre de l’actualité principale à rédiger avec la fédération</h3>
+    <p>Chapô de l’article en deux lignes maximum, présentant l’information essentielle.</p>
+    <ul class="feat-list">
+      <li><a href="#"><span class="d"><b>JJ</b><span>mois</span></span><span><strong>Assemblée générale de la fédération</strong><em>Yaoundé · à confirmer</em></span></a></li>
+      <li><a href="#"><span class="d"><b>JJ</b><span>mois</span></span><span><strong>Atelier : accéder aux financements</strong><em>En ligne · à confirmer</em></span></a></li>
+    </ul>
+  </aside>
+</div></section>
+
+<section class="quick" aria-label="Accès rapide"><div class="wrap"><div class="grid">
+  <a class="ql" href="#adhesion"><svg viewBox="0 0 24 24"><path d="M16 11a4 4 0 10-8 0M4 21c0-4 3.6-7 8-7s8 3 8 7M18 5v6M21 8h-6"/></svg><div><b>Devenir membre</b><span>Candidature en ligne</span></div></a>
+  <a class="ql" href="#"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg><div><b>Espace membre</b><span>Réseau, votes, clés API</span></div></a>
+  <a class="ql" href="#publications"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg><div><b>Publications</b><span>Rapports et notes</span></div></a>
+  <a class="ql" href="#"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><div><b>Nous contacter</b><span>Une question ?</span></div></a>
+</div></div></section>
+
+<section class="sec" id="about"><div class="wrap about">
+  <div>
+    <span class="kicker">La fédération</span>
+    <h2>Fédérer les PME pour le développement local</h2>
+    <p>La FECAPME est la fédération camerounaise des petites et moyennes entreprises pour le développement local de l’économie sociale et solidaire. Elle rassemble les entreprises autour d’une ambition commune : faire entendre leur voix et faciliter leur accès aux ressources.</p>
+    <p>Mission, histoire et gouvernance à valider et compléter avec la fédération.</p>
+    <p style="margin-top:22px"><a class="more" href="#">En savoir plus →</a></p>
+  </div>
+  <div class="facts">
+    <h3>La FECAPME en bref</h3>
+    <dl>
+      <div class="fact"><dt>Nom complet</dt><dd>Fédération camerounaise des petites et moyennes entreprises</dd></div>
+      <div class="fact"><dt>Siège</dt><dd>Yaoundé, Cameroun <span class="tbc">(adresse à confirmer)</span></dd></div>
+      <div class="fact"><dt>Organisation</dt><dd>Délégations départementales</dd></div>
+      <div class="fact"><dt>Domaines</dt><dd>Économie sociale et solidaire, développement local, décentralisation</dd></div>
+      <div class="fact"><dt>Membres</dt><dd class="tbc">À renseigner</dd></div>
+    </dl>
+  </div>
+</div></section>
+
+<section class="sec mist" id="domaines"><div class="wrap">
+  <div class="head"><div><span class="kicker">Domaines d’action</span><h2>Ce que fait la fédération <span class="sample">Structure proposée</span></h2></div><a class="more" href="#">Tous les domaines →</a></div>
+  <div class="domains">
+    <a class="dom" href="#"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 3-6 6-6s6 2.5 6 6M15 14c3 0 6 1.7 6 5"/></svg><h3>Économie sociale et solidaire</h3><p>Coopération entre entreprises et soutien aux modèles à impact local.</p><span class="go">En savoir plus →</span></a>
+    <a class="dom" href="#"><svg viewBox="0 0 24 24"><path d="M12 21s-7-5-7-11a7 7 0 0114 0c0 6-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><h3>Développement local</h3><p>Ancrage territorial et appui à la décentralisation économique.</p><span class="go">En savoir plus →</span></a>
+    <a class="dom" href="#"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/></svg><h3>Plaidoyer et représentation</h3><p>Porter les intérêts des PME auprès des pouvoirs publics.</p><span class="go">En savoir plus →</span></a>
+    <a class="dom" href="#"><svg viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9"/><path d="M15 6h5v5"/></svg><h3>Accès au financement</h3><p>Orientation vers les financeurs et les programmes d’appui.</p><span class="go">En savoir plus →</span></a>
+    <a class="dom" href="#"><svg viewBox="0 0 24 24"><path d="M12 3L2 8l10 5 10-5z"/><path d="M6 10.5V16c3 2 9 2 12 0v-5.5"/></svg><h3>Formation et entrepreneuriat</h3><p>Renforcement des compétences et accompagnement des porteurs de projets.</p><span class="go">En savoir plus →</span></a>
+    <a class="dom" href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><h3>Commerce international</h3><p>Ouverture de marchés régionaux et internationaux.</p><span class="go">En savoir plus →</span></a>
+  </div>
+</div></section>
+
+<section class="sec" id="actualites"><div class="wrap">
+  <div class="head"><div><span class="kicker">Actualités</span><h2>Dernières nouvelles <span class="sample">Contenu d’exemple</span></h2></div><a class="more" href="#">Toutes les actualités →</a></div>
+  <div class="news">
+    <article class="post-main"><div class="thumb" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 16l-5-5-8 8"/></svg></div><div class="body"><span class="cat">Fédération</span><h3>Titre de l’actualité principale à rédiger avec la fédération</h3><p>Chapô de l’article en deux lignes maximum, présentant l’information essentielle.</p><time>Date à renseigner</time></div></article>
+    <div class="post-list">
+      <a class="post" href="#"><div class="thumb" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 16l-5-5-8 8"/></svg></div><div><span class="cat">Financement</span><h3>Titre de l’actualité à rédiger</h3><time>Date à renseigner</time></div></a>
+      <a class="post" href="#"><div class="thumb" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 16l-5-5-8 8"/></svg></div><div><span class="cat">Formation</span><h3>Titre de l’actualité à rédiger</h3><time>Date à renseigner</time></div></a>
+      <a class="post" href="#"><div class="thumb" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M21 16l-5-5-8 8"/></svg></div><div><span class="cat">Régions</span><h3>Titre de l’actualité à rédiger</h3><time>Date à renseigner</time></div></a>
+    </div>
+  </div>
+</div></section>
+
+<section class="sec mist" id="publications"><div class="wrap two-col">
+  <div>
+    <div class="head" style="margin-bottom:22px"><div><span class="kicker">Publications</span><h2>Notes et rapports</h2></div></div>
+    <div class="docs">
+      <a class="doc" href="#"><span class="ico">PDF</span><div><b>Titre de la note de position</b><span>Position · date à renseigner</span></div><span class="dl">Télécharger</span></a>
+      <a class="doc" href="#"><span class="ico">PDF</span><div><b>Titre du rapport annuel</b><span>Rapport · date à renseigner</span></div><span class="dl">Télécharger</span></a>
+      <a class="doc" href="#"><span class="ico">PDF</span><div><b>Titre du guide pratique</b><span>Guide · date à renseigner</span></div><span class="dl">Télécharger</span></a>
+    </div>
+    <p style="margin-top:18px"><a class="more" href="#">Toutes les publications →</a></p>
+  </div>
+  <div>
+    <div class="head" style="margin-bottom:22px"><div><span class="kicker">Agenda</span><h2>Rencontres à venir</h2></div></div>
+    <div>
+      <article class="evt"><div class="date"><b>JJ</b><span>mois</span></div><div><h3>Assemblée générale de la fédération</h3><p>Yaoundé · lieu et horaires à confirmer</p></div></article>
+      <article class="evt"><div class="date"><b>JJ</b><span>mois</span></div><div><h3>Atelier : accéder aux financements</h3><p>En ligne · inscription à venir</p></div></article>
+      <article class="evt"><div class="date"><b>JJ</b><span>mois</span></div><div><h3>Rencontre régionale des PME</h3><p>Région à confirmer</p></div></article>
+    </div>
+    <p style="margin-top:18px"><a class="more" href="#">Tout l’agenda →</a></p>
+  </div>
+</div></section>
+
+<section class="sec" id="adhesion"><div class="wrap">
+  <div class="head"><div><span class="kicker">Adhésion</span><h2>Rejoindre la fédération</h2><p class="lead2">Trois formules, des droits croissants dans le réseau. Tarifs à définir par la fédération.</p></div><a class="more" href="#">Comparer en détail →</a></div>
+  <div class="tiers">
+    <article class="tier"><div class="rb"></div><h3>Affilié</h3><div class="lvl">Niveau 1</div><div class="price"><b>Tarif à définir</b></div><ul><li>Annuaire des membres vérifiés</li><li>Messagerie entre membres connectés</li><li>Vote sur les motions ouvertes</li><li>Accès API de base</li></ul><a class="btn btn-outline" href="#">Choisir</a></article>
+    <article class="tier rec"><div class="rb">Recommandé</div><h3>Cercle Principal</h3><div class="lvl">Niveau 2</div><div class="price"><b>Tarif à définir</b></div><ul><li>Tout le niveau Affilié</li><li>Demandes de connexion étendues</li><li>Webhooks et intégrations</li><li>Quotas API supérieurs</li></ul><a class="btn btn-primary" href="#">Choisir</a></article>
+    <article class="tier"><div class="rb"></div><h3>Partenaire Souverain</h3><div class="lvl">Niveau 3</div><div class="price"><b>Tarif à définir</b></div><ul><li>Tout le niveau Cercle Principal</li><li>Proposer des motions de vote</li><li>Quotas API maximum</li><li>Accompagnement dédié</li></ul><a class="btn btn-outline" href="#">Choisir</a></article>
+  </div>
+</div></section>
+
+<section class="sec mist" id="reseau"><div class="wrap plat">
+  <div><span class="kicker">Plateforme numérique</span><h2>Le réseau des membres, en ligne et par API</h2><p class="lead2">Une plateforme sécurisée pour échanger entre membres vérifiés et connecter vos propres outils.</p>
+    <ul class="ticks"><li>Annuaire et recommandations de partenaires</li><li>Messagerie et demandes de connexion</li><li>Motions et votes de la fédération</li><li>Clés API, webhooks et documentation</li></ul>
+    <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-primary" href="#">Accéder au réseau</a><a class="btn btn-outline" href="#">Documentation API</a></div></div>
+  <div class="code" aria-hidden="true"><div class="bar">GET /api/v1/directory</div>
+    <div>Authorization: Bearer <span class="s">fk_••••••••</span></div><br><div>{</div>
+    <div>&nbsp;&nbsp;"data": [{ "name": "<span class="k">Entreprise exemple</span>",</div><div>&nbsp;&nbsp;&nbsp;&nbsp;"verified": <span class="k">true</span> }],</div><div>&nbsp;&nbsp;"meta": { "has_more": false }</div><div>}</div></div>
+</div></section>
+
+<section class="sec" aria-label="Partenaires"><div class="wrap">
+  <div class="head"><div><span class="kicker">Partenaires</span><h2>Ils nous accompagnent</h2></div></div>
+  <div class="partners"><div class="partner">Logo partenaire</div><div class="partner">Logo partenaire</div><div class="partner">Logo partenaire</div><div class="partner">Logo partenaire</div><div class="partner">Logo partenaire</div><div class="partner">Logo partenaire</div></div>
+</div></section>
+
+<section class="band" id="newsletter"><div class="wrap"><h2>Restez informé de la vie des PME.</h2>
+  <form class="news-sub" onsubmit="return false"><input type="email" placeholder="Votre adresse e-mail" aria-label="Adresse e-mail"><button class="btn btn-white" type="submit">S’abonner</button></form></div></section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="top">
+      <div><a class="brand" href="#"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7.3L12 17.8 5.7 21.5l1.7-7.3L2 9.5l7.1-.6z"/></svg></span><span><b>FECAPME</b><small>Fédération camerounaise des PME</small></span></a>
+        <p class="about-f">Fédération camerounaise des petites et moyennes entreprises pour le développement local de l’économie sociale et solidaire. Yaoundé, Cameroun.</p>
+        <div class="social"><a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M14 8V6.5c0-.8.3-1.2 1.3-1.2H17V2h-2.6C11.6 2 10 3.7 10 6.2V8H7.5v3.2H10V22h4V11.2h2.6L17 8z"/></svg></a><a href="#" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><path d="M4.5 9h3.8v12H4.5zM6.4 3a2.200 2.200 0 110 4.400 2.200 2.200 0 010-4.400zM10.500 9h3.600v1.700c.6-1 1.900-2 3.800-2 3.900 0 4.600 2.500 4.600 5.800V21h-3.800v-5.700c0-1.400 0-3.100-1.900-3.100s-2.200 1.500-2.200 3V21h-3.800z"/></svg></a><a href="#" aria-label="X"><svg viewBox="0 0 24 24"><path d="M17.500 3h3.200l-7 8 8.200 10h-6.400l-5-6.200L4.800 21H1.600l7.500-8.600L1.200 3h6.600l4.500 5.700zM16.400 19h1.800L7.100 4.800H5.200z"/></svg></a></div></div>
+      <div><h4>La fédération</h4><ul><li><a href="#">À propos</a></li><li><a href="#">Gouvernance</a></li><li><a href="#">Délégations</a></li><li><a href="#">Carrières et stages</a></li></ul></div>
+      <div><h4>Membres</h4><ul><li><a href="#">Adhésion</a></li><li><a href="#">Espace membre</a></li><li><a href="#">Annuaire</a></li><li><a href="#">API et documentation</a></li></ul></div>
+      <div><h4>Contact</h4><ul><li>Yaoundé, Cameroun</li><li>[email à confirmer]</li><li>[téléphone à confirmer]</li><li><a href="#">Formulaire de contact</a></li></ul></div>
+    </div>
+    <div class="legal"><span>© 2026 FECAPME. Tous droits réservés.</span><nav aria-label="Mentions"><a href="#">Mentions légales</a><a href="#">Confidentialité</a><a href="#">Cookies</a><a href="#">Accessibilité</a><a href="#top">Haut de page ↑</a></nav></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var b=document.getElementById('burger'),d=document.getElementById('drawer'),root=document.body;
+  function set(o){root.classList.toggle('menu-open',o);b.setAttribute('aria-expanded',o);d.setAttribute('aria-hidden',!o);document.documentElement.style.overflow=o?'hidden':''}
+  b.addEventListener('click',function(){set(!root.classList.contains('menu-open'))});
+  d.addEventListener('click',function(e){if(e.target.hasAttribute('data-close'))set(false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)});
+  window.addEventListener('resize',function(){if(innerWidth>1080)set(false)});
+})();
+</script>
+</body>
+</html>

@@ -36,3 +36,4 @@ storage/framework/views_w*/
 /docs/design/parity-report/raw/
 /docs/design/qa/*.png
 /docs/design/qa/*-profile/
+.gstack/

@@ -1,0 +1,479 @@
+{
+  "brand": {
+    "name": "FECAPME Universal Platform Colors",
+    "version": "1.0",
+    "description": "Master color system normalized from the approved FECAPME rebrand, certificates, membership cards, public website, administration platform, and member portal designs. These are the recommended universal platform colors to use across all digital and document products.",
+    "source_assets_reviewed": [
+      "Selected emblem and wordmark",
+      "Official seal and identity boards",
+      "Membership certificates",
+      "Premium membership card",
+      "Public website homepage screens",
+      "Administration platform dashboard",
+      "Member portal dashboard"
+    ],
+    "notes": [
+      "This JSON defines the master palette and usage tokens, not every raw pixel found in the generated images.",
+      "Use green as the dominant brand color, gold as the premium/institutional accent, ivory/white for breathing space, and red as a focused CTA/accent color.",
+      "Avoid visual collisions by not giving equal visual weight to green, red and gold at the same time on the same component.",
+      "For most UI surfaces, prefer calm neutrals and let the brand colors appear through headers, buttons, highlights, icons, and badges."
+    ]
+  },
+  "core_brand_palette": {
+    "primary_green": {
+      "hex": "#003726",
+      "rgb": "0, 55, 38",
+      "usage": "Main brand color. Primary navigation, active states, key panels, strong brand areas, premium membership card banding, institutional emphasis."
+    },
+    "deep_green": {
+      "hex": "#00231D",
+      "rgb": "0, 35, 29",
+      "usage": "Darkest brand green. Headers, footer backgrounds, left sidebars, dark hero overlays, high-contrast surfaces."
+    },
+    "forest_green": {
+      "hex": "#002F27",
+      "rgb": "0, 47, 39",
+      "usage": "Admin sidebar, member portal sidebar, dark card surfaces, dark chips and premium controls."
+    },
+    "support_green": {
+      "hex": "#053C2C",
+      "rgb": "5, 60, 44",
+      "usage": "Alternative dark green for section headers, cards, navigation hover states and strong icon containers."
+    },
+    "medium_green": {
+      "hex": "#235F47",
+      "rgb": "35, 95, 71",
+      "usage": "Supporting green for icons, borders, cards, moderate emphasis, map fills and support badges."
+    },
+    "soft_green": {
+      "hex": "#5A7658",
+      "rgb": "90, 118, 88",
+      "usage": "Muted heritage green. Certificate background art, subtle decorative linework, illustrations, muted document elements."
+    },
+    "light_green": {
+      "hex": "#7C937C",
+      "rgb": "124, 147, 124",
+      "usage": "Soft green accent for low-emphasis illustrations, muted backgrounds, heritage art, and subdued tags."
+    },
+    "primary_gold": {
+      "hex": "#CD911A",
+      "rgb": "205, 145, 26",
+      "usage": "Main premium accent. Logos, seals, premium highlights, callout headings, hover accents, decorative strokes."
+    },
+    "dark_gold": {
+      "hex": "#B87D1C",
+      "rgb": "184, 125, 28",
+      "usage": "Deeper gold for embossed looks, shadows within gold objects, strong badge accents and premium borders."
+    },
+    "bright_gold": {
+      "hex": "#EEB337",
+      "rgb": "238, 179, 55",
+      "usage": "Lighter gold for icon highlights, secondary premium moments, subtle gradients and callout emphasis."
+    },
+    "soft_gold": {
+      "hex": "#C4BA92",
+      "rgb": "196, 186, 146",
+      "usage": "Muted gold-beige for backgrounds, outlines, document textures, subtle dividers and premium fills."
+    },
+    "primary_red": {
+      "hex": "#C82020",
+      "rgb": "200, 32, 32",
+      "usage": "Primary red accent. Strong CTA buttons, alerts requiring attention, the red portion of the logo, select urgent badges."
+    },
+    "cta_red": {
+      "hex": "#D00820",
+      "rgb": "208, 8, 32",
+      "usage": "Hero CTA emphasis, major conversion buttons like Become a Member, focused promotional callouts."
+    },
+    "deep_red": {
+      "hex": "#992223",
+      "rgb": "153, 34, 35",
+      "usage": "Muted institutional red for restrained accents, heritage touches and lower-visibility red elements."
+    },
+    "warm_ivory": {
+      "hex": "#FBF8EE",
+      "rgb": "251, 248, 238",
+      "usage": "Signature light surface. Default page background, certificate base, document panels, primary content canvas."
+    },
+    "cream": {
+      "hex": "#F9F4E6",
+      "rgb": "249, 244, 230",
+      "usage": "Soft warm background for cards, heritage blocks, inactive premium surfaces and content strips."
+    },
+    "parchment": {
+      "hex": "#F2E7CD",
+      "rgb": "242, 231, 205",
+      "usage": "Document-inspired background for certificates, special tables, highlight panels and heritage surfaces."
+    },
+    "white": {
+      "hex": "#FFFFFF",
+      "rgb": "255, 255, 255",
+      "usage": "Pure white. High-contrast cards, clean content containers, inputs, overlays and document margins."
+    }
+  },
+  "neutral_palette": {
+    "text_900": {
+      "hex": "#1A1F1D",
+      "rgb": "26, 31, 29",
+      "usage": "Primary body text on light backgrounds."
+    },
+    "text_800": {
+      "hex": "#2B332F",
+      "rgb": "43, 51, 47",
+      "usage": "Headings, high-emphasis labels, table text."
+    },
+    "text_700": {
+      "hex": "#535740",
+      "rgb": "83, 87, 64",
+      "usage": "Secondary text and muted supporting content."
+    },
+    "text_600": {
+      "hex": "#6D7162",
+      "rgb": "109, 113, 98",
+      "usage": "Helper text, placeholder text, low-emphasis copy."
+    },
+    "text_500": {
+      "hex": "#747D65",
+      "rgb": "116, 125, 101",
+      "usage": "Subtle metadata, captions and low-priority labels."
+    },
+    "border_strong": {
+      "hex": "#D6D5C3",
+      "rgb": "214, 213, 195",
+      "usage": "Strong light-mode borders for cards and forms."
+    },
+    "border_default": {
+      "hex": "#E4E6E2",
+      "rgb": "228, 230, 226",
+      "usage": "Default border color for UI cards, tables, and inputs."
+    },
+    "border_soft": {
+      "hex": "#F0F0EC",
+      "rgb": "240, 240, 236",
+      "usage": "Soft separators, table rows, subtle container borders."
+    },
+    "surface_gray_50": {
+      "hex": "#FAF9F6",
+      "rgb": "250, 249, 246",
+      "usage": "Very light neutral background, alternative to ivory."
+    },
+    "surface_gray_100": {
+      "hex": "#F5F4F2",
+      "rgb": "245, 244, 242",
+      "usage": "Alternate section background and muted cards."
+    },
+    "surface_gray_200": {
+      "hex": "#ECE2D3",
+      "rgb": "236, 226, 211",
+      "usage": "Soft warm-tinted surface for certificate or portal blocks."
+    },
+    "icon_neutral": {
+      "hex": "#87968F",
+      "rgb": "135, 150, 143",
+      "usage": "Default muted icon and supporting UI illustration tone."
+    },
+    "shadow_color": {
+      "hex": "#00000014",
+      "rgba": "0, 0, 0, 0.08",
+      "usage": "Default soft shadow for cards, overlays and elevated elements."
+    }
+  },
+  "semantic_colors": {
+    "success": {
+      "base": "#1F8A55",
+      "soft": "#E8F6EE",
+      "border": "#B8E0C8",
+      "text_on_soft": "#14663E",
+      "usage": "Active member status, approved applications, completed verification, positive confirmations."
+    },
+    "warning": {
+      "base": "#C9891A",
+      "soft": "#FFF4D9",
+      "border": "#F0D08D",
+      "text_on_soft": "#8B6210",
+      "usage": "Pending review, partial completion, attention-required but non-critical states."
+    },
+    "error": {
+      "base": "#C82020",
+      "soft": "#FDE8E8",
+      "border": "#F5BBBB",
+      "text_on_soft": "#8E1717",
+      "usage": "Rejections, failed verification, destructive actions, form validation errors."
+    },
+    "info": {
+      "base": "#235F47",
+      "soft": "#E8F3EF",
+      "border": "#BDD7CB",
+      "text_on_soft": "#174333",
+      "usage": "Neutral information messages, non-urgent alerts, educational callouts."
+    },
+    "verification": {
+      "base": "#0F6B52",
+      "soft": "#E7F5F0",
+      "border": "#B8DDD0",
+      "text_on_soft": "#0B4B3A",
+      "usage": "Verified badges, membership authenticity, QR validation success states."
+    }
+  },
+  "backgrounds": {
+    "app_background": {
+      "hex": "#FBF8EE",
+      "usage": "Universal default app/page background."
+    },
+    "section_background": {
+      "hex": "#F9F4E6",
+      "usage": "Alternating section background on long pages."
+    },
+    "content_background": {
+      "hex": "#FFFFFF",
+      "usage": "Main content containers, cards, panels, and modals."
+    },
+    "dark_section_background": {
+      "hex": "#00231D",
+      "usage": "Premium or high-emphasis sections, sidebars, dark hero blocks and footer zones."
+    },
+    "hero_overlay_background": {
+      "hex": "#003726CC",
+      "rgba": "0, 55, 38, 0.80",
+      "usage": "Overlay used on hero images and photography where legibility is needed."
+    },
+    "document_background": {
+      "hex": "#FCF8EC",
+      "usage": "Certificates, official letters and other institutional document pages."
+    }
+  },
+  "component_tokens": {
+    "header": {
+      "utility_bar_background": "#00231D",
+      "main_header_background": "#FFFFFF",
+      "main_header_text": "#1A1F1D",
+      "main_header_border": "#E4E6E2",
+      "nav_link_default": "#1A1F1D",
+      "nav_link_hover": "#003726",
+      "nav_link_active": "#003726",
+      "nav_link_active_indicator": "#CD911A",
+      "search_input_background": "#FFFFFF",
+      "search_input_border": "#D6D5C3",
+      "search_input_text": "#2B332F",
+      "search_icon": "#003726"
+    },
+    "sidebar": {
+      "background": "#002F27",
+      "text": "#FFFFFF",
+      "icon": "#F2E7CD",
+      "active_item_background": "#F2E7CD",
+      "active_item_text": "#00231D",
+      "active_item_icon": "#003726",
+      "hover_item_background": "#053C2C",
+      "divider": "#235F47"
+    },
+    "cards": {
+      "default_background": "#FFFFFF",
+      "default_border": "#E4E6E2",
+      "default_title": "#1A1F1D",
+      "default_text": "#535740",
+      "default_icon_background_green": "#E8F3EF",
+      "default_icon_green": "#003726",
+      "default_icon_background_gold": "#FFF4D9",
+      "default_icon_gold": "#CD911A",
+      "premium_background": "#F9F4E6",
+      "premium_border": "#C4BA92",
+      "premium_title": "#003726"
+    },
+    "buttons": {
+      "primary_green": {
+        "background": "#003726",
+        "text": "#FFFFFF",
+        "border": "#003726",
+        "hover_background": "#053C2C",
+        "hover_text": "#FFFFFF",
+        "disabled_background": "#A7BBB3",
+        "disabled_text": "#FFFFFF"
+      },
+      "primary_red": {
+        "background": "#D00820",
+        "text": "#FFFFFF",
+        "border": "#D00820",
+        "hover_background": "#B8071B",
+        "hover_text": "#FFFFFF",
+        "disabled_background": "#E7B6BE",
+        "disabled_text": "#FFFFFF"
+      },
+      "secondary_outline": {
+        "background": "#FFFFFF",
+        "text": "#003726",
+        "border": "#C4BA92",
+        "hover_background": "#FBF8EE",
+        "hover_text": "#00231D"
+      },
+      "gold_outline": {
+        "background": "#FFFFFF",
+        "text": "#CD911A",
+        "border": "#CD911A",
+        "hover_background": "#FFF4D9",
+        "hover_text": "#8B6210"
+      },
+      "ghost": {
+        "background": "transparent",
+        "text": "#003726",
+        "border": "transparent",
+        "hover_background": "#E8F3EF"
+      }
+    },
+    "badges_and_chips": {
+      "verified_background": "#E7F5F0",
+      "verified_text": "#0B4B3A",
+      "verified_border": "#B8DDD0",
+      "active_background": "#E8F6EE",
+      "active_text": "#14663E",
+      "active_border": "#B8E0C8",
+      "pending_background": "#FFF4D9",
+      "pending_text": "#8B6210",
+      "pending_border": "#F0D08D",
+      "inactive_background": "#F5F4F2",
+      "inactive_text": "#6D7162",
+      "inactive_border": "#D6D5C3",
+      "danger_background": "#FDE8E8",
+      "danger_text": "#8E1717",
+      "danger_border": "#F5BBBB"
+    },
+    "forms": {
+      "field_background": "#FFFFFF",
+      "field_border": "#D6D5C3",
+      "field_text": "#2B332F",
+      "field_placeholder": "#747D65",
+      "field_label": "#2B332F",
+      "field_focus_border": "#003726",
+      "field_focus_ring": "#0037261A",
+      "field_disabled_background": "#F5F4F2",
+      "field_disabled_text": "#87968F"
+    },
+    "tables": {
+      "header_background": "#F9F4E6",
+      "header_text": "#1A1F1D",
+      "row_background": "#FFFFFF",
+      "row_alt_background": "#FAF9F6",
+      "row_hover_background": "#E8F3EF",
+      "border": "#E4E6E2",
+      "text": "#2B332F",
+      "muted_text": "#6D7162"
+    },
+    "links": {
+      "default": "#003726",
+      "hover": "#235F47",
+      "visited": "#053C2C",
+      "inverse": "#FFFFFF"
+    },
+    "icons": {
+      "brand_green": "#003726",
+      "brand_gold": "#CD911A",
+      "brand_red": "#C82020",
+      "neutral": "#87968F",
+      "inverse": "#FFFFFF",
+      "disabled": "#BECACB"
+    },
+    "footer": {
+      "background": "#00231D",
+      "text": "#F9F4E6",
+      "link": "#FFFFFF",
+      "link_hover": "#EEB337",
+      "border_top": "#235F47"
+    }
+  },
+  "document_system": {
+    "certificate": {
+      "base_background": "#FCF8EC",
+      "secondary_background": "#F9F4E6",
+      "headline_text": "#003726",
+      "supporting_text": "#535740",
+      "ornament_green": "#5A7658",
+      "ornament_gold": "#C4BA92",
+      "frame_gold": "#CD911A",
+      "security_line_art": "#C4BA92",
+      "seal_gold": "#CD911A",
+      "seal_green": "#003726"
+    },
+    "membership_card": {
+      "front_dark_band": "#002F27",
+      "front_light_panel": "#F2E7CD",
+      "front_text_dark": "#1A1F1D",
+      "front_text_inverse": "#FFFFFF",
+      "gold_trim": "#CD911A",
+      "chip_gold": "#D9B35A",
+      "hologram_base": "#C7D7E6",
+      "barcode": "#1A1F1D",
+      "qr_code": "#000000"
+    },
+    "official_letter": {
+      "paper_background": "#FFFFFF",
+      "header_text": "#003726",
+      "body_text": "#1A1F1D",
+      "muted_meta_text": "#6D7162",
+      "footer_line": "#C4BA92",
+      "watermark": "#0037260D"
+    }
+  },
+  "status_and_workflow_colors": {
+    "application_submitted": "#235F47",
+    "application_under_review": "#C9891A",
+    "information_required": "#B87D1C",
+    "approved": "#1F8A55",
+    "rejected": "#C82020",
+    "draft": "#87968F",
+    "active_member": "#1F8A55",
+    "expired_member": "#C82020",
+    "pending_renewal": "#C9891A",
+    "suspended_member": "#992223",
+    "withdrawn_member": "#6D7162"
+  },
+  "analytics_and_chart_palette": {
+    "series_1": "#003726",
+    "series_2": "#235F47",
+    "series_3": "#5A7658",
+    "series_4": "#CD911A",
+    "series_5": "#EEB337",
+    "series_6": "#C82020",
+    "series_7": "#87968F",
+    "usage": "Default chart palette for dashboards. Use green shades first, then gold, then red only for contrast or alerts."
+  },
+  "hero_and_media_treatment": {
+    "image_overlay_dark": "#00231DBF",
+    "image_overlay_brand": "#003726CC",
+    "caption_text_on_image": "#FFFFFF",
+    "caption_highlight_on_image": "#EEB337",
+    "image_frame_gold": "#CD911A",
+    "heritage_line_art": "#C4BA92",
+    "heritage_line_art_soft": "#E0CAB6",
+    "usage": "Use verified Cameroonian heritage imagery only, with subtle line engraving and controlled overlays."
+  },
+  "do_and_dont": {
+    "do": [
+      "Use deep green as the main anchor color for structure and identity.",
+      "Use gold to create institutional authority and premium emphasis.",
+      "Use ivory, cream and white to preserve elegance and readability.",
+      "Use red sparingly for the strongest CTA or critical urgency.",
+      "Keep cards, tables and content areas breathable and calm.",
+      "Use muted neutrals for text and borders instead of saturated color everywhere."
+    ],
+    "dont": [
+      "Do not make every component tricolor.",
+      "Do not use bright startup gradients as a primary style.",
+      "Do not allow gold and red to overpower green on informational screens.",
+      "Do not use blue, purple or other unrelated colors as core identity colors unless strictly needed for auxiliary analytics or a very specific system need.",
+      "Do not use pure black for large UI surfaces; prefer deep green or soft charcoal."
+    ]
+  },
+  "recommended_universal_defaults": {
+    "page_background": "#FBF8EE",
+    "content_card_background": "#FFFFFF",
+    "primary_text": "#1A1F1D",
+    "secondary_text": "#535740",
+    "primary_brand": "#003726",
+    "secondary_brand": "#CD911A",
+    "accent_cta": "#D00820",
+    "default_border": "#E4E6E2",
+    "success": "#1F8A55",
+    "warning": "#C9891A",
+    "error": "#C82020"
+  }
+}
